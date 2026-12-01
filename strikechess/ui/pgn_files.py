@@ -82,13 +82,13 @@ class PgnFiles(QObject):
 
     def save_as_pgn(self) -> None:
         """Save current game as PGN."""
+        engine_name: str = self._engine.name
+        human_name: str = self._settings.value("human", "name")
         is_engine_white: bool = self._settings.value("engine", "is_white")
-        human_name: str = self._settings.value("human", "name") or "Player"
-        engine_name: str = self._engine.name if self._engine.is_loaded() else "Unknown"
 
         suggested_file_name: str = self._pgn.suggest_file_name(
-            human_name,
-            engine_name,
+            human_name or "NN",
+            engine_name or "NN",
             is_engine_white,
         )
 
@@ -105,8 +105,8 @@ class PgnFiles(QObject):
         try:
             pgn_game: PgnGame = self._pgn.create_game(
                 self._game,
-                human_name,
-                engine_name,
+                human_name or "?",
+                engine_name or "?",
                 is_engine_white,
             )
 

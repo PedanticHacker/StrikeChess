@@ -47,17 +47,12 @@ QComboBox {
   padding: 3px 8px;
 }
 
-QComboBox QAbstractItemView {
-  background-color: #2d382d;
-  border: 1px solid #3d4f3d;
-  color: #dde5dd;
-  outline: none;
-  selection-background-color: #3d4f3d;
-  selection-color: #dde5dd;
+QComboBox:disabled {
+  color: #788178;
 }
 
-QComboBox QAbstractItemView::item {
-  padding: 4px 8px;
+QComboBox:hover {
+  border: 1px solid #4d5f4d;
 }
 
 QComboBox::down-arrow {
@@ -76,12 +71,17 @@ QComboBox::drop-down {
   border: none;
 }
 
-QComboBox:disabled {
-  color: #788178;
+QComboBox QAbstractItemView {
+  background-color: #2d382d;
+  border: 1px solid #3d4f3d;
+  color: #dde5dd;
+  outline: none;
+  selection-background-color: #3d4f3d;
+  selection-color: #dde5dd;
 }
 
-QComboBox:hover {
-  border: 1px solid #4d5f4d;
+QComboBox QAbstractItemView::item {
+  padding: 4px 8px;
 }
 
 QDialog {
@@ -123,20 +123,19 @@ QLineEdit {
   border: 1px solid #3d4f3d;
   border-radius: 4px;
   color: #dde5dd;
-  qproperty-alignment: AlignCenter;
 }
 
 QLineEdit:disabled {
   color: #788178;
 }
 
-QLineEdit:focus {
-  background-color: #1f291f;
+QLineEdit:hover {
+  background-color: #263126;
   border: 1px solid #4d5f4d;
 }
 
-QLineEdit:hover {
-  background-color: #263126;
+QLineEdit:focus {
+  background-color: #1f291f;
   border: 1px solid #4d5f4d;
 }
 
@@ -284,6 +283,12 @@ QToolBar {
   spacing: 4px;
 }
 
+QToolBar::separator {
+  background-color: #3d4f3d;
+  margin: 6px 3px;
+  width: 1px;
+}
+
 QToolBar QToolButton {
   border-radius: 4px;
   padding: 2px;
@@ -293,18 +298,16 @@ QToolBar QToolButton:hover {
   background-color: #3d4f3d;
 }
 
-QToolBar::separator {
-  background-color: #3d4f3d;
-  margin: 6px 3px;
-  width: 1px;
-}
-
 QToolTip {
   background-color: #2d382d;
   border: 1px solid #3d4f3d;
   border-radius: 4px;
   color: #dde5dd;
   font-weight: bold;
+}
+
+FenEditor {
+  qproperty-alignment: AlignCenter;
 }
 
 SvgBoard {

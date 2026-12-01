@@ -308,8 +308,8 @@ class MainWindow(QMainWindow):
         human_color: str = self.tr("Black") if is_engine_white else self.tr("White")
         engine_color: str = self.tr("White") if is_engine_white else self.tr("Black")
 
+        engine_name: str = self._engine.name or engine_color
         human_name: str = self._settings.value("human", "name") or human_color
-        engine_name: str = self._engine.name if self._engine.is_loaded() else engine_color
 
         self._human_name_label.setText(elide_name(human_name))
         self._engine_name_label.setText(elide_name(engine_name))
