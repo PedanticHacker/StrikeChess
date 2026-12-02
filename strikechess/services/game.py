@@ -14,7 +14,7 @@ from chess import (
 class GameService(QObject):
     """Chess game logic and state."""
 
-    move_played: ClassVar[Signal] = Signal(Move)
+    legal_move_found: ClassVar[Signal] = Signal(Move)
 
     def __init__(self, settings: SettingsService) -> None:
         super().__init__()
@@ -46,12 +46,6 @@ class GameService(QObject):
     def fen(self) -> str:
         """Current position in FEN format."""
         return self._board.fen()
-
-    @fen.setter
-    def fen(self, value: str) -> None:
-        """New position from `value` in FEN format."""
-        self._board.set_fen(value)
-        self._reset_game_state()
 
     @property
     def first_move_number(self) -> int:
@@ -109,10 +103,19 @@ class GameService(QObject):
         }
         return messages[pgn_result]
 
-    def reset(self) -> None:
-        """Reset board to initial position and game to default state."""
-        self._board.reset()
-        self._reset_game_state()
+    def reset(self, fen: str = STARTING_FEN) -> None:
+        """Reset game to start from position in `fen`."""
+        self._board.set_fen(fen)
+
+        self.move_index = -1
+        self.loaded_result = None
+        self.is_viewing_history = False
+        self.player_with_expired_clock = None
+
+        self.moves.clear()
+        self.positions.clear()
+
+        self._add_ellipsis_as_first_move()
 
     def load_moves(self, moves: list[Move]) -> None:
         """Load `moves` into current game."""
@@ -120,7 +123,7 @@ class GameService(QObject):
             self.push(move)
 
     def push(self, move: Move) -> None:
-        """Update game state due to `move` being played."""
+        """Push `move`, replacing any later moves."""
         self._delete_game_data_after_index()
 
         san_move: str = self._board.san_and_push(move)
@@ -135,7 +138,7 @@ class GameService(QObject):
         """Send legal move from `origin_square` to `target_square`."""
         with suppress(IllegalMoveError):
             move: Move = self._board.find_move(origin_square, target_square)
-            self.move_played.emit(move)
+            self.legal_move_found.emit(move)
 
     def legal_target_squares(self, square: Square | None) -> list[Square]:
         """Get legal target squares for piece at `square`."""
@@ -151,7 +154,7 @@ class GameService(QObject):
         self.move_index = -1
         self._board = self._board.root()
 
-    def update_state(self, move_index: int) -> None:
+    def set_position_after(self, move_index: int) -> None:
         """Set board to position after move at `move_index`."""
         self.move_index = move_index
         self._board = self.positions[move_index].copy()
@@ -205,18 +208,6 @@ class GameService(QObject):
         board: Board = self._board.copy()
         board.push(move)
         return _is_game_over(board)
-
-    def _reset_game_state(self) -> None:
-        """Reset game to default state."""
-        self.move_index = -1
-        self.loaded_result = None
-        self.is_viewing_history = False
-        self.player_with_expired_clock = None
-
-        self.moves.clear()
-        self.positions.clear()
-
-        self._add_ellipsis_as_first_move()
 
     def _delete_game_data_after_index(self) -> None:
         """Delete moves and positions after internal move index."""

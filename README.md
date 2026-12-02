@@ -12,7 +12,7 @@ A chess app with Stockfish 19, 4 languages, 8 themes, 32 time controls, and 3500
 ## Features
 
 - **Play against or analyze with Stockfish 19** → bundled engine with automatic CPU optimization
-- **Real-time analysis** → evaluation bar, best move arrows, and principal variation
+- **Real-time analysis** → evaluation bar, move arrows, and principal variation
 - **PGN support** → load and save games
 - **FEN editor** → type a FEN or double-click to paste one, then press `Enter`
 - **Move history** → navigate with arrow keys, mouse wheel, or click

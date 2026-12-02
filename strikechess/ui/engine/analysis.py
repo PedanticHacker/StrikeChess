@@ -31,7 +31,7 @@ class EngineAnalysis(QObject):
         self._engine_analysis_label: QLabel = engine_analysis_label
 
         self._engine.score_analyzed.connect(self.animate_evaluation)
-        self._engine.best_move_analyzed.connect(self.show_best_move_arrow)
+        self._engine.move_analyzed.connect(self.show_engine_move_arrow)
         self._engine.variation_analyzed.connect(self.show_engine_variation)
 
     def start(self) -> None:
@@ -67,12 +67,12 @@ class EngineAnalysis(QObject):
         self._evaluation_bar.animate(score)
 
     @Slot(Move)
-    def show_best_move_arrow(self, best_move: Move) -> None:
-        """Show `best_move` as arrow on board."""
+    def show_engine_move_arrow(self, move: Move) -> None:
+        """Show `move` as arrow on board."""
         if not self._engine.is_analyzing:
             return
 
-        self._board.set_arrow(best_move)
+        self._board.set_arrow(move)
 
     @Slot(str)
     def show_engine_variation(self, variation: str) -> None:

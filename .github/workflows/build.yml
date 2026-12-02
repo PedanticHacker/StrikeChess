@@ -92,10 +92,12 @@ jobs:
       - name: Build executable
         run: pyinstaller --clean bundle.spec
 
-      - name: Copy license files (Windows/Linux)
+      - name: Move license files (Windows/Linux)
         if: runner.os != 'macOS'
         shell: bash
-        run: cp GPL-3.0.txt NOTICE.txt dist/StrikeChess/
+        run: |
+          mv dist/StrikeChess/_internal/NOTICE.txt dist/StrikeChess/
+          mv dist/StrikeChess/_internal/GPL-3.0.txt dist/StrikeChess/
 
       - name: Copy Linux files
         if: runner.os == 'Linux'

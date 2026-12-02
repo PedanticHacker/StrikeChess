@@ -18,10 +18,10 @@ class EngineService(QObject):
     """Engine operations using Universal Chess Interface (UCI)."""
 
     error_occurred: ClassVar[Signal] = Signal()
-    move_played: ClassVar[Signal] = Signal(Move)
+    move_analyzed: ClassVar[Signal] = Signal(Move)
+    move_calculated: ClassVar[Signal] = Signal(Move)
     score_analyzed: ClassVar[Signal] = Signal(Score)
     variation_analyzed: ClassVar[Signal] = Signal(str)
-    best_move_analyzed: ClassVar[Signal] = Signal(Move)
 
     def __init__(self, settings: SettingsService) -> None:
         super().__init__()
@@ -93,7 +93,7 @@ class EngineService(QObject):
         self._engine = None
         engine.close()
 
-    def play_move(
+    def calculate_move(
         self,
         board: Board,
         black_time: float,
@@ -101,7 +101,7 @@ class EngineService(QObject):
         white_time: float,
         white_increment: float,
     ) -> None:
-        """Invoke engine to play move on `board`."""
+        """Invoke engine to calculate move for `board`."""
         engine: SimpleEngine | None = self._engine
 
         if engine is None:
@@ -135,7 +135,7 @@ class EngineService(QObject):
             self.is_thinking = False
             return
 
-        self.move_played.emit(play_result.move)
+        self.move_calculated.emit(play_result.move)
 
     def start_analysis(self, board: Board) -> None:
         """Start analyzing position on `board`."""
@@ -158,12 +158,12 @@ class EngineService(QObject):
                     if "pv" in info and "score" in info:
                         pv: list[Move] = info["pv"][:50]
 
-                        best_move: Move = pv[0]
+                        move: Move = pv[0]
                         score: Score = info["score"].white()
                         variation: str = board.variation_san(pv)
 
+                        self.move_analyzed.emit(move)
                         self.score_analyzed.emit(score)
-                        self.best_move_analyzed.emit(best_move)
                         self.variation_analyzed.emit(variation)
 
         except (CancelledError, EngineError, TimeoutError):

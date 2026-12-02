@@ -30,15 +30,15 @@ class StatusBar(QStatusBar):
         self.show_engine_ponder()
 
     def show_opening(self) -> None:
-        """Show name of current opening."""
-        opening_name: str | None = find_opening(self._game.fen)
+        """Show name of current opening, or nothing if none found."""
+        position: Board = self._game.board_copy()
+        opening_name: str | None = find_opening(position.epd())
 
-        if opening_name is not None:
-            self._opening_label.setText(opening_name)
+        while opening_name is None and position.move_stack:
+            position.pop()
+            opening_name = find_opening(position.epd())
 
-    def clear_opening(self) -> None:
-        """Clear name of previously shown opening."""
-        self._opening_label.clear()
+        self._opening_label.setText(opening_name or "")
 
     def show_theme_name(self, theme_name: str) -> None:
         """Show `theme_name` as name of applied theme."""

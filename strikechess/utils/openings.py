@@ -4,9 +4,9 @@ from functools import lru_cache
 from strikechess.utils.paths import root_path
 
 
-def find_opening(fen: str) -> str | None:
-    """Get opening name based on `fen`."""
-    return _openings().get(fen)
+def find_opening(epd: str) -> str | None:
+    """Get opening name based on `epd`."""
+    return _openings().get(epd)
 
 
 @lru_cache(maxsize=1)

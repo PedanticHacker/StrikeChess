@@ -170,7 +170,7 @@ class MainWindow(QMainWindow):
                 self._show_fen()
                 return
 
-        self._game.fen = fen
+        self._game.reset(fen)
         self.reset_ui_state()
 
     @Slot(Color)
@@ -223,7 +223,7 @@ class MainWindow(QMainWindow):
 
     @Slot()
     def request_engine_move(self, force: bool = False) -> None:
-        """Request engine to play move if on turn or `force` is True."""
+        """Request engine move if on turn or `force` is True."""
         if not self._engine.is_loaded():
             return
 
@@ -248,7 +248,7 @@ class MainWindow(QMainWindow):
 
         QThreadPool.globalInstance().start(
             partial(
-                self._engine.play_move,
+                self._engine.calculate_move,
                 board=self._game.board_copy(),
                 black_time=self._black_clock.time,
                 white_time=self._white_clock.time,
@@ -265,7 +265,6 @@ class MainWindow(QMainWindow):
 
         self._engine.stop_ponder()
 
-        self._status_bar.clear_opening()
         self._board.set_last_move_arrow()
 
         self._update_ui_state()
@@ -280,9 +279,8 @@ class MainWindow(QMainWindow):
 
         if move_index < 0:
             self._game.set_root_position()
-            self._status_bar.clear_opening()
         else:
-            self._game.update_state(move_index)
+            self._game.set_position_after(move_index)
 
         if not is_last_move:
             self.stop_clock()
@@ -414,7 +412,7 @@ class MainWindow(QMainWindow):
         self._white_clock.expired.connect(self.expire_clock_for)
 
         # Engine
-        self._engine.move_played.connect(self.play_engine_move)
+        self._engine.move_calculated.connect(self.play_engine_move)
 
         self._engine_analysis.started.connect(self.stop_clock)
         self._engine_analysis.started.connect(self.update_actions)
@@ -430,8 +428,8 @@ class MainWindow(QMainWindow):
         self._engine_loader.engine_changed.connect(self._status_bar.show_engine_ponder)
 
         # Game
-        self._game.move_played.connect(self.play_human_move)
         self._pgn_files.game_loaded.connect(self.reset_ui_state)
+        self._game.legal_move_found.connect(self.play_human_move)
 
         # Widgets
         self._theme_menu.theme_selected.connect(self.apply_theme)
