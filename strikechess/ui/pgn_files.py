@@ -30,15 +30,15 @@ class PgnFiles(QObject):
         self._pgn: PgnService = PgnService()
         self._settings: SettingsService = settings
 
-    def load_from_pgn(self) -> None:
-        """Load game from PGN, prompt if game is in progress."""
+    def load_game(self) -> None:
+        """Load game from PGN file, prompt if game is in progress."""
         if self._game.is_in_progress():
             if not ask_question(
                 self.parent(),
                 self.tr("Load Game"),
                 self.tr(
                     "You will lose the current game.\n"
-                    "Load from PGN anyway?"
+                    "Load a game from a PGN file anyway?"
                 ),
             ):
                 return
@@ -64,24 +64,24 @@ class PgnFiles(QObject):
 
             self.game_loaded.emit()
 
-            show_info(self.parent(), self.tr("Game loaded from PGN."))
+            show_info(self.parent(), self.tr("The game has been loaded from the PGN file."))
 
         except (OSError, UnicodeDecodeError):
             show_warning(
                 self.parent(),
                 self.tr("File Error"),
                 self.tr(
-                    "Cannot read PGN.\n\n"
-                    "The file may be locked or corrupted.\n"
-                    "Check file permissions and try again."
+                    "Cannot read the PGN file.\n\n"
+                    "The file might be locked or corrupted.\n"
+                    "Check the file permissions and try again."
                 ),
             )
 
         except ValueError as error:
             show_warning(self.parent(), self.tr("Load Error"), str(error))
 
-    def save_as_pgn(self) -> None:
-        """Save current game as PGN."""
+    def save_game(self) -> None:
+        """Save current game as PGN file."""
         engine_name: str = self._engine.name
         human_name: str = self._settings.value("human", "name")
         is_engine_white: bool = self._settings.value("engine", "is_white")
@@ -112,7 +112,7 @@ class PgnFiles(QObject):
 
             _write_pgn_file(file_path, pgn_game)
 
-            show_info(self.parent(), self.tr("Game saved successfully."))
+            show_info(self.parent(), self.tr("The game has been saved as a PGN file."))
 
         except ValueError as error:
             show_warning(self.parent(), self.tr("Save Error"), str(error))
@@ -122,8 +122,8 @@ class PgnFiles(QObject):
                 self.parent(),
                 self.tr("Save Error"),
                 self.tr(
-                    "Cannot save game as PGN.\n\n"
-                    "The folder may be read-only or the disk may be full.\n"
+                    "Cannot save the game as a PGN file.\n\n"
+                    "The folder might be read-only or the disk might be full.\n"
                     "Try saving to a different folder."
                 ),
             )

@@ -11,7 +11,7 @@ rm -rf "$INSTALLATION_DIRECTORY"
 mkdir -p "$DESKTOP_DIRECTORY"
 mkdir -p "$INSTALLATION_DIRECTORY"
 
-cp -r StrikeChess _internal logo.svg "$INSTALLATION_DIRECTORY/"
+cp -r _internal GPL-3.0.txt logo.svg NOTICE.txt StrikeChess "$INSTALLATION_DIRECTORY/"
 
 cat > "$DESKTOP_DIRECTORY/StrikeChess.desktop" << EOF
 [Desktop Entry]

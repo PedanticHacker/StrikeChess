@@ -16,29 +16,29 @@ class LanguageMenu(QMenu):
         self._english_action: QAction = create_action(
             shortcut="",
             name="English",
+            handler=partial(self.change, "en"),
             icon=create_svg_icon("american-flag"),
-            handler=partial(self.change_language, "en"),
             status_tip=self.tr("Applies the American English language."),
         )
         self._german_action: QAction = create_action(
             shortcut="",
             name="Deutsch",
+            handler=partial(self.change, "de"),
             icon=create_svg_icon("german-flag"),
-            handler=partial(self.change_language, "de"),
             status_tip=self.tr("Applies the German language."),
         )
         self._italian_action: QAction = create_action(
             shortcut="",
             name="Italiano",
+            handler=partial(self.change, "it"),
             icon=create_svg_icon("italian-flag"),
-            handler=partial(self.change_language, "it"),
             status_tip=self.tr("Applies the Italian language."),
         )
         self._spanish_action: QAction = create_action(
             shortcut="",
             name="Español",
+            handler=partial(self.change, "es"),
             icon=create_svg_icon("spanish-flag"),
-            handler=partial(self.change_language, "es"),
             status_tip=self.tr("Applies the Spanish language."),
         )
 
@@ -46,8 +46,8 @@ class LanguageMenu(QMenu):
 
         self.setTitle(self.tr("Language"))
 
-    def change_language(self, language_code: str) -> None:
-        """Save new language setting and prompt for app relaunch."""
+    def change(self, language_code: str) -> None:
+        """Save new language setting and request app relaunch."""
         if language_code == self._settings.value("ui", "language"):
             return
 

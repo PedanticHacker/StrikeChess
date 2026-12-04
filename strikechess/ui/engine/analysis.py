@@ -30,9 +30,9 @@ class EngineAnalysis(QObject):
         self._notifications_label: QLabel = notifications_label
         self._engine_analysis_label: QLabel = engine_analysis_label
 
+        self._engine.move_analyzed.connect(self.show_move_arrow)
         self._engine.score_analyzed.connect(self.animate_evaluation)
-        self._engine.move_analyzed.connect(self.show_engine_move_arrow)
-        self._engine.variation_analyzed.connect(self.show_engine_variation)
+        self._engine.variation_analyzed.connect(self.show_variation)
 
     def start(self) -> None:
         """Start analyzing current position."""
@@ -67,7 +67,7 @@ class EngineAnalysis(QObject):
         self._evaluation_bar.animate(score)
 
     @Slot(Move)
-    def show_engine_move_arrow(self, move: Move) -> None:
+    def show_move_arrow(self, move: Move) -> None:
         """Show `move` as arrow on board."""
         if not self._engine.is_analyzing:
             return
@@ -75,8 +75,8 @@ class EngineAnalysis(QObject):
         self._board.set_arrow(move)
 
     @Slot(str)
-    def show_engine_variation(self, variation: str) -> None:
-        """Show formatted `variation` from engine analysis."""
+    def show_variation(self, variation: str) -> None:
+        """Show `variation`, starting each move number on new line."""
         if not self._engine.is_analyzing:
             return
 

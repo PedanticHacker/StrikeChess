@@ -2,7 +2,7 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt
 
 
 class TableModel(QAbstractTableModel):
-    """Model providing moves in standard algebraic notation (SAN)."""
+    """Model providing moves in Standard Algebraic Notation (SAN)."""
 
     def __init__(self, game: GameService) -> None:
         super().__init__()

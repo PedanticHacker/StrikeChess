@@ -5,7 +5,7 @@ from strikechess.utils.paths import root_path
 
 
 def find_opening(epd: str) -> str | None:
-    """Get opening name based on `epd`."""
+    """Get opening name for `epd`."""
     return _openings().get(epd)
 
 

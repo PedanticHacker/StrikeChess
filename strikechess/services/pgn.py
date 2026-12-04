@@ -20,9 +20,9 @@ class PgnService:
             raise ValueError(
                 QApplication.translate(
                     "PgnService",
-                    "Cannot load game.\n\n"
-                    "No valid PGN game found.\n"
-                    "Try selecting a different PGN.",
+                    "Cannot load the game.\n\n"
+                    "No valid PGN game was found.\n"
+                    "Try selecting a different PGN file.",
                 )
             )
 
@@ -30,9 +30,9 @@ class PgnService:
             raise ValueError(
                 QApplication.translate(
                     "PgnService",
-                    "Cannot load game.\n\n"
-                    "PGN content might be invalid.\n"
-                    "Check whether your PGN is corrupted or incomplete.",
+                    "Cannot load the game.\n\n"
+                    "The PGN content might be invalid.\n"
+                    "Check whether your PGN file is corrupted or incomplete.",
                 )
             )
 

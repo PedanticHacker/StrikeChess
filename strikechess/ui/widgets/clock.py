@@ -60,7 +60,7 @@ class ChessClock(QLCDNumber):
         self._show_time()
 
     def update_countdown(self) -> None:
-        """Start/stop countdown based on current turn."""
+        """Start or stop countdown based on current turn."""
         if not self._game.move_stack:
             return
 
@@ -92,7 +92,7 @@ class ChessClock(QLCDNumber):
         self._countdown_timer.stop()
 
     def add_increment(self) -> None:
-        """Add increment to time on clock if player just moved."""
+        """Give extra time after player's move, except opening move."""
         if len(self._game.move_stack) == 1 or self._game.turn == self._player_color:
             return
 

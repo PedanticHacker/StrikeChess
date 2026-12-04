@@ -31,7 +31,7 @@ ScrollThrottleIntervalInMilliseconds: Final[int] = 180
 
 
 class MainWindow(QMainWindow):
-    """User interface (UI) for interacting with whole app."""
+    """User Interface (UI) for interacting with whole app."""
 
     icon_color = create_color_property("_icon_color")
     disabled_icon_color = create_color_property("_disabled_icon_color")
@@ -99,7 +99,7 @@ class MainWindow(QMainWindow):
 
         self.update_actions()
         self.show_player_names()
-        self._board_orientation.orient_board_for_human()
+        self._board_orientation.orient_for_human()
         self.apply_theme(self._settings.value("ui", "theme"))
 
     def offer_new_game(self) -> None:
@@ -118,7 +118,7 @@ class MainWindow(QMainWindow):
         self._game.reset()
         self.reset_ui_state()
 
-        self._board_orientation.orient_board_for_human()
+        self._board_orientation.orient_for_human()
 
     def play_move_now(self) -> None:
         """Force engine to play move on current turn."""
@@ -143,7 +143,7 @@ class MainWindow(QMainWindow):
 
     @Slot(str)
     def apply_theme(self, file_name: str) -> None:
-        """Apply QSS theme based on `file_name` and show theme name."""
+        """Apply theme based on `file_name` and show its name."""
         file_path: Path = root_path() / "assets" / "themes" / f"{file_name}.qss"
 
         with open(file_path, encoding="utf-8") as theme_file:
@@ -189,7 +189,7 @@ class MainWindow(QMainWindow):
 
     @Slot(Move)
     def play_engine_move(self, move: Move) -> None:
-        """Play engine's `move` or discard it when stale."""
+        """Play engine's `move` unless position changes or game ends."""
         self._engine.is_thinking = False
 
         if not self._settings.value("engine", "is_ponder_enabled"):
@@ -208,7 +208,7 @@ class MainWindow(QMainWindow):
 
     @Slot(Move)
     def play_human_move(self, move: Move) -> None:
-        """Play human's `move` with optional promotion."""
+        """Play human's `move`, offering promotion pieces if needed."""
         if move.promotion is not None:
             promotion_dialog: PromotionDialog = PromotionDialog(self, self._game.turn)
             promotion_dialog.exec()
@@ -269,9 +269,30 @@ class MainWindow(QMainWindow):
 
         self._update_ui_state()
 
+    @Slot()
+    def show_player_names(self) -> None:
+        """Show each player's name, or color if name is missing."""
+        is_engine_white: bool = self._settings.value("engine", "is_white")
+        human_color: str = self.tr("Black") if is_engine_white else self.tr("White")
+        engine_color: str = self.tr("White") if is_engine_white else self.tr("Black")
+
+        engine_name: str = self._engine.name or engine_color
+        human_name: str = self._settings.value("human", "name") or human_color
+
+        self._human_name_label.setText(elide_name(human_name))
+        self._engine_name_label.setText(elide_name(engine_name))
+
+    @Slot()
+    def show_result(self) -> None:
+        """Show game result, or nothing if game is not over."""
+        if self._game.is_over_by_result():
+            self._notifications_label.setText(self._game.result())
+        else:
+            self._notifications_label.clear()
+
     @Slot(int)
-    def show_historical_move(self, move_index: int) -> None:
-        """Show position from historical move at `move_index`."""
+    def show_selected_move(self, move_index: int) -> None:
+        """Show position after move at `move_index`."""
         is_last_move: bool = move_index == len(self._game.moves) - 1 or not self._game.moves
         is_returning_from_history: bool = is_last_move and self._game.is_viewing_history
 
@@ -300,27 +321,6 @@ class MainWindow(QMainWindow):
             self.request_engine_move()
 
     @Slot()
-    def show_player_names(self) -> None:
-        """Show player names, or their colors if names are missing."""
-        is_engine_white: bool = self._settings.value("engine", "is_white")
-        human_color: str = self.tr("Black") if is_engine_white else self.tr("White")
-        engine_color: str = self.tr("White") if is_engine_white else self.tr("Black")
-
-        engine_name: str = self._engine.name or engine_color
-        human_name: str = self._settings.value("human", "name") or human_color
-
-        self._human_name_label.setText(elide_name(human_name))
-        self._engine_name_label.setText(elide_name(engine_name))
-
-    @Slot()
-    def show_result(self) -> None:
-        """Show game result, or nothing if game is not over."""
-        if self._game.is_over_by_result():
-            self._notifications_label.setText(self._game.result())
-        else:
-            self._notifications_label.clear()
-
-    @Slot()
     def start_clock(self) -> None:
         """Start clock countdown for player on turn."""
         self._black_clock.update_countdown()
@@ -328,7 +328,7 @@ class MainWindow(QMainWindow):
 
     @Slot()
     def stop_clock(self) -> None:
-        """Stop clock countdown for player on turn."""
+        """Stop countdown of any running clock."""
         self._black_clock.stop_timer()
         self._white_clock.stop_timer()
 
@@ -402,7 +402,7 @@ class MainWindow(QMainWindow):
 
         self.show_player_names()
         self._status_bar.show_engine_ponder()
-        self._board_orientation.orient_board_for_human()
+        self._board_orientation.orient_for_human()
 
     def _connect_signals_to_slots(self) -> None:
         """Connect clock, engine, game, and widget signals to slots."""
@@ -433,8 +433,8 @@ class MainWindow(QMainWindow):
 
         # Widgets
         self._theme_menu.theme_selected.connect(self.apply_theme)
+        self._table_view.move_selected.connect(self.show_selected_move)
         self._fen_editor.fen_validated.connect(self.apply_validated_fen)
-        self._table_view.move_selected.connect(self.show_historical_move)
 
     def _create_actions(self) -> None:
         """Create menu item and tool bar button actions."""
@@ -455,16 +455,16 @@ class MainWindow(QMainWindow):
         self.load_engine_action: QAction = create_action(
             shortcut="Ctrl+L",
             name=self.tr("Load engine..."),
+            handler=self._engine_loader.load,
             icon=create_svg_icon("load-engine"),
-            handler=self._engine_loader.load_engine,
             status_tip=self.tr("Shows the file manager to select and load an engine."),
         )
         self.load_from_pgn_action: QAction = create_action(
             shortcut="Ctrl+O",
-            name=self.tr("Load from PGN..."),
-            handler=self._pgn_files.load_from_pgn,
+            handler=self._pgn_files.load_game,
             icon=create_svg_icon("load-from-pgn"),
-            status_tip=self.tr("Loads a game from PGN, prompts if a game is in progress."),
+            name=self.tr("Load from PGN file..."),
+            status_tip=self.tr("Loads a game from a PGN file, prompts if a game is in progress."),
         )
         self.new_game_action: QAction = create_action(
             shortcut="Ctrl+N",
@@ -489,10 +489,10 @@ class MainWindow(QMainWindow):
         )
         self.save_as_pgn_action: QAction = create_action(
             shortcut="Ctrl+S",
-            name=self.tr("Save as PGN..."),
-            handler=self._pgn_files.save_as_pgn,
+            handler=self._pgn_files.save_game,
             icon=create_svg_icon("save-as-pgn"),
-            status_tip=self.tr("Saves the current game as PGN."),
+            name=self.tr("Save as PGN file..."),
+            status_tip=self.tr("Saves the current game as a PGN file."),
         )
         self.show_settings_dialog_action: QAction = create_action(
             shortcut="F2",
@@ -518,9 +518,9 @@ class MainWindow(QMainWindow):
         self.unload_engine_action: QAction = create_action(
             shortcut="Ctrl+U",
             name=self.tr("Unload engine"),
+            handler=self._engine_loader.unload,
             icon=create_svg_icon("unload-engine"),
-            handler=self._engine_loader.unload_engine,
-            status_tip=self.tr("Prompts whether to unload the currently loaded engine."),
+            status_tip=self.tr("Prompts whether to unload the engine."),
         )
 
     def _create_handlers(self) -> None:

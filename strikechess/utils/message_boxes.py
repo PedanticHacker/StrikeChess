@@ -4,7 +4,7 @@ from strikechess import __version__
 
 
 def ask_question(parent: QWidget | None, title: str, question: str) -> bool:
-    """Ask yes/no question with `title` and `question`."""
+    """Return True if `question` is answered yes."""
     answer: QMessageBox.StandardButton = QMessageBox.question(parent, title, question)
     return answer == QMessageBox.StandardButton.Yes
 

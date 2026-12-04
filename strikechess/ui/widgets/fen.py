@@ -16,8 +16,8 @@ class FenEditor(QLineEdit):
         self._game: GameService = game
 
         self.setText(game.fen)
-        self.returnPressed.connect(self.apply_fen)
-        self.textEdited.connect(self.validate_fen)
+        self.returnPressed.connect(self.apply)
+        self.textEdited.connect(self.validate)
 
     def show_warning(self) -> None:
         """Show red background color to indicate invalid FEN."""
@@ -35,7 +35,7 @@ class FenEditor(QLineEdit):
         self.paste()
 
     @Slot()
-    def apply_fen(self) -> None:
+    def apply(self) -> None:
         """Send edited FEN if valid and different from current one."""
         position: Board | None = self._validated_position(self.text())
 
@@ -46,7 +46,7 @@ class FenEditor(QLineEdit):
             self.fen_validated.emit(self.text())
 
     @Slot(str)
-    def validate_fen(self, fen: str) -> None:
+    def validate(self, fen: str) -> None:
         """Show or hide warning based on whether `fen` is valid."""
         if self._validated_position(fen) is None:
             self.show_warning()

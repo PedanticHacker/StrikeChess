@@ -32,7 +32,7 @@ class GameService(QObject):
 
     @property
     def board(self) -> Board:
-        """Current state of Board object."""
+        """Current position as Board object."""
         return self._board
 
     @property
@@ -49,7 +49,7 @@ class GameService(QObject):
 
     @property
     def first_move_number(self) -> int:
-        """Number of first move in game."""
+        """Number of first move, taken from initial position."""
         return self._board.root().fullmove_number
 
     @property
@@ -64,7 +64,7 @@ class GameService(QObject):
 
     @property
     def root_fen(self) -> str:
-        """Initial position in FEN format before any moves."""
+        """Initial position in FEN format."""
         return self._board.root().fen()
 
     @property
@@ -124,7 +124,7 @@ class GameService(QObject):
 
     def push(self, move: Move) -> None:
         """Push `move`, replacing any later moves."""
-        self._delete_game_data_after_index()
+        self._delete_data_after_index()
 
         san_move: str = self._board.san_and_push(move)
         self.moves.append(san_move)
@@ -150,7 +150,7 @@ class GameService(QObject):
         return [move.to_square for move in moves]
 
     def set_root_position(self) -> None:
-        """Set board to initial position before any moves."""
+        """Set board to initial position."""
         self.move_index = -1
         self._board = self._board.root()
 
@@ -184,7 +184,7 @@ class GameService(QObject):
         return self._board.turn == self._settings.value("engine", "is_white")
 
     def is_in_progress(self) -> bool:
-        """Return True if game is in progress."""
+        """Return True if moves were played or position is custom."""
         return bool(self.moves) or self.fen != STARTING_FEN
 
     def is_legal(self, move: Move) -> bool:
@@ -194,13 +194,13 @@ class GameService(QObject):
     def is_over_by_result(self) -> bool:
         """Return True if game ended by rules, clock, or PGN result."""
         return (
-            _is_game_over(self._board)
+            _is_game_over(self.last_position)
             or self.loaded_result is not None
             or self.player_with_expired_clock is not None
         )
 
     def is_over_by_rules(self) -> bool:
-        """Return True if game is over only by rules."""
+        """Return True if game is over by rules alone."""
         return _is_game_over(self.last_position)
 
     def is_over_by_rules_after(self, move: Move) -> bool:
@@ -209,7 +209,7 @@ class GameService(QObject):
         board.push(move)
         return _is_game_over(board)
 
-    def _delete_game_data_after_index(self) -> None:
+    def _delete_data_after_index(self) -> None:
         """Delete moves and positions after internal move index."""
         del self.moves[self.move_index + 1:]
         del self.positions[self.move_index + 1:]

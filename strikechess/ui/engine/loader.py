@@ -24,7 +24,7 @@ class EngineLoader(QObject):
 
         self._engine.error_occurred.connect(self.load_default_engine_on_error)
 
-    def load_engine(self) -> None:
+    def load(self) -> None:
         """Show file manager to select and load engine."""
         engine_filter: str = self.tr("UCI engine (*.exe)") if system() == "Windows" else ""
         file_path: str | None = show_open_file_manager(
@@ -46,8 +46,8 @@ class EngineLoader(QObject):
         except EngineError as error:
             show_warning(self.parent(), self.tr("Engine Error"), str(error))
 
-    def unload_engine(self) -> None:
-        """Prompt whether to unload currently loaded engine."""
+    def unload(self) -> None:
+        """Prompt whether to unload engine."""
         if not ask_question(
             self.parent(),
             self.tr("Unload Engine"),
@@ -55,7 +55,7 @@ class EngineLoader(QObject):
         ):
             return
 
-        self._unload_engine()
+        self._unload()
 
     @Slot()
     def load_default_engine_on_error(self) -> None:
@@ -63,7 +63,7 @@ class EngineLoader(QObject):
         if not self._engine.is_loaded():
             return
 
-        self._unload_engine()
+        self._unload()
 
         self._engine.load_default_engine()
 
@@ -72,8 +72,8 @@ class EngineLoader(QObject):
                 self.parent(),
                 self.tr("Engine Error"),
                 self.tr(
-                    "Cannot communicate with UCI engine.\n\n"
-                    "The engine may have crashed.\n"
+                    "Cannot communicate with the UCI engine.\n\n"
+                    "The engine might have crashed.\n"
                     "Relaunch StrikeChess or load an engine."
                 ),
             )
@@ -83,15 +83,15 @@ class EngineLoader(QObject):
             self.parent(),
             self.tr("Engine Error"),
             self.tr(
-                "Cannot communicate with UCI engine.\n\n"
-                "The engine may have crashed.\n"
+                "Cannot communicate with the UCI engine.\n\n"
+                "The engine might have crashed.\n"
                 "Stockfish has been loaded."
             ),
         )
 
         self.engine_changed.emit()
 
-    def _unload_engine(self) -> None:
+    def _unload(self) -> None:
         """Stop analysis, terminate engine, and send engine change."""
         self._engine_analysis.stop()
 

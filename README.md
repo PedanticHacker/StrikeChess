@@ -68,7 +68,7 @@ open StrikeChess.app
 ## Uninstallation
 
 - **Windows:** Delete the extracted `StrikeChess-Windows` folder. To also delete personal settings, delete the `.StrikeChess` folder from your home folder.
-- **Linux:** Run the `uninstall.sh` script from the extracted `StrikeChess-Linux` folder.
+- **Linux:** Run the `uninstall.sh` script from the extracted `StrikeChess-Linux` folder. The script also deletes personal settings.
 - **macOS:** Delete `StrikeChess.app`. To also delete personal settings, run `rm -r ~/.StrikeChess` in your terminal.
 
 ## Development
@@ -102,8 +102,8 @@ pyinstaller --clean bundle.spec
 | About StrikeChess | `F1` |
 | Settings | `F2` |
 | Flip | `Ctrl+F` |
-| Load from PGN | `Ctrl+O` |
-| Save as PGN | `Ctrl+S` |
+| Load from PGN file | `Ctrl+O` |
+| Save as PGN file | `Ctrl+S` |
 | New game | `Ctrl+N` |
 | Quit | `Ctrl+Q` |
 

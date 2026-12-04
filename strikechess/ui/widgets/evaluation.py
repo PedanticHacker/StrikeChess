@@ -27,7 +27,7 @@ class EvaluationBar(QProgressBar):
         self.reset()
 
     def animate(self, evaluation: Score) -> None:
-        """Start animating chunk based on `evaluation`."""
+        """Show `evaluation` as text and as animated chunk."""
         if evaluation.is_mate():
             moves_to_mate: int = evaluation.mate() or 0
             evaluation_text: str = f"#{moves_to_mate:+}"

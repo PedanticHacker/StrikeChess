@@ -68,12 +68,12 @@ Apply the FEN anyway?</source>
     <translation>Abre el gestor de archivos para seleccionar y cargar un motor.</translation>
   </message>
   <message>
-    <source>Load from PGN...</source>
-    <translation>Cargar desde PGN...</translation>
+    <source>Load from PGN file...</source>
+    <translation>Cargar desde archivo PGN...</translation>
   </message>
   <message>
-    <source>Loads a game from PGN, prompts if a game is in progress.</source>
-    <translation>Carga una partida desde PGN, pregunta si hay una partida en curso.</translation>
+    <source>Loads a game from a PGN file, prompts if a game is in progress.</source>
+    <translation>Carga una partida desde un archivo PGN, pregunta si hay una partida en curso.</translation>
   </message>
   <message>
     <source>New game</source>
@@ -96,12 +96,12 @@ Apply the FEN anyway?</source>
     <translation>Sale de la aplicación cerrando la ventana principal.</translation>
   </message>
   <message>
-    <source>Save as PGN...</source>
-    <translation>Guardar como PGN...</translation>
+    <source>Save as PGN file...</source>
+    <translation>Guardar como archivo PGN...</translation>
   </message>
   <message>
-    <source>Saves the current game as PGN.</source>
-    <translation>Guarda la partida actual como PGN.</translation>
+    <source>Saves the current game as a PGN file.</source>
+    <translation>Guarda la partida actual como archivo PGN.</translation>
   </message>
   <message>
     <source>Settings...</source>
@@ -132,8 +132,8 @@ Apply the FEN anyway?</source>
     <translation>Descargar motor</translation>
   </message>
   <message>
-    <source>Prompts whether to unload the currently loaded engine.</source>
-    <translation>Pregunta si desea descargar el motor actualmente cargado.</translation>
+    <source>Prompts whether to unload the engine.</source>
+    <translation>Pregunta si desea descargar el motor.</translation>
   </message>
 </context>
 <context>
@@ -166,9 +166,9 @@ Apply the FEN anyway?</source>
     <translation>¿Está seguro de que desea descargar el motor?</translation>
   </message>
   <message>
-    <source>Cannot communicate with UCI engine.
+    <source>Cannot communicate with the UCI engine.
 
-The engine may have crashed.
+The engine might have crashed.
 Relaunch StrikeChess or load an engine.</source>
     <translation>No se puede comunicar con el motor UCI.
 
@@ -176,9 +176,9 @@ El motor puede haberse cerrado inesperadamente.
 Reinicie StrikeChess o cargue un motor.</translation>
   </message>
   <message>
-    <source>Cannot communicate with UCI engine.
+    <source>Cannot communicate with the UCI engine.
 
-The engine may have crashed.
+The engine might have crashed.
 Stockfish has been loaded.</source>
     <translation>No se puede comunicar con el motor UCI.
 
@@ -240,28 +240,28 @@ Se ha cargado Stockfish.</translation>
   </message>
   <message>
     <source>You will lose the current game.
-Load from PGN anyway?</source>
+Load a game from a PGN file anyway?</source>
     <translation>Perderá la partida actual.
-¿Cargar desde PGN de todos modos?</translation>
+¿Cargar una partida desde un archivo PGN de todos modos?</translation>
   </message>
   <message>
     <source>PGN file (*.pgn)</source>
     <translation>Archivo PGN (*.pgn)</translation>
   </message>
   <message>
-    <source>Game loaded from PGN.</source>
-    <translation>Partida cargada desde PGN.</translation>
+    <source>The game has been loaded from the PGN file.</source>
+    <translation>La partida se ha cargado desde el archivo PGN.</translation>
   </message>
   <message>
     <source>File Error</source>
     <translation>Error de archivo</translation>
   </message>
   <message>
-    <source>Cannot read PGN.
+    <source>Cannot read the PGN file.
 
-The file may be locked or corrupted.
-Check file permissions and try again.</source>
-    <translation>No se puede leer el PGN.
+The file might be locked or corrupted.
+Check the file permissions and try again.</source>
+    <translation>No se puede leer el archivo PGN.
 
 El archivo puede estar bloqueado o dañado.
 Verifique los permisos del archivo e inténtelo de nuevo.</translation>
@@ -275,19 +275,19 @@ Verifique los permisos del archivo e inténtelo de nuevo.</translation>
     <translation>Guardar partida</translation>
   </message>
   <message>
-    <source>Game saved successfully.</source>
-    <translation>Partida guardada correctamente.</translation>
+    <source>The game has been saved as a PGN file.</source>
+    <translation>La partida se ha guardado como archivo PGN.</translation>
   </message>
   <message>
     <source>Save Error</source>
     <translation>Error al guardar</translation>
   </message>
   <message>
-    <source>Cannot save game as PGN.
+    <source>Cannot save the game as a PGN file.
 
-The folder may be read-only or the disk may be full.
+The folder might be read-only or the disk might be full.
 Try saving to a different folder.</source>
-    <translation>No se puede guardar la partida como PGN.
+    <translation>No se puede guardar la partida como archivo PGN.
 
 La carpeta puede ser de solo lectura o el disco puede estar lleno.
 Intente guardar en otra carpeta.</translation>
@@ -525,9 +525,9 @@ Licencia MIT</translation>
 <context>
   <name>EngineService</name>
   <message>
-    <source>Cannot load UCI engine.
+    <source>Cannot load the UCI engine.
 
-The engine file may be incompatible.
+The engine file might be incompatible.
 Ensure the engine matches your platform and CPU architecture.</source>
     <translation>No se puede cargar el motor UCI.
 
@@ -565,24 +565,24 @@ Asegúrese de que el motor coincida con su plataforma y arquitectura de CPU.</tr
 <context>
   <name>PgnService</name>
   <message>
-    <source>Cannot load game.
+    <source>Cannot load the game.
 
-No valid PGN game found.
-Try selecting a different PGN.</source>
+No valid PGN game was found.
+Try selecting a different PGN file.</source>
     <translation>No se puede cargar la partida.
 
 No se encontró ninguna partida PGN válida.
-Intente seleccionar un PGN diferente.</translation>
+Intente seleccionar un archivo PGN diferente.</translation>
   </message>
   <message>
-    <source>Cannot load game.
+    <source>Cannot load the game.
 
-PGN content might be invalid.
-Check whether your PGN is corrupted or incomplete.</source>
+The PGN content might be invalid.
+Check whether your PGN file is corrupted or incomplete.</source>
     <translation>No se puede cargar la partida.
 
-El contenido PGN podría no ser válido.
-Compruebe si su PGN está dañado o incompleto.</translation>
+El contenido PGN puede no ser válido.
+Compruebe si su archivo PGN está dañado o incompleto.</translation>
   </message>
 </context>
 </TS>

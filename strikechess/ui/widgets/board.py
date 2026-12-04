@@ -94,7 +94,7 @@ class SvgBoard(QSvgWidget):
         return self.square_size / 2 + self.board_margin
 
     def sizeHint(self) -> QSize:
-        """Get preferred size, as wide as its height."""
+        """Get preferred size, as wide as it is tall."""
         return QSize(self.height(), self.height())
 
     def enable_interaction(self) -> None:

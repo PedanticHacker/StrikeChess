@@ -50,12 +50,12 @@ class SettingsDialog(QDialog):
 
     @Slot()
     def enable_saving(self) -> None:
-        """Enable Save button if any setting is edited."""
+        """Enable Save button only if any setting is edited."""
         self._button_box.button(Save).setEnabled(self._is_edited())
 
     @Slot()
-    def save_settings(self) -> None:
-        """Save edited settings to storage."""
+    def save(self) -> None:
+        """Save edited settings."""
         for (section, key), value in self._current_settings().items():
             self._settings.set_value(section, key, value)
 
@@ -137,7 +137,7 @@ class SettingsDialog(QDialog):
 
     def _connect_signals_to_slots(self) -> None:
         """Connect dialog, button, and widget signals to slots."""
-        self.accepted.connect(self.save_settings)
+        self.accepted.connect(self.save)
 
         self._button_box.accepted.connect(self.accept)
         self._button_box.rejected.connect(self.reject)

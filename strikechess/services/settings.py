@@ -6,7 +6,7 @@ from strikechess.utils import root_path
 
 
 class SettingsService:
-    """App settings retrieval and storage, ensuring persistence."""
+    """App settings retrieval and storage, falling back to defaults."""
 
     def __init__(self) -> None:
         self._user_file_path: Path = self._user_settings_file_path()
@@ -41,7 +41,7 @@ class SettingsService:
         self._save()
 
     def _user_settings_file_path(self) -> Path:
-        """Get path to user's settings.json file."""
+        """Get path to user's settings.json, ensuring folder exists."""
         user_directory: Path = Path.home() / ".StrikeChess"
         user_directory.mkdir(exist_ok=True)
         return user_directory / "settings.json"

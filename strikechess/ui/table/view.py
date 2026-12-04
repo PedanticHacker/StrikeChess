@@ -10,7 +10,7 @@ from PySide6.QtCore import (
 
 
 class TableView(QTableView):
-    """View showing moves in standard algebraic notation (SAN)."""
+    """View showing moves and allowing move selection."""
 
     move_selected: ClassVar[Signal] = Signal(int)
 
@@ -40,14 +40,14 @@ class TableView(QTableView):
 
     @property
     def previous_model_index(self) -> QModelIndex:
-        """Model index of previous move."""
+        """Model index of previous move, if any."""
         previous_row: int = (self.current_move - 1) // 2
         previous_column: int = (self.current_move - 1) % 2
         return self.model().index(previous_row, previous_column)
 
     @property
     def next_model_index(self) -> QModelIndex:
-        """Model index of next move."""
+        """Model index of next move, if any."""
         next_row: int = (self.current_move + 1) // 2
         next_column: int = (self.current_move + 1) % 2
         next_move: QModelIndex = self.model().index(next_row, next_column)
@@ -57,21 +57,21 @@ class TableView(QTableView):
         return QModelIndex()
 
     def select_last_move(self) -> None:
-        """Select move that exists as last."""
+        """Select last move, if any."""
         last_row: int = self.model().rowCount() - 1
         last_column: int = 1 if self.model().index(last_row, 1).data() is not None else 0
         last_model_index: QModelIndex = self.model().index(last_row, last_column)
         self._select_model_index(last_model_index)
 
     def select_previous_move(self) -> None:
-        """Select move that exists before current move."""
+        """Select previous move, if any."""
         if self.current_move == 0 and self.model().index(0, 0).data() == "...":
             return
 
         self._select_model_index(self.previous_model_index)
 
     def select_next_move(self) -> None:
-        """Select move that exists after current move."""
+        """Select next move, if any."""
         if self.current_move < 0:
             next_model_index: QModelIndex = self.model().index(0, 0)
         else:

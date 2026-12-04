@@ -72,8 +72,8 @@ class EngineService(QObject):
 
             raise EngineError(
                 self.tr(
-                    "Cannot load UCI engine.\n\n"
-                    "The engine file may be incompatible.\n"
+                    "Cannot load the UCI engine.\n\n"
+                    "The engine file might be incompatible.\n"
                     "Ensure the engine matches your platform and CPU architecture."
                 )
             )
@@ -101,7 +101,7 @@ class EngineService(QObject):
         white_time: float,
         white_increment: float,
     ) -> None:
-        """Invoke engine to calculate move for `board`."""
+        """Have engine calculate move for `board` and send it."""
         engine: SimpleEngine | None = self._engine
 
         if engine is None:
@@ -138,7 +138,7 @@ class EngineService(QObject):
         self.move_calculated.emit(play_result.move)
 
     def start_analysis(self, board: Board) -> None:
-        """Start analyzing position on `board`."""
+        """Start analyzing position on `board` and sending results."""
         engine: SimpleEngine | None = self._engine
 
         if engine is None:
@@ -194,7 +194,7 @@ class EngineService(QObject):
 
 
 def _delete_quarantine_attribute(file_path: str) -> None:
-    """Delete quarantine attribute from file at `file_path`."""
+    """Delete macOS quarantine attribute from file at `file_path`."""
     if platform.system() == "Darwin":
         subprocess.run(
             ["xattr", "-d", "com.apple.quarantine", file_path],
@@ -203,7 +203,7 @@ def _delete_quarantine_attribute(file_path: str) -> None:
 
 
 def _engine_options(available_options: Mapping[str, Option]) -> dict[str, int]:
-    """Clip values for Threads and Hash in `available_options`."""
+    """Get Threads and Hash values limited by `available_options`."""
     hash_in_megabytes: int = 512
     assigned_threads: int = max(1, os.cpu_count() - 1)
 
@@ -219,7 +219,7 @@ def _engine_options(available_options: Mapping[str, Option]) -> dict[str, int]:
 
 
 def _make_executable(file_path: str) -> None:
-    """Make file at `file_path` have executable permission."""
+    """Make file at `file_path` executable."""
     if os.access(file_path, os.X_OK):
         return
 
@@ -227,7 +227,7 @@ def _make_executable(file_path: str) -> None:
 
 
 def _stockfish_engine_file_path() -> str:
-    """Get path to Stockfish engine file."""
+    """Get path to Stockfish engine file for current platform."""
     system: str = platform.system()
     extension: str = ".exe" if system == "Windows" else ""
 
