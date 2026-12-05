@@ -408,8 +408,8 @@ Intente guardar en otra carpeta.</translation>
 <context>
   <name>PromotionDialog</name>
   <message>
-    <source>Pawn Promotion</source>
-    <translation>Promoción de peón</translation>
+    <source>Promotion</source>
+    <translation>Promoción</translation>
   </message>
 </context>
 <context>

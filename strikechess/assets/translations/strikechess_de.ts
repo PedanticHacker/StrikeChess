@@ -408,8 +408,8 @@ Versuchen Sie, in einem anderen Ordner zu speichern.</translation>
 <context>
   <name>PromotionDialog</name>
   <message>
-    <source>Pawn Promotion</source>
-    <translation>Bauernumwandlung</translation>
+    <source>Promotion</source>
+    <translation>Umwandlung</translation>
   </message>
 </context>
 <context>

@@ -25,7 +25,7 @@ class PromotionDialog(QDialog):
 
         self._create_buttons(player_color)
 
-        self.setWindowTitle(self.tr("Pawn Promotion"))
+        self.setWindowTitle(self.tr("Promotion"))
 
     def select_piece_type(self, piece_type: PieceType) -> None:
         """Set promotion piece type to `piece_type` and close dialog."""

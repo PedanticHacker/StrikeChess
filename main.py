@@ -56,7 +56,7 @@ def _switch(splash_screen: SplashScreen, main_window: MainWindow) -> None:
 
 
 def main() -> None:
-    """Launch app with splash screen, abort duplicate launch."""
+    """Launch app with splash screen, or warn if already launched."""
     app: QApplication = _create_app()
 
     lock_directory: Path = Path.home() / ".StrikeChess"
