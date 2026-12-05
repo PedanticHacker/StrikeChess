@@ -92,7 +92,7 @@ class EngineLoader(QObject):
         self.engine_changed.emit()
 
     def _terminate_engine(self) -> None:
-        """Stop analysis, end engine process, and update UI."""
+        """Stop analysis and end engine process."""
         self._engine_analysis.stop()
 
         self._engine.terminate()

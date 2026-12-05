@@ -58,7 +58,7 @@ class TableModel(QAbstractTableModel):
 
         return None
 
-    def update_view(self) -> None:
-        """Update view to reflect model changes."""
+    def notify_views(self) -> None:
+        """Notify views of model changes."""
         self.layoutAboutToBeChanged.emit()
         self.layoutChanged.emit()

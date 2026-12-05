@@ -52,11 +52,11 @@ class ChessClock(QLCDNumber):
         return QSize(100, 50)
 
     def reset(self) -> None:
-        """Stop countdown and set time and increment from settings."""
+        """Stop countdown and set time plus increment from settings."""
         self._countdown_timer.stop()
 
-        self.time: float = self._settings.value("clock", "time")
         self.increment: float = self._settings.value("clock", "increment")
+        self.time: float = self._settings.value("clock", "time") + self.increment
         self._show_time()
 
     def update_countdown(self) -> None:
@@ -101,7 +101,7 @@ class ChessClock(QLCDNumber):
 
     @Slot()
     def tick(self) -> None:
-        """Update clock to remaining time and check for expiration."""
+        """Update clock to remaining time and report if it expires."""
         elapsed_time: float = self._elapsed_timer.nsecsElapsed() / NanosecondsPerSecond
         self.time -= elapsed_time
         self._elapsed_timer.start()

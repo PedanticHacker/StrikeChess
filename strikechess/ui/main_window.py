@@ -620,7 +620,7 @@ class MainWindow(QMainWindow):
         self._board.update()
         self._board.enable_interaction()
 
-        self._table_model.update_view()
+        self._table_model.notify_views()
         self._table_view.select_last_move()
 
         self._engine_analysis.stop()
