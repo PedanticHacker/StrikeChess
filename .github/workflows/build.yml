@@ -109,8 +109,9 @@ jobs:
       - name: Compress artifact (Linux)
         if: runner.os == 'Linux'
         run: |
-          cd dist/StrikeChess
-          zip -ry ../../${{ matrix.artifact-name }}.zip .
+          mv dist/StrikeChess dist/${{ matrix.artifact-name }}
+          cd dist
+          zip -ry ../${{ matrix.artifact-name }}.zip ${{ matrix.artifact-name }}
 
       - name: Compress artifact (macOS)
         if: runner.os == 'macOS'
