@@ -55,7 +55,7 @@ class EngineLoader(QObject):
         ):
             return
 
-        self._unload()
+        self._terminate_engine()
 
     @Slot()
     def load_default_engine_on_error(self) -> None:
@@ -63,7 +63,7 @@ class EngineLoader(QObject):
         if not self._engine.is_loaded():
             return
 
-        self._unload()
+        self._terminate_engine()
 
         self._engine.load_default_engine()
 
@@ -91,8 +91,8 @@ class EngineLoader(QObject):
 
         self.engine_changed.emit()
 
-    def _unload(self) -> None:
-        """Stop analysis, terminate engine, and send engine change."""
+    def _terminate_engine(self) -> None:
+        """Stop analysis, end engine process, and update UI."""
         self._engine_analysis.stop()
 
         self._engine.terminate()

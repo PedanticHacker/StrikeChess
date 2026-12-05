@@ -37,7 +37,7 @@ class ChessClock(QLCDNumber):
         self._countdown_timer: QTimer = QTimer(self)
         self._countdown_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._countdown_timer.setInterval(CountdownIntervalInMilliseconds)
-        self._countdown_timer.timeout.connect(self.update_time)
+        self._countdown_timer.timeout.connect(self.tick)
 
         self._elapsed_timer: QElapsedTimer = QElapsedTimer()
 
@@ -68,11 +68,11 @@ class ChessClock(QLCDNumber):
             return
 
         if self._game.turn == self._player_color:
-            self.start_timer()
+            self.start_countdown()
         else:
-            self.stop_timer()
+            self.stop_countdown()
 
-    def start_timer(self) -> None:
+    def start_countdown(self) -> None:
         """Start countdown unless already active."""
         if self._countdown_timer.isActive():
             return
@@ -80,7 +80,7 @@ class ChessClock(QLCDNumber):
         self._elapsed_timer.start()
         self._countdown_timer.start()
 
-    def stop_timer(self) -> None:
+    def stop_countdown(self) -> None:
         """Stop countdown and update clock to remaining time."""
         if not self._countdown_timer.isActive():
             return
@@ -100,7 +100,7 @@ class ChessClock(QLCDNumber):
         self._show_time()
 
     @Slot()
-    def update_time(self) -> None:
+    def tick(self) -> None:
         """Update clock to remaining time and check for expiration."""
         elapsed_time: float = self._elapsed_timer.nsecsElapsed() / NanosecondsPerSecond
         self.time -= elapsed_time

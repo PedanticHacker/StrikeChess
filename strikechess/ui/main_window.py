@@ -102,6 +102,13 @@ class MainWindow(QMainWindow):
         self._board_orientation.orient_for_human()
         self.apply_theme(self._settings.value("ui", "theme"))
 
+    def force_engine_move(self) -> None:
+        """Force engine to play move on current turn."""
+        self._board.clear_arrow()
+
+        self._engine_analysis.stop()
+        self.request_engine_move(force=True)
+
     def offer_new_game(self) -> None:
         """Start new game, prompt if game is in progress."""
         if self._game.is_in_progress():
@@ -119,13 +126,6 @@ class MainWindow(QMainWindow):
         self.reset_ui_state()
 
         self._board_orientation.orient_for_human()
-
-    def play_move_now(self) -> None:
-        """Force engine to play move on current turn."""
-        self._board.clear_arrow()
-
-        self._engine_analysis.stop()
-        self.request_engine_move(force=True)
 
     def show_settings_dialog(self) -> None:
         """Show dialog to edit settings and apply them if saved."""
@@ -329,8 +329,8 @@ class MainWindow(QMainWindow):
     @Slot()
     def stop_clock(self) -> None:
         """Stop countdown of any running clock."""
-        self._black_clock.stop_timer()
-        self._white_clock.stop_timer()
+        self._black_clock.stop_countdown()
+        self._white_clock.stop_countdown()
 
     @Slot()
     def update_actions(self) -> None:
@@ -475,8 +475,8 @@ class MainWindow(QMainWindow):
         )
         self.play_move_now_action: QAction = create_action(
             shortcut="Ctrl+P",
-            handler=self.play_move_now,
             name=self.tr("Play move now"),
+            handler=self.force_engine_move,
             icon=create_svg_icon("play-move-now"),
             status_tip=self.tr("Forces the engine to play a move on the current turn."),
         )

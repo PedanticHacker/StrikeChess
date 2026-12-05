@@ -54,9 +54,12 @@ class EngineService(QObject):
 
     def load_file(self, file_path: str) -> None:
         """Load UCI engine from file at `file_path`."""
+        file_mode: int | None = None
         new_engine: SimpleEngine | None = None
 
         try:
+            file_mode = os.stat(file_path).st_mode
+
             _make_executable(file_path)
             _delete_quarantine_attribute(file_path)
 
@@ -69,6 +72,10 @@ class EngineService(QObject):
         except Exception:
             if new_engine is not None:
                 new_engine.close()
+
+            if file_mode is not None:
+                with suppress(OSError):
+                    os.chmod(file_path, file_mode)
 
             raise EngineError(
                 self.tr(

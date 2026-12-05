@@ -6,7 +6,7 @@ IconSizesInPixels: Final[tuple[int, ...]] = (16, 24, 32)
 IconDevicePixelRatios: Final[tuple[float, ...]] = (1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0)
 
 
-def create_colored_icon(color: str) -> QIcon:
+def create_filled_icon(color: str) -> QIcon:
     """Create icon in 16 by 16 pixels filled with `color`."""
     pixmap: QPixmap = QPixmap(16, 16)
     pixmap.fill(QColor(color))
