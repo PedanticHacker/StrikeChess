@@ -1,7 +1,10 @@
+import json
+from functools import cache
+
 from PySide6.QtCore import Slot
 from PySide6.QtWidgets import QLabel, QStatusBar
 
-from strikechess.utils import find_opening
+from strikechess.utils import root_path
 
 
 class StatusBar(QStatusBar):
@@ -32,11 +35,11 @@ class StatusBar(QStatusBar):
     def show_opening(self) -> None:
         """Show name of current opening, or nothing if none found."""
         position: Board = self._game.board_copy()
-        opening_name: str | None = find_opening(position.epd())
+        opening_name: str | None = _openings().get(position.epd())
 
         while opening_name is None and position.move_stack:
             position.pop()
-            opening_name = find_opening(position.epd())
+            opening_name = _openings().get(position.epd())
 
         self._opening_label.setText(opening_name or "")
 
@@ -61,3 +64,12 @@ class StatusBar(QStatusBar):
         ponder_caption: str = self.tr("Engine ponder")
         self._engine_ponder_label.setEnabled(is_engine_loaded)
         self._engine_ponder_label.setText(f"{ponder_caption}: {ponder_state}")
+
+
+@cache
+def _openings() -> dict[str, str]:
+    """Load openings from openings.json file."""
+    file_path: Path = root_path() / "assets" / "openings.json"
+
+    with open(file_path, encoding="utf-8") as openings_file:
+        return json.load(openings_file)

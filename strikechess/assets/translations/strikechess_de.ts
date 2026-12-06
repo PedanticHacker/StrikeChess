@@ -14,6 +14,22 @@ Start a new game anyway?</source>
 Trotzdem ein neues Spiel starten?</translation>
   </message>
   <message>
+    <source>About StrikeChess</source>
+    <translation>Über StrikeChess</translation>
+  </message>
+  <message>
+    <source>A chess app for Windows, Linux, and macOS,
+powered by the Stockfish engine.
+
+Copyright (C) 2026 Boštjan Mejak
+MIT License</source>
+    <translation>Eine Schach-App für Windows, Linux und macOS,
+angetrieben von der Stockfish-Engine.
+
+Copyright (C) 2026 Boštjan Mejak
+MIT-Lizenz</translation>
+  </message>
+  <message>
     <source>Apply FEN</source>
     <translation>FEN anwenden</translation>
   </message>
@@ -42,10 +58,6 @@ Trotzdem die FEN anwenden?</translation>
   <message>
     <source>Are you sure you want to quit?</source>
     <translation>Möchten Sie wirklich beenden?</translation>
-  </message>
-  <message>
-    <source>About StrikeChess</source>
-    <translation>Über StrikeChess</translation>
   </message>
   <message>
     <source>Shows the About dialog.</source>
@@ -247,10 +259,6 @@ Trotzdem ein Spiel aus einer PGN-Datei laden?</translation>
   <message>
     <source>PGN file (*.pgn)</source>
     <translation>PGN-Datei (*.pgn)</translation>
-  </message>
-  <message>
-    <source>The game has been loaded from the PGN file.</source>
-    <translation>Das Spiel wurde aus der PGN-Datei geladen.</translation>
   </message>
   <message>
     <source>File Error</source>
@@ -500,22 +508,6 @@ Versuchen Sie, in einem anderen Ordner zu speichern.</translation>
   <message>
     <source>StrikeChess has already been launched!</source>
     <translation>StrikeChess wurde bereits gestartet!</translation>
-  </message>
-  <message>
-    <source>About StrikeChess</source>
-    <translation>Über StrikeChess</translation>
-  </message>
-  <message>
-    <source>A chess app for Windows, Linux, and macOS,
-powered by the Stockfish engine.
-
-Copyright (C) 2026 Boštjan Mejak
-MIT License</source>
-    <translation>Eine Schach-App für Windows, Linux und macOS,
-angetrieben von der Stockfish-Engine.
-
-Copyright (C) 2026 Boštjan Mejak
-MIT-Lizenz</translation>
   </message>
   <message>
     <source>Info</source>

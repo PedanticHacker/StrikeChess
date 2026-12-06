@@ -1,10 +1,19 @@
 from functools import partial
 
-from PySide6.QtGui import QColor
 from chess import BLACK, Color, Move, WHITE
-from PySide6.QtCore import QThreadPool, QTimer, Slot
-from PySide6.QtWidgets import QDialog, QGridLayout, QLabel, QMainWindow, QWidget
+from PySide6.QtGui import QColor, QFontMetrics
+from PySide6.QtCore import Qt, QThreadPool, QTimer, Slot
+from PySide6.QtWidgets import (
+    QLabel,
+    QDialog,
+    QWidget,
+    QGridLayout,
+    QMainWindow,
+    QMessageBox,
+    QApplication,
+)
 
+from strikechess import __version__
 from strikechess.ui.pgn_files import PgnFiles
 from strikechess.ui.sounds import SoundPlayer
 from strikechess.ui.table import TableModel, TableView
@@ -17,8 +26,6 @@ from strikechess.services import EngineService, GameService, SettingsService
 from strikechess.ui.widgets import ChessClock, EvaluationBar, FenEditor, SvgBoard
 from strikechess.utils import (
     root_path,
-    elide_name,
-    show_about,
     ask_question,
     create_action,
     create_svg_icon,
@@ -27,6 +34,8 @@ from strikechess.utils import (
 )
 
 
+NameLabelWidthInPixels: Final[int] = 200
+NameLabelBorderWidthInPixels: Final[int] = 1
 ScrollThrottleIntervalInMilliseconds: Final[int] = 180
 
 
@@ -72,15 +81,15 @@ class MainWindow(QMainWindow):
         self._engine_analysis_label.setObjectName("engineAnalysis")
 
         self._engine_name_label: QLabel = QLabel()
-        self._engine_name_label.setFixedWidth(200)
         self._engine_name_label.setObjectName("engineName")
+        self._engine_name_label.setFixedWidth(NameLabelWidthInPixels)
 
         self._notifications_label: QLabel = QLabel()
         self._notifications_label.setObjectName("notifications")
 
         self._human_name_label: QLabel = QLabel()
-        self._human_name_label.setFixedWidth(200)
         self._human_name_label.setObjectName("humanName")
+        self._human_name_label.setFixedWidth(NameLabelWidthInPixels)
 
         # Timers
         self._scroll_throttle_timer: QTimer = QTimer(self)
@@ -126,6 +135,19 @@ class MainWindow(QMainWindow):
         self.reset_ui_state()
 
         self._board_orientation.orient_for_human()
+
+    def show_about_dialog(self) -> None:
+        """Show About dialog with version, copyright, and license."""
+        title: str = self.tr("About StrikeChess")
+
+        message: str = self.tr(
+            "A chess app for Windows, Linux, and macOS,\n"
+            "powered by the Stockfish engine.\n\n"
+            "Copyright (C) 2026 Boštjan Mejak\n"
+            "MIT License"
+        )
+
+        QMessageBox.about(self, title, f"StrikeChess {__version__}\n\n{message}")
 
     def show_settings_dialog(self) -> None:
         """Show dialog to edit settings and apply them if saved."""
@@ -279,8 +301,8 @@ class MainWindow(QMainWindow):
         engine_name: str = self._engine.name or engine_color
         human_name: str = self._settings.value("human", "name") or human_color
 
-        self._human_name_label.setText(elide_name(human_name))
-        self._engine_name_label.setText(elide_name(engine_name))
+        self._human_name_label.setText(_elide_name(human_name))
+        self._engine_name_label.setText(_elide_name(engine_name))
 
     @Slot()
     def show_result(self) -> None:
@@ -441,7 +463,7 @@ class MainWindow(QMainWindow):
         self.about_action: QAction = create_action(
             shortcut="F1",
             icon=create_svg_icon("about"),
-            handler=partial(show_about, self),
+            handler=self.show_about_dialog,
             name=self.tr("About StrikeChess"),
             status_tip=self.tr("Shows the About dialog."),
         )
@@ -641,3 +663,10 @@ class MainWindow(QMainWindow):
 
         self.start_clock()
         self.request_engine_move()
+
+
+def _elide_name(name: str) -> str:
+    """Shorten `name` with ellipsis if too wide for name labels."""
+    font_metrics: QFontMetrics = QFontMetrics(QApplication.font("QLabel"))
+    available_width_in_pixels: int = NameLabelWidthInPixels - 2 * NameLabelBorderWidthInPixels
+    return font_metrics.elidedText(name, Qt.TextElideMode.ElideRight, available_width_in_pixels)

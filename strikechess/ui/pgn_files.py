@@ -64,8 +64,6 @@ class PgnFiles(QObject):
 
             self.game_loaded.emit()
 
-            show_info(self.parent(), self.tr("The game has been loaded from the PGN file."))
-
         except (OSError, UnicodeDecodeError):
             show_warning(
                 self.parent(),

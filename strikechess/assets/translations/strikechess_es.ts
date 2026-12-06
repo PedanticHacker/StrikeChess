@@ -14,6 +14,22 @@ Start a new game anyway?</source>
 ¿Iniciar una nueva partida de todos modos?</translation>
   </message>
   <message>
+    <source>About StrikeChess</source>
+    <translation>Acerca de StrikeChess</translation>
+  </message>
+  <message>
+    <source>A chess app for Windows, Linux, and macOS,
+powered by the Stockfish engine.
+
+Copyright (C) 2026 Boštjan Mejak
+MIT License</source>
+    <translation>Una aplicación de ajedrez para Windows, Linux y macOS,
+impulsada por el motor Stockfish.
+
+Copyright (C) 2026 Boštjan Mejak
+Licencia MIT</translation>
+  </message>
+  <message>
     <source>Apply FEN</source>
     <translation>Aplicar FEN</translation>
   </message>
@@ -42,10 +58,6 @@ Apply the FEN anyway?</source>
   <message>
     <source>Are you sure you want to quit?</source>
     <translation>¿Está seguro de que desea salir?</translation>
-  </message>
-  <message>
-    <source>About StrikeChess</source>
-    <translation>Acerca de StrikeChess</translation>
   </message>
   <message>
     <source>Shows the About dialog.</source>
@@ -247,10 +259,6 @@ Load a game from a PGN file anyway?</source>
   <message>
     <source>PGN file (*.pgn)</source>
     <translation>Archivo PGN (*.pgn)</translation>
-  </message>
-  <message>
-    <source>The game has been loaded from the PGN file.</source>
-    <translation>La partida se ha cargado desde el archivo PGN.</translation>
   </message>
   <message>
     <source>File Error</source>
@@ -500,22 +508,6 @@ Intente guardar en otra carpeta.</translation>
   <message>
     <source>StrikeChess has already been launched!</source>
     <translation>¡StrikeChess ya ha sido iniciado!</translation>
-  </message>
-  <message>
-    <source>About StrikeChess</source>
-    <translation>Acerca de StrikeChess</translation>
-  </message>
-  <message>
-    <source>A chess app for Windows, Linux, and macOS,
-powered by the Stockfish engine.
-
-Copyright (C) 2026 Boštjan Mejak
-MIT License</source>
-    <translation>Una aplicación de ajedrez para Windows, Linux y macOS,
-impulsada por el motor Stockfish.
-
-Copyright (C) 2026 Boštjan Mejak
-Licencia MIT</translation>
   </message>
   <message>
     <source>Info</source>

@@ -1,4 +1,4 @@
-from platform import system
+import platform
 
 from chess.engine import EngineError
 from PySide6.QtCore import QObject, Signal, Slot
@@ -26,7 +26,8 @@ class EngineLoader(QObject):
 
     def load(self) -> None:
         """Show file manager to select and load engine."""
-        engine_filter: str = self.tr("UCI engine (*.exe)") if system() == "Windows" else ""
+        system: str = platform.system()
+        engine_filter: str = self.tr("UCI engine (*.exe)") if system == "Windows" else ""
         file_path: str | None = show_open_file_manager(
             self.parent(),
             self.tr("Load Engine"),

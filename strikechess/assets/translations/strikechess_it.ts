@@ -14,6 +14,22 @@ Start a new game anyway?</source>
 Avviare una nuova partita comunque?</translation>
   </message>
   <message>
+    <source>About StrikeChess</source>
+    <translation>Informazioni su StrikeChess</translation>
+  </message>
+  <message>
+    <source>A chess app for Windows, Linux, and macOS,
+powered by the Stockfish engine.
+
+Copyright (C) 2026 Boštjan Mejak
+MIT License</source>
+    <translation>Un'applicazione di scacchi per Windows, Linux e macOS,
+basata sul motore Stockfish.
+
+Copyright (C) 2026 Boštjan Mejak
+Licenza MIT</translation>
+  </message>
+  <message>
     <source>Apply FEN</source>
     <translation>Applica FEN</translation>
   </message>
@@ -42,10 +58,6 @@ Applicare il FEN comunque?</translation>
   <message>
     <source>Are you sure you want to quit?</source>
     <translation>Sei sicuro di voler uscire?</translation>
-  </message>
-  <message>
-    <source>About StrikeChess</source>
-    <translation>Informazioni su StrikeChess</translation>
   </message>
   <message>
     <source>Shows the About dialog.</source>
@@ -247,10 +259,6 @@ Caricare una partita da un file PGN comunque?</translation>
   <message>
     <source>PGN file (*.pgn)</source>
     <translation>File PGN (*.pgn)</translation>
-  </message>
-  <message>
-    <source>The game has been loaded from the PGN file.</source>
-    <translation>La partita è stata caricata dal file PGN.</translation>
   </message>
   <message>
     <source>File Error</source>
@@ -500,22 +508,6 @@ Prova a salvare in un'altra cartella.</translation>
   <message>
     <source>StrikeChess has already been launched!</source>
     <translation>StrikeChess è già stato avviato!</translation>
-  </message>
-  <message>
-    <source>About StrikeChess</source>
-    <translation>Informazioni su StrikeChess</translation>
-  </message>
-  <message>
-    <source>A chess app for Windows, Linux, and macOS,
-powered by the Stockfish engine.
-
-Copyright (C) 2026 Boštjan Mejak
-MIT License</source>
-    <translation>Un'applicazione di scacchi per Windows, Linux e macOS,
-basata sul motore Stockfish.
-
-Copyright (C) 2026 Boštjan Mejak
-Licenza MIT</translation>
   </message>
   <message>
     <source>Info</source>

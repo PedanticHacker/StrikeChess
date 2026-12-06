@@ -14,6 +14,10 @@ from chess.engine import EngineError, Limit, Score, SimpleEngine
 from strikechess.utils import root_path
 
 
+HashSizeInMegabytes: Final[int] = 512
+MaximumVariationLength: Final[int] = 50
+
+
 class EngineService(QObject):
     """Engine operations using Universal Chess Interface (UCI)."""
 
@@ -163,7 +167,7 @@ class EngineService(QObject):
                         continue
 
                     if "pv" in info and "score" in info:
-                        pv: list[Move] = info["pv"][:50]
+                        pv: list[Move] = info["pv"][:MaximumVariationLength]
 
                         move: Move = pv[0]
                         score: Score = info["score"].white()
@@ -211,12 +215,11 @@ def _delete_quarantine_attribute(file_path: str) -> None:
 
 def _engine_options(available_options: Mapping[str, Option]) -> dict[str, int]:
     """Get Threads and Hash values limited by `available_options`."""
-    hash_in_megabytes: int = 512
     assigned_threads: int = max(1, os.cpu_count() - 1)
 
     options: dict[str, int] = {
         "Threads": assigned_threads,
-        "Hash": hash_in_megabytes,
+        "Hash": HashSizeInMegabytes,
     }
     return {
         option: min(value, available_options[option].max)

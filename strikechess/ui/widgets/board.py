@@ -15,6 +15,9 @@ from PySide6.QtCore import (
 from strikechess.utils import create_color_property
 
 
+SquaresPerRow: Final[int] = 8
+BoardSizeInSvgUnits: Final[int] = 390
+BoardMarginInSvgUnits: Final[int] = 15
 AnimationDurationInMilliseconds: Final[int] = 350
 
 svg.XX = "<circle id='xx' r='4.5' cx='22.5' cy='22.5' stroke='#303030' fill='#e5e5e5'/>"
@@ -78,15 +81,12 @@ class SvgBoard(QSvgWidget):
     @property
     def board_margin(self) -> float:
         """Board margin based on board size."""
-        board_units: int = 390
-        margin_units: int = 15
-        return self.board_size * margin_units / board_units
+        return self.board_size * BoardMarginInSvgUnits / BoardSizeInSvgUnits
 
     @property
     def square_size(self) -> float:
         """Square size based on board size."""
-        squares_per_row: int = 8
-        return (self.board_size - 2 * self.board_margin) / squares_per_row
+        return (self.board_size - 2 * self.board_margin) / SquaresPerRow
 
     @property
     def square_center_offset(self) -> float:

@@ -3,6 +3,10 @@ from PySide6.QtWidgets import QProgressBar
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt
 
 
+MaximumFillValue: Final[int] = 1000
+MiddleFillValue: Final[int] = MaximumFillValue // 2
+
+
 class EvaluationBar(QProgressBar):
     """Vertical bar with animatable chunk showing evaluation score."""
 
@@ -14,7 +18,7 @@ class EvaluationBar(QProgressBar):
         self._animation.valueChanged.connect(self.update)
 
         self.setFixedWidth(50)
-        self.setRange(0, 1000)
+        self.setRange(0, MaximumFillValue)
         self.setOrientation(Qt.Orientation.Vertical)
 
     def invert_fill(self, is_white_at_bottom: bool) -> None:
@@ -31,11 +35,11 @@ class EvaluationBar(QProgressBar):
         if evaluation.is_mate():
             moves_to_mate: int = evaluation.mate() or 0
             evaluation_text: str = f"#{moves_to_mate:+}"
-            animation_value: int = 0 if moves_to_mate > 0 else 1000
+            animation_value: int = 0 if moves_to_mate > 0 else MaximumFillValue
         else:
             evaluation_score: int = evaluation.score() or 0
-            animation_value = max(0, min(1000, 500 - evaluation_score))
             evaluation_text = f"{evaluation_score / 100:+.2f}" if evaluation_score else "0.00"
+            animation_value = max(0, min(MaximumFillValue, MiddleFillValue - evaluation_score))
 
         self.setFormat(evaluation_text)
         self._animation.setEndValue(animation_value)
