@@ -47,10 +47,6 @@ class ChessClock(QLCDNumber):
         """Get preferred clock size."""
         return QSize(200, 50)
 
-    def minimumSizeHint(self) -> QSize:
-        """Get minimum clock size."""
-        return QSize(100, 50)
-
     def reset(self) -> None:
         """Stop countdown and set time plus increment from settings."""
         self._countdown_timer.stop()

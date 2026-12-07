@@ -1,7 +1,7 @@
-from chess import square, svg
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtSvgWidgets import QSvgWidget
+from chess import square, square_file, square_rank, svg
 from PySide6.QtCore import (
     Qt,
     Slot,
@@ -232,8 +232,8 @@ class SvgBoard(QSvgWidget):
 
     def _square_center(self, square: Square) -> QPointF:
         """Get center point of `square`."""
-        file: int = square % 8
-        rank: int = square // 8
+        file: int = square_file(square)
+        rank: int = square_rank(square)
 
         if self.is_white_at_bottom:
             flipped_rank: int = 7 - rank
