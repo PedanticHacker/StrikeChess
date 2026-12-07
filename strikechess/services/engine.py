@@ -215,10 +215,10 @@ def _delete_quarantine_attribute(file_path: str) -> None:
 
 def _engine_options(available_options: Mapping[str, Option]) -> dict[str, int]:
     """Get Threads and Hash values limited by `available_options`."""
-    assigned_threads: int = max(1, os.cpu_count() - 1)
+    detected_threads: int = os.cpu_count() or 1
 
     options: dict[str, int] = {
-        "Threads": assigned_threads,
+        "Threads": max(1, detected_threads - 1),
         "Hash": HashSizeInMegabytes,
     }
     return {
