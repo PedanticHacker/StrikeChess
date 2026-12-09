@@ -20,7 +20,6 @@ jobs:
         include:
           - os: windows-latest
             artifact-name: StrikeChess-Windows
-            engine-platform: Windows
             engine-asset: stockfish-windows-x86-64-universal
           - os: ubuntu-24.04
             artifact-name: StrikeChess-Linux
@@ -36,8 +35,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
-        with:
-          lfs: false
 
       - name: Fetch Stockfish engine (Linux/macOS)
         if: runner.os != 'Windows'
@@ -46,22 +43,18 @@ jobs:
           engine_directory="strikechess/assets/engines/stockfish-19/${{ matrix.engine-platform }}"
 
           curl -sSfL -o engine.tar.gz "$STOCKFISH_URL/$asset.tar.gz"
-          tar -xzf engine.tar.gz
+          tar -xf engine.tar.gz
           mv "stockfish/$asset" "$engine_directory/stockfish"
-          chmod +x "$engine_directory/stockfish"
-          rm -rf engine.tar.gz stockfish
 
       - name: Fetch Stockfish engine (Windows)
         if: runner.os == 'Windows'
         run: |
-          $ProgressPreference = "SilentlyContinue"
           $asset = "${{ matrix.engine-asset }}"
           $engineDirectory = "strikechess/assets/engines/stockfish-19/Windows"
 
           Invoke-WebRequest -Uri "$env:STOCKFISH_URL/$asset.zip" -OutFile engine.zip
-          Expand-Archive engine.zip -DestinationPath . -Force
+          Expand-Archive engine.zip -DestinationPath .
           Move-Item "stockfish/$asset.exe" "$engineDirectory/stockfish.exe" -Force
-          Remove-Item engine.zip, stockfish -Recurse -Force
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
@@ -85,12 +78,11 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          pip install --upgrade pip
-          pip install -r requirements.txt
           pip install pyinstaller
+          pip install -r requirements.txt
 
       - name: Build executable
-        run: pyinstaller --clean bundle.spec
+        run: pyinstaller bundle.spec
 
       - name: Move license files (Windows/Linux)
         if: runner.os != 'macOS'
@@ -148,4 +140,3 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: artifacts/**/*.zip
-          generate_release_notes: true
