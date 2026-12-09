@@ -69,6 +69,8 @@ jobs:
             libxcb-icccm4 \
             libxcb-keysyms1 \
             libxcb-shape0 \
+            libxcb-xkb1 \
+            libxkbcommon-x11-0 \
             libxkbcommon0
 
       - name: Set up Python
@@ -132,11 +134,11 @@ jobs:
 
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           path: artifacts
 
       - name: Create release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: artifacts/**/*.zip
