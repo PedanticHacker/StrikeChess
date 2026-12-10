@@ -7,14 +7,6 @@ from chess import BISHOP, COLOR_NAMES, KNIGHT, piece_name, QUEEN, ROOK
 from strikechess.utils import create_svg_icon
 
 
-def _create_button(icon: QIcon) -> QPushButton:
-    """Create button with `icon` in 50 by 50 pixels."""
-    button: QPushButton = QPushButton()
-    button.setIcon(icon)
-    button.setIconSize(QSize(50, 50))
-    return button
-
-
 class PromotionDialog(QDialog):
     """Dialog with buttons for selecting promotion piece type."""
 
@@ -44,3 +36,11 @@ class PromotionDialog(QDialog):
             button.clicked.connect(partial(self.select_piece_type, piece_type))
 
         self.setLayout(horizontal_layout)
+
+
+def _create_button(icon: QIcon) -> QPushButton:
+    """Create button with `icon` in 50 by 50 pixels."""
+    button: QPushButton = QPushButton()
+    button.setIcon(icon)
+    button.setIconSize(QSize(50, 50))
+    return button

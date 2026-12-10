@@ -1,4 +1,3 @@
-from chess.engine import Score
 from PySide6.QtWidgets import QProgressBar
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt
 

@@ -2,7 +2,6 @@ import os
 import stat
 import platform
 import subprocess
-from pathlib import Path
 from contextlib import suppress
 from concurrent.futures import CancelledError
 

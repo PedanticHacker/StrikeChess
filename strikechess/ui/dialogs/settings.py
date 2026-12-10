@@ -61,7 +61,7 @@ class SettingsDialog(QDialog):
 
     @Slot(bool)
     def show_human_color(self, is_engine_white: bool) -> None:
-        """Show human's color as placeholder for human name."""
+        """Show human's color as name placeholder based on `is_engine_white`."""
         human_color: str = self.tr("Black") if is_engine_white else self.tr("White")
         self._human_name.setPlaceholderText(human_color)
 
@@ -145,7 +145,6 @@ class SettingsDialog(QDialog):
         self._clock_time.currentIndexChanged.connect(self.enable_saving)
         self._clock_increment.currentIndexChanged.connect(self.enable_saving)
 
-        self._engine_black.toggled.connect(self.enable_saving)
         self._engine_white.toggled.connect(self.enable_saving)
         self._engine_ponder.toggled.connect(self.enable_saving)
         self._engine_white.toggled.connect(self.show_human_color)

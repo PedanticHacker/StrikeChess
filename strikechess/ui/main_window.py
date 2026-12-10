@@ -113,8 +113,6 @@ class MainWindow(QMainWindow):
 
     def force_engine_move(self) -> None:
         """Force engine to play move on current turn."""
-        self._board.clear_arrow()
-
         self._engine_analysis.stop()
         self.request_engine_move(force=True)
 
@@ -599,10 +597,9 @@ class MainWindow(QMainWindow):
     def _create_menu_bar(self) -> None:
         """Create menu bar with actions in separate menus."""
         self._theme_menu: ThemeMenu = ThemeMenu(self)
-        self._language_menu: LanguageMenu = LanguageMenu(self, self._settings)
-
-        self._menu_bar: MenuBar = MenuBar(self, self._theme_menu, self._language_menu)
-        self.setMenuBar(self._menu_bar)
+        language_menu: LanguageMenu = LanguageMenu(self, self._settings)
+        menu_bar: MenuBar = MenuBar(self, self._theme_menu, language_menu)
+        self.setMenuBar(menu_bar)
 
     def _create_status_bar(self) -> None:
         """Create status bar for opening, theme, and engine ponder."""

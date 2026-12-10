@@ -39,7 +39,7 @@ Requirements: Arch Linux, CachyOS, Debian 13+, Fedora 39+, Linux Mint 22+, Ubunt
 
 Extract the downloaded ZIP file, navigate to the extracted folder in your terminal, and run the `install.sh` script:
 ```bash
-cd ~/Downloads/StrikeChess-Linux  # Adjust path if needed
+cd ~/Downloads/StrikeChess-Linux
 bash install.sh
 ```
 
@@ -59,7 +59,7 @@ open StrikeChess.app
 
 If you've already downloaded the ZIP file through a browser, extract it and delete the quarantine attribute that macOS applied to the app:
 ```bash
-cd ~/Downloads  # Adjust path if needed
+cd ~/Downloads
 unzip -o StrikeChess-macOS.zip
 xattr -dr com.apple.quarantine StrikeChess.app
 open StrikeChess.app

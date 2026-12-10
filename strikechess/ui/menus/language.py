@@ -47,7 +47,7 @@ class LanguageMenu(QMenu):
         self.setTitle(self.tr("Language"))
 
     def change(self, language_code: str) -> None:
-        """Save new language setting and request app relaunch."""
+        """Change language based on `language_code` after relaunch."""
         if language_code == self._settings.value("ui", "language"):
             return
 
