@@ -61,7 +61,7 @@ class SettingsDialog(QDialog):
 
     @Slot(bool)
     def show_human_color(self, is_engine_white: bool) -> None:
-        """Show human's color as name placeholder based on `is_engine_white`."""
+        """Show color as name placeholder based on `is_engine_white`."""
         human_color: str = self.tr("Black") if is_engine_white else self.tr("White")
         self._human_name.setPlaceholderText(human_color)
 

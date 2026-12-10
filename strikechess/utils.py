@@ -1,6 +1,6 @@
 from pathlib import Path
+from functools import partial, Placeholder
 
-from chess import BISHOP, COLORS, KNIGHT, PAWN, QUEEN, ROOK
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from PySide6.QtCore import Property, QLibraryInfo, QSize, QTranslator
@@ -9,7 +9,6 @@ from PySide6.QtCore import Property, QLibraryInfo, QSize, QTranslator
 MaximumHalfmoveClock: Final[int] = 32767
 MaximumFullmoveNumber: Final[int] = 100_000
 IconSizesInPixels: Final[tuple[int, ...]] = (16, 24, 32)
-InitialPieceCounts: Final[dict[PieceType, int]] = {KNIGHT: 2, BISHOP: 2, ROOK: 2, QUEEN: 1}
 IconDevicePixelRatios: Final[tuple[float, ...]] = (1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0)
 
 
@@ -38,8 +37,8 @@ def create_color_property(attribute_name: str) -> Property:
     """Create QColor property stored in `attribute_name`."""
     return Property(
         QColor,
-        lambda self: getattr(self, attribute_name),
-        lambda self, color: setattr(self, attribute_name, color),
+        partial(getattr, Placeholder, attribute_name),
+        partial(setattr, Placeholder, attribute_name),
     )
 
 
@@ -101,12 +100,6 @@ def is_valid_position(position: Board) -> bool:
     if position.fullmove_number > MaximumFullmoveNumber:
         return False
 
-    for color in COLORS:
-        missing_pawns: int = 8 - len(position.pieces(PAWN, color))
-
-        if _promoted_pieces(position, color) > missing_pawns:
-            return False
-
     return True
 
 
@@ -150,19 +143,6 @@ def show_save_file_manager(
 def show_warning(parent: QWidget | None, title: str, warning: str) -> None:
     """Show warning dialog with `title` and `warning`."""
     QMessageBox.warning(parent, title, warning)
-
-
-def _promoted_pieces(position: Board, color: Color) -> int:
-    """Get promoted piece count for `color` in `position`."""
-    promoted_pieces: int = 0
-
-    for piece_type, initial_count in InitialPieceCounts.items():
-        piece_count: int = len(position.pieces(piece_type, color))
-
-        if piece_count > initial_count:
-            promoted_pieces += piece_count - initial_count
-
-    return promoted_pieces
 
 
 def _tinted_pixmap(pixmap: QPixmap, color: QColor) -> QPixmap:

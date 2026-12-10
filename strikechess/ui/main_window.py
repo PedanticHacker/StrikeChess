@@ -616,6 +616,11 @@ class MainWindow(QMainWindow):
         if not self._game.is_legal(move):
             return
 
+        self.stop_clock()
+
+        if self._game.is_over_by_result():
+            return
+
         self._sound_player.play(move)
 
         self._game.push(move)

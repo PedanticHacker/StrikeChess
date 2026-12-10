@@ -77,14 +77,11 @@ class ChessClock(QLCDNumber):
         self._countdown_timer.start()
 
     def stop_countdown(self) -> None:
-        """Stop countdown and update clock to remaining time."""
+        """Stop countdown at remaining time and report if it expires."""
         if not self._countdown_timer.isActive():
             return
 
-        elapsed_time: float = self._elapsed_timer.nsecsElapsed() / NanosecondsPerSecond
-        self.time = max(0.0, self.time - elapsed_time)
-        self._show_time()
-
+        self.tick()
         self._countdown_timer.stop()
 
     def add_increment(self) -> None:
