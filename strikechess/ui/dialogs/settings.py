@@ -1,14 +1,14 @@
 from PySide6.QtCore import Slot
 from PySide6.QtWidgets import (
-    QDialog,
     QCheckBox,
     QComboBox,
-    QGroupBox,
-    QLineEdit,
-    QHBoxLayout,
-    QVBoxLayout,
-    QRadioButton,
+    QDialog,
     QDialogButtonBox,
+    QGroupBox,
+    QHBoxLayout,
+    QLineEdit,
+    QRadioButton,
+    QVBoxLayout,
 )
 
 

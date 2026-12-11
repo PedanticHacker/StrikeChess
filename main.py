@@ -1,9 +1,6 @@
-#!/usr/bin/env python3
-
-
 import sys
-from pathlib import Path
 from functools import partial
+from pathlib import Path
 
 from PySide6.QtCore import QLockFile, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox

@@ -1,4 +1,4 @@
 __all__: list[str] = ["LanguageMenu", "ThemeMenu"]
 
-from .theme import ThemeMenu
-from .language import LanguageMenu
+from strikechess.ui.menus.language import LanguageMenu
+from strikechess.ui.menus.theme import ThemeMenu

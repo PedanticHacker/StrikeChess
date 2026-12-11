@@ -35,10 +35,12 @@ class StatusBar(QStatusBar):
     def show_opening(self) -> None:
         """Show name of current opening, or nothing if none found."""
         position: Board = self._game.board_copy()
+        position.ep_square = None
         opening_name: str | None = _openings().get(position.epd())
 
         while opening_name is None and position.move_stack:
             position.pop()
+            position.ep_square = None
             opening_name = _openings().get(position.epd())
 
         self._opening_label.setText(opening_name or "")

@@ -1,11 +1,6 @@
-__all__: list[str] = [
-    "SvgBoard",
-    "FenEditor",
-    "ChessClock",
-    "EvaluationBar",
-]
+__all__: list[str] = ["ChessClock", "EvaluationBar", "FenEditor", "SvgBoard"]
 
-from .fen import FenEditor
-from .board import SvgBoard
-from .clock import ChessClock
-from .evaluation import EvaluationBar
+from strikechess.ui.widgets.board import SvgBoard
+from strikechess.ui.widgets.clock import ChessClock
+from strikechess.ui.widgets.evaluation import EvaluationBar
+from strikechess.ui.widgets.fen import FenEditor

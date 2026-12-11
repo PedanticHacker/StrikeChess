@@ -1,14 +1,7 @@
 from contextlib import suppress
 
+from chess import BB_SQUARES, STARTING_FEN, WHITE, Board, IllegalMoveError, Move
 from PySide6.QtCore import QObject, Signal
-from chess import (
-    Move,
-    Board,
-    WHITE,
-    BB_SQUARES,
-    STARTING_FEN,
-    IllegalMoveError,
-)
 
 
 class GameService(QObject):
@@ -53,14 +46,19 @@ class GameService(QObject):
         return self._board.root().fullmove_number
 
     @property
-    def last_position(self) -> Board:
-        """Position after last move, unaffected by viewing history."""
+    def last_move(self) -> Move | None:
+        """Last move of current position, if any."""
+        return self._board.move_stack[-1] if self._board.move_stack else None
+
+    @property
+    def latest_position(self) -> Board:
+        """Latest position in game, unaffected by viewing history."""
         return self.positions[-1] if self.positions else self._board
 
     @property
     def move_stack(self) -> list[Move]:
         """Stack of moves in game, unaffected by viewing history."""
-        return self.last_position.move_stack
+        return self.latest_position.move_stack
 
     @property
     def root_fen(self) -> str:
@@ -77,7 +75,7 @@ class GameService(QObject):
         if self.player_with_expired_clock is not None:
             opponent: Color = not self.player_with_expired_clock
 
-            if self.last_position.has_insufficient_material(opponent):
+            if self.latest_position.has_insufficient_material(opponent):
                 return "1/2-1/2" if format_type == "pgn" else self.tr("Draw")
 
             if opponent == WHITE:
@@ -88,7 +86,7 @@ class GameService(QObject):
         pgn_result: str = "*"
 
         if self.is_over_by_rules():
-            pgn_result = self.last_position.result(claim_draw=True)
+            pgn_result = self.latest_position.result(claim_draw=True)
         elif self.loaded_result is not None:
             pgn_result = self.loaded_result
 
@@ -194,14 +192,14 @@ class GameService(QObject):
     def is_over_by_result(self) -> bool:
         """Return True if game ended by rules, clock, or PGN result."""
         return (
-            _is_game_over(self.last_position)
-            or self.loaded_result is not None
+            self.loaded_result is not None
+            or _is_game_over(self.latest_position)
             or self.player_with_expired_clock is not None
         )
 
     def is_over_by_rules(self) -> bool:
         """Return True if game is over by rules alone."""
-        return _is_game_over(self.last_position)
+        return _is_game_over(self.latest_position)
 
     def is_over_by_rules_after(self, move: Move) -> bool:
         """Return True if game is over by rules after `move`."""

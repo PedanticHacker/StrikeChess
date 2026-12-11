@@ -1,36 +1,36 @@
 from functools import partial
 
-from chess import BLACK, Color, Move, WHITE
-from PySide6.QtGui import QColor, QFontMetrics
+from chess import BLACK, WHITE, Color, Move
 from PySide6.QtCore import Qt, QThreadPool, QTimer, Slot
+from PySide6.QtGui import QColor, QFontMetrics
 from PySide6.QtWidgets import (
-    QLabel,
+    QApplication,
     QDialog,
-    QWidget,
     QGridLayout,
+    QLabel,
     QMainWindow,
     QMessageBox,
-    QApplication,
+    QWidget,
 )
 
 from strikechess import __version__
+from strikechess.services import EngineService, GameService, SettingsService
+from strikechess.ui.bars import MenuBar, StatusBar, ToolBar
+from strikechess.ui.board_orientation import BoardOrientation
+from strikechess.ui.dialogs import PromotionDialog, SettingsDialog
+from strikechess.ui.engine import EngineAnalysis, EngineLoader
+from strikechess.ui.menus import LanguageMenu, ThemeMenu
 from strikechess.ui.pgn_files import PgnFiles
 from strikechess.ui.sounds import SoundPlayer
 from strikechess.ui.table import TableModel, TableView
-from strikechess.ui.menus import LanguageMenu, ThemeMenu
-from strikechess.ui.bars import MenuBar, StatusBar, ToolBar
-from strikechess.ui.board_orientation import BoardOrientation
-from strikechess.ui.engine import EngineAnalysis, EngineLoader
-from strikechess.ui.dialogs import PromotionDialog, SettingsDialog
-from strikechess.services import EngineService, GameService, SettingsService
 from strikechess.ui.widgets import ChessClock, EvaluationBar, FenEditor, SvgBoard
 from strikechess.utils import (
-    root_path,
     ask_question,
     create_action,
+    create_color_property,
     create_svg_icon,
     install_translators,
-    create_color_property,
+    root_path,
 )
 
 

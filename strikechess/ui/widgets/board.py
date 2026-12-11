@@ -1,16 +1,26 @@
-from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtGui import QColor, QPainter
-from PySide6.QtSvgWidgets import QSvgWidget
-from chess import square, square_file, square_rank, svg
-from PySide6.QtCore import (
-    Qt,
-    Slot,
-    QSize,
-    QRectF,
-    QPointF,
-    QEasingCurve,
-    QVariantAnimation,
+from chess import (
+    FILE_A,
+    FILE_H,
+    RANK_1,
+    RANK_8,
+    square,
+    square_file,
+    square_rank,
+    square_rotate_180,
+    svg,
 )
+from PySide6.QtCore import (
+    QEasingCurve,
+    QPointF,
+    QRectF,
+    QSize,
+    Qt,
+    QVariantAnimation,
+    Slot,
+)
+from PySide6.QtGui import QColor, QPainter
+from PySide6.QtSvg import QSvgRenderer
+from PySide6.QtSvgWidgets import QSvgWidget
 
 from strikechess.utils import create_color_property
 
@@ -123,10 +133,10 @@ class SvgBoard(QSvgWidget):
 
     def set_last_move_arrow(self) -> None:
         """Set arrow for last move of current position, if any."""
-        move_stack: list[Move] = self._game.board.move_stack
+        last_move: Move | None = self._game.last_move
 
-        if move_stack:
-            self.set_arrow(move_stack[-1])
+        if last_move:
+            self.set_arrow(last_move)
         else:
             self.clear_arrow()
 
@@ -232,38 +242,31 @@ class SvgBoard(QSvgWidget):
 
     def _square_center(self, square: Square) -> QPointF:
         """Get center point of `square`."""
+        if not self.is_white_at_bottom:
+            square = square_rotate_180(square)
+
         file: int = square_file(square)
         rank: int = square_rank(square)
 
-        if self.is_white_at_bottom:
-            flipped_rank: int = 7 - rank
-            x: float = self.square_center_offset + (self.square_size * file)
-            y: float = self.square_center_offset + (self.square_size * flipped_rank)
-        else:
-            flipped_file: int = 7 - file
-            y = self.square_center_offset + (self.square_size * rank)
-            x = self.square_center_offset + (self.square_size * flipped_file)
-
+        x: float = self.square_center_offset + (self.square_size * file)
+        y: float = self.square_center_offset + (self.square_size * (RANK_8 - rank))
         return QPointF(x, y)
 
     def _square(self, cursor_point: QPointF) -> Square:
         """Get square based on `cursor_point`."""
-        if self.is_white_at_bottom:
-            file: float = (cursor_point.x() - self.board_margin) // self.square_size
-            rank: float = 7 - (cursor_point.y() - self.board_margin) // self.square_size
-        else:
-            rank = (cursor_point.y() - self.board_margin) // self.square_size
-            file = 7 - (cursor_point.x() - self.board_margin) // self.square_size
+        file: float = (cursor_point.x() - self.board_margin) // self.square_size
+        rank: float = RANK_8 - (cursor_point.y() - self.board_margin) // self.square_size
 
-        file_index: int = max(0, min(7, round(file)))
-        rank_index: int = max(0, min(7, round(rank)))
-        return square(file_index, rank_index)
+        file_index: int = max(FILE_A, min(FILE_H, round(file)))
+        rank_index: int = max(RANK_1, min(RANK_8, round(rank)))
+        cursor_square: Square = square(file_index, rank_index)
+        return cursor_square if self.is_white_at_bottom else square_rotate_180(cursor_square)
 
     def _is_on_square(self, cursor_point: QPointF) -> bool:
         """Return True if `cursor_point` is on any square."""
         row: float = (cursor_point.y() - self.board_margin) // self.square_size
         column: float = (cursor_point.x() - self.board_margin) // self.square_size
-        return 0 <= column <= 7 and 0 <= row <= 7
+        return 0 <= column < SquaresPerRow and 0 <= row < SquaresPerRow
 
     def _cursor_point_from(self, event: QMouseEvent) -> QPointF:
         """Get location of `event` relative to top-left board corner."""
@@ -320,7 +323,7 @@ class SvgBoard(QSvgWidget):
         board_to_render: Board = self._game.board
 
         if self.is_dragging or self.is_animating:
-            board_to_render = board_to_render.copy()
+            board_to_render = self._game.board_copy()
             board_to_render.set_piece_at(square=self.origin_square, piece=None)
 
         square: Square | None = self.origin_square if self.is_dragging else None

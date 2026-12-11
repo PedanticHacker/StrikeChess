@@ -1,9 +1,9 @@
 import re
-from io import StringIO
 from datetime import datetime
+from io import StringIO
 
-from PySide6.QtWidgets import QApplication
 from chess.pgn import Game as PgnGame, read_game
+from PySide6.QtWidgets import QApplication
 
 from strikechess.utils import is_valid_position
 

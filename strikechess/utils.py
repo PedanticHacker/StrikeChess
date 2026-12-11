@@ -1,9 +1,9 @@
+from functools import Placeholder, partial
 from pathlib import Path
-from functools import partial, Placeholder
 
+from PySide6.QtCore import Property, QLibraryInfo, QSize, QTranslator
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
-from PySide6.QtCore import Property, QLibraryInfo, QSize, QTranslator
 
 
 MaximumHalfmoveClock: Final[int] = 32767

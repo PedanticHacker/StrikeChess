@@ -1,4 +1,4 @@
 __all__: list[str] = ["TableModel", "TableView"]
 
-from .view import TableView
-from .model import TableModel
+from strikechess.ui.table.model import TableModel
+from strikechess.ui.table.view import TableView

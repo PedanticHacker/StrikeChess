@@ -1,5 +1,5 @@
 __all__: list[str] = ["MenuBar", "StatusBar", "ToolBar"]
 
-from .menu import MenuBar
-from .tool import ToolBar
-from .status import StatusBar
+from strikechess.ui.bars.menu import MenuBar
+from strikechess.ui.bars.status import StatusBar
+from strikechess.ui.bars.tool import ToolBar

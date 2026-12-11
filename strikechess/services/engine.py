@@ -1,14 +1,14 @@
 import os
-import stat
 import platform
+import stat
 import subprocess
-from contextlib import suppress
 from concurrent.futures import CancelledError
+from contextlib import suppress
 
 from chess import Move
-from PySide6.QtCore import QObject, Signal
-from PySide6.QtWidgets import QApplication
 from chess.engine import EngineError, Limit, Score, SimpleEngine
+from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtWidgets import QApplication
 
 from strikechess.utils import root_path
 
@@ -91,6 +91,7 @@ class EngineService(QObject):
         self.terminate()
         self._engine = new_engine
 
+    @Slot()
     def terminate(self) -> None:
         """Terminate engine if loaded."""
         engine: SimpleEngine | None = self._engine

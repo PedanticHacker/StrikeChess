@@ -1,8 +1,8 @@
 from enum import StrEnum
 
-from chess import Color, WHITE
-from PySide6.QtWidgets import QLCDNumber
+from chess import WHITE, Color
 from PySide6.QtCore import QElapsedTimer, QSize, Qt, QTimer, Signal, Slot
+from PySide6.QtWidgets import QLCDNumber
 
 
 TenthsThresholdInSeconds: Final[float] = 10.0

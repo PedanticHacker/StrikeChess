@@ -1,4 +1,4 @@
 __all__: list[str] = ["EngineAnalysis", "EngineLoader"]
 
-from .loader import EngineLoader
-from .analysis import EngineAnalysis
+from strikechess.ui.engine.analysis import EngineAnalysis
+from strikechess.ui.engine.loader import EngineLoader

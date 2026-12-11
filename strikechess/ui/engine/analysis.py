@@ -80,7 +80,7 @@ class EngineAnalysis(QObject):
         if not self._engine.is_analyzing:
             return
 
-        formatted_variation: str = re.sub(r"(?=(\b\d+\.+))", "\n", variation).strip()
+        formatted_variation: str = re.sub(r"\s(?=\d+\.)", "\n", variation)
         self._engine_analysis_label.setText(formatted_variation)
 
     def _request_analysis(self) -> None:

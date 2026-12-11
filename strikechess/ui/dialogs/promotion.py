@@ -1,8 +1,8 @@
 from functools import partial
 
+from chess import BISHOP, COLOR_NAMES, KNIGHT, QUEEN, ROOK, piece_name
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QPushButton
-from chess import BISHOP, COLOR_NAMES, KNIGHT, piece_name, QUEEN, ROOK
 
 from strikechess.utils import create_svg_icon
 
