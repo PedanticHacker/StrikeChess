@@ -572,23 +572,19 @@ class MainWindow(QMainWindow):
         """Create grid layout with fixed widget placement."""
         self._grid_layout: QGridLayout = QGridLayout()
 
-        self._grid_layout.addWidget(self._board, 1, 2, 4, 1)
-        self._grid_layout.addWidget(self._table_view, 1, 3, 4, 1)
-        self._grid_layout.addWidget(self._evaluation_bar, 1, 4, 4, 1)
-        self._grid_layout.addWidget(self._engine_analysis_label, 1, 5, 4, 1)
-        self._grid_layout.addWidget(self._fen_editor, 5, 2)
-        self._grid_layout.addWidget(self._notifications_label, 5, 3)
+        self._grid_layout.addWidget(self._evaluation_bar, 1, 2, 4, 1)
+        self._grid_layout.addWidget(self._board, 1, 3, 4, 1)
+        self._grid_layout.addWidget(self._table_view, 1, 4, 4, 1)
+        self._grid_layout.addWidget(self._engine_analysis_label, 3, 1)
+        self._grid_layout.addWidget(self._fen_editor, 5, 3)
+        self._grid_layout.addWidget(self._notifications_label, 5, 4)
 
         self._grid_layout.setRowStretch(3, 1)
-
         self._grid_layout.setColumnStretch(0, 1)
-        self._grid_layout.setColumnStretch(6, 1)
+        self._grid_layout.setColumnStretch(5, 1)
 
-        for widget in (self._evaluation_bar, self._engine_analysis_label):
-            size_policy: QSizePolicy = widget.sizePolicy()
-            size_policy.setRetainSizeWhenHidden(True)
-            widget.setSizePolicy(size_policy)
-            widget.hide()
+        self._evaluation_bar.hide()
+        self._engine_analysis_label.hide()
 
         central_widget: QWidget = QWidget()
         central_widget.setLayout(self._grid_layout)

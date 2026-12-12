@@ -108,6 +108,7 @@ QLabel:disabled {
   background-color: #2d382d;
   border: 1px solid #3d4f3d;
   border-radius: 4px;
+  margin: 18px 0px;
   qproperty-alignment: AlignTop;
 }
 
@@ -115,6 +116,7 @@ QLabel:disabled {
   background-color: #2d382d;
   border: 1px solid #3d4f3d;
   border-radius: 4px;
+  padding: 1px 0px;
   qproperty-alignment: AlignCenter;
 }
 

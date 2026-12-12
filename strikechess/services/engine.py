@@ -14,7 +14,7 @@ from strikechess.utils import root_path
 
 
 HashSizeInMegabytes: Final[int] = 512
-MaximumVariationLength: Final[int] = 50
+MaximumVariationLength: Final[int] = 30
 
 
 class EngineService(QObject):
