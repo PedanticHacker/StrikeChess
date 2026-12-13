@@ -20,6 +20,10 @@ class EvaluationBar(QProgressBar):
         self.setRange(0, MaximumFillValue)
         self.setOrientation(Qt.Orientation.Vertical)
 
+        size_policy: QSizePolicy = self.sizePolicy()
+        size_policy.setRetainSizeWhenHidden(True)
+        self.setSizePolicy(size_policy)
+
     def invert_fill(self, is_white_at_bottom: bool) -> None:
         """Set chunk direction based on `is_white_at_bottom`."""
         self.setInvertedAppearance(is_white_at_bottom)
