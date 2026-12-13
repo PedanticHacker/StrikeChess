@@ -35,12 +35,12 @@ class SoundPlayer:
         self._sound_effects[SoundEffectName.GameOver].play()
 
     def _preload_sound_effects(self) -> dict[SoundEffectName, QSoundEffect]:
-        """Optimize playback performance by preloading sound effects."""
+        """Preload sound effects from WAV files."""
         sound_effects: dict[SoundEffectName, QSoundEffect] = {}
 
         for name in SoundEffectName:
             file_path: Path = root_path() / "assets" / "audio" / f"{name}.wav"
-            file_url: QUrl = QUrl.fromLocalFile(str(file_path))
+            file_url: QUrl = QUrl.fromLocalFile(file_path)
             sound_effect: QSoundEffect = QSoundEffect()
             sound_effect.setSource(file_url)
             sound_effects[name] = sound_effect
