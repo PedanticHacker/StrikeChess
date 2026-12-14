@@ -32,6 +32,7 @@ class TableView(QTableView):
 
         if not current_model_index.isValid():
             return -1
+
         return 2 * current_model_index.row() + current_model_index.column()
 
     @property
@@ -48,6 +49,7 @@ class TableView(QTableView):
 
         if next_model_index.data() is not None:
             return next_model_index
+
         return QModelIndex()
 
     def select_last_move(self) -> None:

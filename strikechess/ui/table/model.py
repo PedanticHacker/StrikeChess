@@ -27,6 +27,7 @@ class TableModel(QAbstractTableModel):
         """Get item flags based on whether `index` holds move."""
         if self.data(index) is None:
             return Qt.ItemFlag.NoItemFlags
+
         return Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
 
     def rowCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:

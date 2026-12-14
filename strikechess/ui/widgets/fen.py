@@ -64,4 +64,5 @@ class FenEditor(QLineEdit):
 
         if not is_valid_position(position):
             return None
+
         return position

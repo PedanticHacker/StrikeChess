@@ -51,12 +51,17 @@ class SoundPlayer:
         """Get sound effect name based on `move`."""
         if self._game.is_over_by_rules_after(move):
             return SoundEffectName.GameOver
+
         if self._game.gives_check(move):
             return SoundEffectName.Check
+
         if move.promotion is not None:
             return SoundEffectName.Promotion
+
         if self._game.is_capture(move):
             return SoundEffectName.Capture
+
         if self._game.is_castling(move):
             return SoundEffectName.Castling
+
         return SoundEffectName.Move

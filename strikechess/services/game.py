@@ -33,6 +33,7 @@ class GameService(QObject):
         """Square of king in check, if any."""
         if self._board.is_check():
             return self._board.king(self._board.turn)
+
         return None
 
     @property
