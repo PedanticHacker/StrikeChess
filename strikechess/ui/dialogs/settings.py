@@ -106,9 +106,7 @@ class SettingsDialog(QDialog):
         self._clock_increment.addItem(self.tr("6 seconds"), 6.0)
         self._clock_increment.addItem(self.tr("12 seconds"), 12.0)
         self._clock_increment.addItem(self.tr("30 seconds"), 30.0)
-        self._clock_increment.setCurrentIndex(
-            self._clock_increment.findData(clock_increment_setting)
-        )
+        self._clock_increment.setCurrentIndex(self._clock_increment.findData(clock_increment_setting))
 
     def _set_vertical_layout(self) -> None:
         """Set dialog layout, stacking groups and buttons vertically."""

@@ -532,7 +532,12 @@ class MainWindow(QMainWindow):
 
     def _create_handlers(self) -> None:
         """Create PGN file, engine, and board orientation handlers."""
-        self._pgn_files: PgnFiles = PgnFiles(self, self._game, self._engine, self._settings)
+        self._pgn_files: PgnFiles = PgnFiles(
+            self,
+            self._game,
+            self._engine,
+            self._settings,
+        )
 
         self._engine_analysis: EngineAnalysis = EngineAnalysis(
             self._game,
@@ -542,7 +547,11 @@ class MainWindow(QMainWindow):
             self._notifications_label,
             self._engine_analysis_label,
         )
-        self._engine_loader: EngineLoader = EngineLoader(self, self._engine, self._engine_analysis)
+        self._engine_loader: EngineLoader = EngineLoader(
+            self,
+            self._engine,
+            self._engine_analysis,
+        )
 
         self._board_orientation: BoardOrientation = BoardOrientation(
             self._grid_layout,
@@ -655,5 +664,9 @@ def _set_elided_name(label: QLabel, name: str) -> None:
     font_metrics: QFontMetrics = label.fontMetrics()
     available_width_in_pixels: int = label.width() - LabelBordersInPixels
     label.setText(
-        font_metrics.elidedText(name, Qt.TextElideMode.ElideRight, available_width_in_pixels)
+        font_metrics.elidedText(
+            name,
+            Qt.TextElideMode.ElideRight,
+            available_width_in_pixels,
+        )
     )

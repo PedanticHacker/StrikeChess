@@ -89,5 +89,8 @@ class EngineAnalysis(QObject):
         self._notifications_label.setText(self.tr("Analyzing..."))
 
         QThreadPool.globalInstance().start(
-            partial(self._engine.start_analysis, self._game.board_copy())
+            partial(
+                self._engine.start_analysis,
+                self._game.board_copy(),
+            )
         )
