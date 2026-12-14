@@ -4,7 +4,6 @@ from chess import WHITE, Color
 from PySide6.QtCore import QElapsedTimer, QSize, Qt, QTimer, Signal, Slot
 from PySide6.QtWidgets import QLCDNumber
 
-
 TenthsThresholdInSeconds: Final[float] = 10.0
 CountdownIntervalInMilliseconds: Final[int] = 30
 NanosecondsPerSecond: Final[int] = 1_000_000_000
@@ -22,7 +21,9 @@ class ChessClock(QLCDNumber):
 
     expired: ClassVar[Signal] = Signal(Color)
 
-    def __init__(self, player_color: Color, game: GameService, settings: SettingsService) -> None:
+    def __init__(
+        self, player_color: Color, game: GameService, settings: SettingsService
+    ) -> None:
         super().__init__()
 
         self._game: GameService = game
@@ -122,4 +123,8 @@ class ChessClock(QLCDNumber):
         if self.time < TenthsThresholdInSeconds:
             return f"{minutes:02}:{seconds:02}.{tenths_of_second}"
 
-        return f"{hours:02}:{minutes:02}:{seconds:02}" if hours else f"{minutes:02}:{seconds:02}"
+        return (
+            f"{hours:02}:{minutes:02}:{seconds:02}"
+            if hours
+            else f"{minutes:02}:{seconds:02}"
+        )

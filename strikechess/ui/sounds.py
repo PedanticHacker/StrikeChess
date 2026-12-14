@@ -23,7 +23,9 @@ class SoundPlayer:
     def __init__(self, game: GameService) -> None:
         self._game: GameService = game
 
-        self._sound_effects: dict[SoundEffectName, QSoundEffect] = self._preload_sound_effects()
+        self._sound_effects: dict[SoundEffectName, QSoundEffect] = (
+            self._preload_sound_effects()
+        )
 
     def play(self, move: Move) -> None:
         """Play sound effect for `move`."""

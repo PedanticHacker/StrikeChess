@@ -10,7 +10,6 @@ from strikechess.services import SettingsService
 from strikechess.ui import MainWindow, SplashScreen
 from strikechess.utils import create_svg_icon, install_translators, root_path
 
-
 SplashScreenDurationInMilliseconds: Final[int] = 3000
 
 

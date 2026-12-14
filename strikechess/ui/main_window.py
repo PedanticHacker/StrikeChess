@@ -32,7 +32,6 @@ from strikechess.utils import (
     root_path,
 )
 
-
 LabelBordersInPixels: Final[int] = 2
 ScrollThrottleIntervalInMilliseconds: Final[int] = 180
 
@@ -149,7 +148,11 @@ class MainWindow(QMainWindow):
         """Show dialog to edit settings and apply them if saved."""
         settings_dialog: SettingsDialog = SettingsDialog(self, self._settings)
 
-        if not self._engine.is_loaded() or self._engine.is_thinking or self._engine.is_analyzing:
+        if (
+            not self._engine.is_loaded()
+            or self._engine.is_thinking
+            or self._engine.is_analyzing
+        ):
             settings_dialog.disable_engine_group()
 
         if self._game.is_in_progress():
@@ -308,7 +311,9 @@ class MainWindow(QMainWindow):
     @Slot(int)
     def show_selected_move(self, move_index: int) -> None:
         """Show position after move at `move_index`."""
-        is_last_move: bool = move_index == len(self._game.moves) - 1 or not self._game.moves
+        is_last_move: bool = (
+            move_index == len(self._game.moves) - 1 or not self._game.moves
+        )
         is_returning_from_history: bool = is_last_move and self._game.is_viewing_history
 
         self._game.is_viewing_history = not is_last_move
@@ -383,7 +388,9 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Prompt whether to quit app."""
-        if ask_question(self, self.tr("Quit"), self.tr("Are you sure you want to quit?")):
+        if ask_question(
+            self, self.tr("Quit"), self.tr("Are you sure you want to quit?")
+        ):
             event.accept()
         else:
             event.ignore()
@@ -465,7 +472,9 @@ class MainWindow(QMainWindow):
             name=self.tr("Flip"),
             icon=create_svg_icon("flip"),
             handler=self._board_orientation.flip,
-            status_tip=self.tr("Flips the orientation of the board and board-related widgets."),
+            status_tip=self.tr(
+                "Flips the orientation of the board and board-related widgets."
+            ),
         )
         self.load_engine_action: QAction = create_action(
             shortcut="Ctrl+L",
@@ -479,7 +488,9 @@ class MainWindow(QMainWindow):
             handler=self._pgn_files.load_game,
             icon=create_svg_icon("load-from-pgn"),
             name=self.tr("Load from PGN file..."),
-            status_tip=self.tr("Loads a game from a PGN file, prompts if a game is in progress."),
+            status_tip=self.tr(
+                "Loads a game from a PGN file, prompts if a game is in progress."
+            ),
         )
         self.new_game_action: QAction = create_action(
             shortcut="Ctrl+N",
@@ -540,7 +551,9 @@ class MainWindow(QMainWindow):
 
     def _create_handlers(self) -> None:
         """Create PGN file, engine, and board orientation handlers."""
-        self._pgn_files: PgnFiles = PgnFiles(self, self._game, self._engine, self._settings)
+        self._pgn_files: PgnFiles = PgnFiles(
+            self, self._game, self._engine, self._settings
+        )
 
         self._engine_analysis: EngineAnalysis = EngineAnalysis(
             self._game,
@@ -550,7 +563,9 @@ class MainWindow(QMainWindow):
             self._notifications_label,
             self._engine_analysis_label,
         )
-        self._engine_loader: EngineLoader = EngineLoader(self, self._engine, self._engine_analysis)
+        self._engine_loader: EngineLoader = EngineLoader(
+            self, self._engine, self._engine_analysis
+        )
 
         self._board_orientation: BoardOrientation = BoardOrientation(
             self._grid_layout,
@@ -594,7 +609,9 @@ class MainWindow(QMainWindow):
 
     def _create_status_bar(self) -> None:
         """Create status bar for opening, theme, and engine ponder."""
-        self._status_bar: StatusBar = StatusBar(self._game, self._engine, self._settings)
+        self._status_bar: StatusBar = StatusBar(
+            self._game, self._engine, self._settings
+        )
         self.setStatusBar(self._status_bar)
 
     def _create_tool_bar(self) -> None:

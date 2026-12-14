@@ -12,7 +12,6 @@ from PySide6.QtWidgets import QApplication
 
 from strikechess.utils import root_path
 
-
 HashSizeInMegabytes: Final[int] = 512
 MaximumVariationLength: Final[int] = 30
 
@@ -241,6 +240,8 @@ def _stockfish_engine_file_path() -> str:
     system: str = platform.system()
     extension: str = ".exe" if system == "Windows" else ""
 
-    stockfish_directory: Path = root_path() / "assets" / "engines" / "stockfish-19" / system
+    stockfish_directory: Path = (
+        root_path() / "assets" / "engines" / "stockfish-19" / system
+    )
     file_path: Path = stockfish_directory / f"stockfish{extension}"
     return str(file_path)

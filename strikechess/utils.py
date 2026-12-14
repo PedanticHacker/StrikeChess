@@ -5,11 +5,19 @@ from PySide6.QtCore import Property, QLibraryInfo, QSize, QTranslator
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
-
 MaximumHalfmoveClock: Final[int] = 32767
 MaximumFullmoveNumber: Final[int] = 100_000
 IconSizesInPixels: Final[tuple[int, ...]] = (16, 24, 32)
-IconDevicePixelRatios: Final[tuple[float, ...]] = (1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0)
+IconDevicePixelRatios: Final[tuple[float, ...]] = (
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    2.25,
+    2.5,
+    3.0,
+)
 
 
 def ask_question(parent: QWidget | None, title: str, question: str) -> bool:
@@ -62,7 +70,9 @@ def create_tinted_icon(icon: QIcon, color: QColor, disabled_color: QColor) -> QI
         for device_pixel_ratio in IconDevicePixelRatios:
             pixmap: QPixmap = icon.pixmap(QSize(size, size), device_pixel_ratio)
             tinted_icon.addPixmap(_tinted_pixmap(pixmap, color), QIcon.Mode.Normal)
-            tinted_icon.addPixmap(_tinted_pixmap(pixmap, disabled_color), QIcon.Mode.Disabled)
+            tinted_icon.addPixmap(
+                _tinted_pixmap(pixmap, disabled_color), QIcon.Mode.Disabled
+            )
 
     return tinted_icon
 
@@ -73,13 +83,17 @@ def install_translators(language_code: str) -> None:
         return
 
     app_translations_directory: Path = root_path() / "assets" / "translations"
-    qt_translations_directory: str = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    qt_translations_directory: str = QLibraryInfo.path(
+        QLibraryInfo.LibraryPath.TranslationsPath
+    )
 
     app: QApplication = QApplication.instance()
     qt_translator: QTranslator = QTranslator(app)
     app_translator: QTranslator = QTranslator(app)
 
-    if app_translator.load(f"strikechess_{language_code}", str(app_translations_directory)):
+    if app_translator.load(
+        f"strikechess_{language_code}", str(app_translations_directory)
+    ):
         QApplication.installTranslator(app_translator)
 
     if qt_translator.load(f"qtbase_{language_code}", qt_translations_directory):
@@ -110,10 +124,14 @@ def root_path() -> Path:
 
 def show_info(parent: QWidget | None, message: str) -> None:
     """Show information dialog with `message`."""
-    QMessageBox.information(parent, QApplication.translate("StrikeChess", "Info"), message)
+    QMessageBox.information(
+        parent, QApplication.translate("StrikeChess", "Info"), message
+    )
 
 
-def show_open_file_manager(parent: QWidget | None, caption: str, file_filter: str) -> str | None:
+def show_open_file_manager(
+    parent: QWidget | None, caption: str, file_filter: str
+) -> str | None:
     """Show file manager to open file and return selected path."""
     file_path, _ = QFileDialog.getOpenFileName(
         parent=parent,

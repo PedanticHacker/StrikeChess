@@ -27,7 +27,9 @@ class EngineLoader(QObject):
     def load(self) -> None:
         """Show file manager to select and load engine."""
         system: str = platform.system()
-        engine_filter: str = self.tr("UCI engine (*.exe)") if system == "Windows" else ""
+        engine_filter: str = (
+            self.tr("UCI engine (*.exe)") if system == "Windows" else ""
+        )
         file_path: str | None = show_open_file_manager(
             self.parent(),
             self.tr("Load Engine"),

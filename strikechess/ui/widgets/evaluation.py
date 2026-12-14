@@ -1,7 +1,6 @@
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt
 from PySide6.QtWidgets import QProgressBar
 
-
 MaximumFillValue: Final[int] = 1000
 MiddleFillValue: Final[int] = MaximumFillValue // 2
 
@@ -41,8 +40,12 @@ class EvaluationBar(QProgressBar):
             animation_value: int = 0 if moves_to_mate > 0 else MaximumFillValue
         else:
             evaluation_score: int = evaluation.score() or 0
-            evaluation_text = f"{evaluation_score / 100:+.2f}" if evaluation_score else "0.00"
-            animation_value = max(0, min(MaximumFillValue, MiddleFillValue - evaluation_score))
+            evaluation_text = (
+                f"{evaluation_score / 100:+.2f}" if evaluation_score else "0.00"
+            )
+            animation_value = max(
+                0, min(MaximumFillValue, MiddleFillValue - evaluation_score)
+            )
 
         self.setFormat(evaluation_text)
         self._animation.setEndValue(animation_value)

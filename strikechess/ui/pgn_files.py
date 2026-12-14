@@ -59,7 +59,10 @@ class PgnFiles(QObject):
             self._game.reset(fen)
             self._game.load_moves(moves)
 
-            if result in ("1-0", "0-1", "1/2-1/2") and not self._game.is_over_by_rules():
+            if (
+                result in ("1-0", "0-1", "1/2-1/2")
+                and not self._game.is_over_by_rules()
+            ):
                 self._game.loaded_result = result
 
             self.game_loaded.emit()

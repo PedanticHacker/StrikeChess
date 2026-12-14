@@ -11,7 +11,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-
 Save: Final[QDialogButtonBox.StandardButton] = QDialogButtonBox.StandardButton.Save
 Cancel: Final[QDialogButtonBox.StandardButton] = QDialogButtonBox.StandardButton.Cancel
 

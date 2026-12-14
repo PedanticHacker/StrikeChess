@@ -209,8 +209,8 @@ class GameService(QObject):
 
     def _delete_data_after_index(self) -> None:
         """Delete moves and positions after internal move index."""
-        del self.moves[self.move_index + 1:]
-        del self.positions[self.move_index + 1:]
+        del self.moves[self.move_index + 1 :]
+        del self.positions[self.move_index + 1 :]
 
     def _add_ellipsis_as_first_move(self) -> None:
         """Add ellipsis as White's missing move if Black starts."""
