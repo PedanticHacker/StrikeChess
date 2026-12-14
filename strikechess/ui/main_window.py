@@ -123,10 +123,7 @@ class MainWindow(QMainWindow):
             if not ask_question(
                 self,
                 self.tr("New Game"),
-                self.tr(
-                    "You will lose the current game.\n"
-                    "Start a new game anyway?"
-                ),
+                self.tr("You will lose the current game.\nStart a new game anyway?"),
             ):
                 return
 
@@ -183,10 +180,7 @@ class MainWindow(QMainWindow):
             if not ask_question(
                 self,
                 self.tr("Apply FEN"),
-                self.tr(
-                    "You will lose the current game.\n"
-                    "Apply the FEN anyway?"
-                ),
+                self.tr("You will lose the current game.\nApply the FEN anyway?"),
             ):
                 self._show_fen()
                 return
@@ -669,5 +663,9 @@ def _set_elided_name(label: QLabel, name: str) -> None:
     font_metrics: QFontMetrics = label.fontMetrics()
     available_width_in_pixels: int = label.width() - LabelBordersInPixels
     label.setText(
-        font_metrics.elidedText(name, Qt.TextElideMode.ElideRight, available_width_in_pixels)
+        font_metrics.elidedText(
+            name,
+            Qt.TextElideMode.ElideRight,
+            available_width_in_pixels,
+        )
     )
