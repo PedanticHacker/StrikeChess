@@ -9,15 +9,7 @@ from chess import (
     square_rotate_180,
     svg,
 )
-from PySide6.QtCore import (
-    QEasingCurve,
-    QPointF,
-    QRectF,
-    QSize,
-    Qt,
-    QVariantAnimation,
-    Slot,
-)
+from PySide6.QtCore import QEasingCurve, QPointF, QRectF, QSize, Qt, QVariantAnimation, Slot
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtSvgWidgets import QSvgWidget
@@ -40,12 +32,7 @@ class SvgBoard(QSvgWidget):
     square_dark = create_color_property("_square_dark")
     square_light = create_color_property("_square_light")
 
-    def __init__(
-        self,
-        game: GameService,
-        engine: EngineService,
-        settings: SettingsService,
-    ) -> None:
+    def __init__(self, game: GameService, engine: EngineService, settings: SettingsService) -> None:
         super().__init__()
 
         self._game: GameService = game
@@ -85,9 +72,7 @@ class SvgBoard(QSvgWidget):
     @property
     def board_offset(self) -> QPointF:
         """Offset to board, centering it in widget."""
-        return (
-            QPointF(self.width() - self.board_size, self.height() - self.board_size) / 2
-        )
+        return QPointF(self.width() - self.board_size, self.height() - self.board_size) / 2
 
     @property
     def board_margin(self) -> float:
@@ -220,10 +205,7 @@ class SvgBoard(QSvgWidget):
         if self.is_dragging:
             current_piece: Piece | None = self._game.piece_at(self.origin_square)
 
-            if (
-                current_piece is not None
-                and current_piece.color != self.dragged_piece.color
-            ):
+            if current_piece is not None and current_piece.color != self.dragged_piece.color:
                 self.stop_dragging()
             else:
                 self._render_piece(self.cursor_point)
@@ -259,18 +241,12 @@ class SvgBoard(QSvgWidget):
     def _square(self, cursor_point: QPointF) -> Square:
         """Get square based on `cursor_point`."""
         file: float = (cursor_point.x() - self.board_margin) // self.square_size
-        rank: float = (
-            RANK_8 - (cursor_point.y() - self.board_margin) // self.square_size
-        )
+        rank: float = RANK_8 - (cursor_point.y() - self.board_margin) // self.square_size
 
         file_index: int = max(FILE_A, min(FILE_H, round(file)))
         rank_index: int = max(RANK_1, min(RANK_8, round(rank)))
         cursor_square: Square = square(file_index, rank_index)
-        return (
-            cursor_square
-            if self.is_white_at_bottom
-            else square_rotate_180(cursor_square)
-        )
+        return cursor_square if self.is_white_at_bottom else square_rotate_180(cursor_square)
 
     def _is_on_square(self, cursor_point: QPointF) -> bool:
         """Return True if `cursor_point` is on any square."""
@@ -288,16 +264,12 @@ class SvgBoard(QSvgWidget):
         if piece is None or not self.is_interactive:
             return False
 
-        is_engine_piece: bool = piece.color == self._settings.value(
-            "engine", "is_white"
-        )
+        is_engine_piece: bool = piece.color == self._settings.value("engine", "is_white")
         return not (self._engine.is_loaded() and is_engine_piece)
 
     def _is_legal(self, target_square: Square) -> bool:
         """Return True if dropping piece at `target_square` is legal."""
-        legal_target_squares: list[Square] = self._game.legal_target_squares(
-            self.origin_square
-        )
+        legal_target_squares: list[Square] = self._game.legal_target_squares(self.origin_square)
         return target_square in legal_target_squares
 
     def _update_cursor_at(self, cursor_point: QPointF) -> None:

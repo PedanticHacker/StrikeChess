@@ -13,9 +13,7 @@ class SettingsService:
         self._default_file_path: Path = self._default_settings_file_path()
 
         self._user_settings: dict[str, dict[str, Any]] = self._load_user_settings()
-        self._default_settings: dict[str, dict[str, Any]] = self._load(
-            self._default_file_path
-        )
+        self._default_settings: dict[str, dict[str, Any]] = self._load(self._default_file_path)
 
     def value(self, section: str, key: str) -> Any:
         """Get value of `key` from `section` in settings."""
@@ -75,12 +73,7 @@ class SettingsService:
 
         temporary_file_path: Path = self._user_file_path.with_suffix(".tmp")
 
-        with open(
-            temporary_file_path,
-            mode="w",
-            encoding="utf-8",
-            newline="\n",
-        ) as temporary_file:
+        with open(temporary_file_path, mode="w", encoding="utf-8", newline="\n") as temporary_file:
             json.dump(self._user_settings, temporary_file, indent=2)
             temporary_file.write("\n")
 

@@ -216,10 +216,7 @@ def _engine_options(available_options: Mapping[str, Option]) -> dict[str, int]:
     """Get Threads and Hash values limited by `available_options`."""
     detected_threads: int = os.cpu_count() or 1
 
-    options: dict[str, int] = {
-        "Threads": max(1, detected_threads - 1),
-        "Hash": HashSizeInMegabytes,
-    }
+    options: dict[str, int] = {"Threads": max(1, detected_threads - 1), "Hash": HashSizeInMegabytes}
     return {
         option: min(value, available_options[option].max)
         for option, value in options.items()
@@ -240,8 +237,6 @@ def _stockfish_engine_file_path() -> str:
     system: str = platform.system()
     extension: str = ".exe" if system == "Windows" else ""
 
-    stockfish_directory: Path = (
-        root_path() / "assets" / "engines" / "stockfish-19" / system
-    )
+    stockfish_directory: Path = root_path() / "assets" / "engines" / "stockfish-19" / system
     file_path: Path = stockfish_directory / f"stockfish{extension}"
     return str(file_path)

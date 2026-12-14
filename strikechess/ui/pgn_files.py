@@ -36,10 +36,7 @@ class PgnFiles(QObject):
             if not ask_question(
                 self.parent(),
                 self.tr("Load Game"),
-                self.tr(
-                    "You will lose the current game.\n"
-                    "Load a game from a PGN file anyway?"
-                ),
+                self.tr("You will lose the current game.\nLoad a game from a PGN file anyway?"),
             ):
                 return
 
@@ -59,10 +56,7 @@ class PgnFiles(QObject):
             self._game.reset(fen)
             self._game.load_moves(moves)
 
-            if (
-                result in ("1-0", "0-1", "1/2-1/2")
-                and not self._game.is_over_by_rules()
-            ):
+            if result in ("1-0", "0-1", "1/2-1/2") and not self._game.is_over_by_rules():
                 self._game.loaded_result = result
 
             self.game_loaded.emit()

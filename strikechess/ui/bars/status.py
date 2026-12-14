@@ -10,12 +10,7 @@ from strikechess.utils import root_path
 class StatusBar(QStatusBar):
     """Status bar for opening, theme, and engine ponder."""
 
-    def __init__(
-        self,
-        game: GameService,
-        engine: EngineService,
-        settings: SettingsService,
-    ) -> None:
+    def __init__(self, game: GameService, engine: EngineService, settings: SettingsService) -> None:
         super().__init__()
 
         self._game: GameService = game

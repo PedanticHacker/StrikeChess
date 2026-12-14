@@ -64,12 +64,7 @@ class PgnService:
         pgn_game.add_line(game.move_stack)
         return pgn_game
 
-    def suggest_file_name(
-        self,
-        human_name: str,
-        engine_name: str,
-        is_engine_white: bool,
-    ) -> str:
+    def suggest_file_name(self, human_name: str, engine_name: str, is_engine_white: bool) -> str:
         """Suggest PGN file name based on player names and timestamp."""
         timestamp: str = datetime.now().strftime("%Y.%m.%d %H-%M-%S")
         black: str = self._sanitize(human_name if is_engine_white else engine_name)

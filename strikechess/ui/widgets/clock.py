@@ -21,9 +21,7 @@ class ChessClock(QLCDNumber):
 
     expired: ClassVar[Signal] = Signal(Color)
 
-    def __init__(
-        self, player_color: Color, game: GameService, settings: SettingsService
-    ) -> None:
+    def __init__(self, player_color: Color, game: GameService, settings: SettingsService) -> None:
         super().__init__()
 
         self._game: GameService = game
@@ -123,8 +121,4 @@ class ChessClock(QLCDNumber):
         if self.time < TenthsThresholdInSeconds:
             return f"{minutes:02}:{seconds:02}.{tenths_of_second}"
 
-        return (
-            f"{hours:02}:{minutes:02}:{seconds:02}"
-            if hours
-            else f"{minutes:02}:{seconds:02}"
-        )
+        return f"{hours:02}:{minutes:02}:{seconds:02}" if hours else f"{minutes:02}:{seconds:02}"

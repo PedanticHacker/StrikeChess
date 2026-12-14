@@ -37,9 +37,7 @@ class ToolBar(QToolBar):
         self.addAction(main_window.about_action)
 
         self._icons: dict[QAction, QIcon] = {
-            action: action.icon()
-            for action in self.actions()
-            if not action.isSeparator()
+            action: action.icon() for action in self.actions() if not action.isSeparator()
         }
 
     def tint_icons(self, color: QColor, disabled_color: QColor) -> None:
