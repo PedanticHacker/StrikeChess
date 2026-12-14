@@ -120,5 +120,4 @@ class ChessClock(QLCDNumber):
 
         if self.time < TenthsThresholdInSeconds:
             return f"{minutes:02}:{seconds:02}.{tenths_of_second}"
-
         return f"{hours:02}:{minutes:02}:{seconds:02}" if hours else f"{minutes:02}:{seconds:02}"
