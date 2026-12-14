@@ -11,7 +11,6 @@ QCheckBox::indicator {
 }
 
 QCheckBox::indicator, QRadioButton::indicator {
-  background-color: transparent;
   border: 1px solid #dde5dd;
   height: 12px;
   margin: 3px 0px;
@@ -116,7 +115,6 @@ QLabel:disabled {
   background-color: #2d382d;
   border: 1px solid #3d4f3d;
   border-radius: 4px;
-  padding: 1px 0px;
   qproperty-alignment: AlignCenter;
 }
 
@@ -162,10 +160,9 @@ QMenu {
 }
 
 QMenu::item {
-  background-color: transparent;
   color: #dde5dd;
   margin: 2px;
-  padding: 4px 20px 4px 20px;
+  padding: 4px 20px;
 }
 
 QMenu::item:disabled {
@@ -254,8 +251,7 @@ QStatusBar {
 }
 
 QStatusBar QLabel {
-  padding-left: 1px;
-  padding-right: 1px;
+  padding: 0px 1px;
 }
 
 QTableCornerButton::section {
@@ -269,7 +265,6 @@ QTableView {
   border: 1px solid #3d4f3d;
   border-radius: 4px;
   color: #dde5dd;
-  gridline-color: #3d4f3d;
   selection-background-color: #3d4f3d;
   selection-color: #dde5dd;
 }

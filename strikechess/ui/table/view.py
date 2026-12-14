@@ -11,6 +11,7 @@ class TableView(QTableView):
         super().__init__()
 
         self.setModel(table_model)
+
         self.model().layoutChanged.connect(self.scrollToBottom)
         self.selectionModel().currentChanged.connect(self.send_selected_move)
 

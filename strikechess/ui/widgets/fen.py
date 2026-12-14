@@ -16,6 +16,8 @@ class FenEditor(QLineEdit):
         self._game: GameService = game
 
         self.setText(game.fen)
+        self.setFixedHeight(24)
+
         self.returnPressed.connect(self.apply)
         self.textEdited.connect(self.validate)
 

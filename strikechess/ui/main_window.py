@@ -2,9 +2,8 @@ from functools import partial
 
 from chess import BLACK, WHITE, Color, Move
 from PySide6.QtCore import Qt, QThreadPool, QTimer, Slot
-from PySide6.QtGui import QColor, QFontMetrics
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QApplication,
     QDialog,
     QGridLayout,
     QLabel,
@@ -34,8 +33,7 @@ from strikechess.utils import (
 )
 
 
-NameLabelWidthInPixels: Final[int] = 200
-NameLabelBorderWidthInPixels: Final[int] = 1
+LabelBordersInPixels: Final[int] = 2
 ScrollThrottleIntervalInMilliseconds: Final[int] = 180
 
 
@@ -81,15 +79,18 @@ class MainWindow(QMainWindow):
         self._engine_analysis_label.setObjectName("engineAnalysis")
 
         self._engine_name_label: QLabel = QLabel()
+        self._engine_name_label.setFixedHeight(24)
+        self._engine_name_label.setFixedWidth(200)
         self._engine_name_label.setObjectName("engineName")
-        self._engine_name_label.setFixedWidth(NameLabelWidthInPixels)
 
         self._notifications_label: QLabel = QLabel()
+        self._notifications_label.setFixedHeight(24)
         self._notifications_label.setObjectName("notifications")
 
         self._human_name_label: QLabel = QLabel()
+        self._human_name_label.setFixedHeight(24)
+        self._human_name_label.setFixedWidth(200)
         self._human_name_label.setObjectName("humanName")
-        self._human_name_label.setFixedWidth(NameLabelWidthInPixels)
 
         # Timers
         self._scroll_throttle_timer: QTimer = QTimer(self)
@@ -299,8 +300,8 @@ class MainWindow(QMainWindow):
         engine_name: str = self._engine.name or engine_color
         human_name: str = self._settings.value("human", "name") or human_color
 
-        self._human_name_label.setText(_elide_name(human_name))
-        self._engine_name_label.setText(_elide_name(engine_name))
+        _set_elided_name(self._human_name_label, human_name)
+        _set_elided_name(self._engine_name_label, engine_name)
 
     @Slot()
     def show_result(self) -> None:
@@ -663,8 +664,10 @@ class MainWindow(QMainWindow):
         self.request_engine_move()
 
 
-def _elide_name(name: str) -> str:
-    """Shorten `name` with ellipsis if too wide for name labels."""
-    font_metrics: QFontMetrics = QFontMetrics(QApplication.font("QLabel"))
-    available_width_in_pixels: int = NameLabelWidthInPixels - 2 * NameLabelBorderWidthInPixels
-    return font_metrics.elidedText(name, Qt.TextElideMode.ElideRight, available_width_in_pixels)
+def _set_elided_name(label: QLabel, name: str) -> None:
+    """Set `name` on `label`, shortened with ellipsis if too wide."""
+    font_metrics: QFontMetrics = label.fontMetrics()
+    available_width_in_pixels: int = label.width() - LabelBordersInPixels
+    label.setText(
+        font_metrics.elidedText(name, Qt.TextElideMode.ElideRight, available_width_in_pixels)
+    )
