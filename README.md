@@ -7,7 +7,7 @@
 
 A chess app with Stockfish 19, 4 languages, 8 themes, 32 time controls, and 3500 openings.
 
-![Preview](https://github.com/user-attachments/assets/7122da8c-ea33-4dbe-be3b-78d791ab0575)
+![Preview](https://github.com/user-attachments/assets/85e8a8f6-7d50-4905-b601-3a6bf53d810b)
 
 ## Features
 
