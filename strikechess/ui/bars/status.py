@@ -13,13 +13,13 @@ class StatusBar(QStatusBar):
     def __init__(self, game: GameService, engine: EngineService, settings: SettingsService) -> None:
         super().__init__()
 
-        self._game: GameService = game
         self._engine: EngineService = engine
+        self._game: GameService = game
         self._settings: SettingsService = settings
 
+        self._engine_ponder_label: QLabel = QLabel()
         self._opening_label: QLabel = QLabel()
         self._theme_name_label: QLabel = QLabel()
-        self._engine_ponder_label: QLabel = QLabel()
 
         self.addWidget(self._opening_label)
         self.addPermanentWidget(self._theme_name_label)

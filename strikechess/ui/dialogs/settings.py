@@ -11,8 +11,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-Save: Final[QDialogButtonBox.StandardButton] = QDialogButtonBox.StandardButton.Save
 Cancel: Final[QDialogButtonBox.StandardButton] = QDialogButtonBox.StandardButton.Cancel
+Save: Final[QDialogButtonBox.StandardButton] = QDialogButtonBox.StandardButton.Save
 
 
 class SettingsDialog(QDialog):
@@ -23,15 +23,16 @@ class SettingsDialog(QDialog):
 
         self._settings: SettingsService = settings
 
+        self._create_groups()
+        self._create_widgets()
+
         self._button_box: QDialogButtonBox = QDialogButtonBox(Save | Cancel)
         self._button_box.button(Save).setDisabled(True)
 
-        self._create_groups()
-        self._create_widgets()
+        self._initial_settings: dict[tuple[str, str], Any] = self._current_settings()
+
         self._set_vertical_layout()
         self._connect_signals_to_slots()
-
-        self._initial_settings: dict[tuple[str, str], Any] = self._current_settings()
 
         self.setWindowTitle(self.tr("Settings"))
 
@@ -72,11 +73,13 @@ class SettingsDialog(QDialog):
 
     def _create_widgets(self) -> None:
         """Create widgets for human name, engine, and time control."""
-        human_name_setting: str = self._settings.value("human", "name")
-        clock_time_setting: float = self._settings.value("clock", "time")
-        is_engine_white: bool = self._settings.value("engine", "is_white")
         clock_increment_setting: float = self._settings.value("clock", "increment")
+        clock_time_setting: float = self._settings.value("clock", "time")
+        engine_elo_setting: int = self._settings.value("engine", "elo")
+        human_name_setting: str = self._settings.value("human", "name")
+        is_engine_white: bool = self._settings.value("engine", "is_white")
         is_ponder_enabled: bool = self._settings.value("engine", "is_ponder_enabled")
+        is_strength_limited: bool = self._settings.value("engine", "is_strength_limited")
 
         self._human_name: QLineEdit = QLineEdit(human_name_setting)
         self.show_human_color(is_engine_white)
@@ -89,6 +92,22 @@ class SettingsDialog(QDialog):
 
         self._engine_ponder: QCheckBox = QCheckBox(self.tr("Ponder"))
         self._engine_ponder.setChecked(is_ponder_enabled)
+
+        self._engine_strength: QCheckBox = QCheckBox(self.tr("Limit strength"))
+        self._engine_strength.setChecked(is_strength_limited)
+
+        self._engine_elo: QComboBox = QComboBox()
+        self._engine_elo.addItem(self.tr("Novice"), 1400)
+        self._engine_elo.addItem(self.tr("Junior"), 1600)
+        self._engine_elo.addItem(self.tr("Club Player"), 1800)
+        self._engine_elo.addItem(self.tr("Expert"), 2000)
+        self._engine_elo.addItem(self.tr("Candidate Master"), 2200)
+        self._engine_elo.addItem(self.tr("FIDE Master"), 2300)
+        self._engine_elo.addItem(self.tr("International Master"), 2400)
+        self._engine_elo.addItem(self.tr("Grandmaster"), 2500)
+        self._engine_elo.addItem(self.tr("Super Grandmaster"), 2700)
+        self._engine_elo.setEnabled(self._engine_strength.isChecked())
+        self._engine_elo.setCurrentIndex(self._engine_elo.findData(engine_elo_setting))
 
         self._clock_time: QComboBox = QComboBox()
         self._clock_time.addItem(self.tr("1 minute"), 60.0)
@@ -108,6 +127,18 @@ class SettingsDialog(QDialog):
         self._clock_increment.addItem(self.tr("30 seconds"), 30.0)
         self._clock_increment.setCurrentIndex(self._clock_increment.findData(clock_increment_setting))
 
+    def _current_settings(self) -> dict[tuple[str, str], Any]:
+        """Get current settings from widgets."""
+        return {
+            ("clock", "increment"): self._clock_increment.currentData(),
+            ("clock", "time"): self._clock_time.currentData(),
+            ("engine", "elo"): self._engine_elo.currentData(),
+            ("engine", "is_ponder_enabled"): self._engine_ponder.isChecked(),
+            ("engine", "is_strength_limited"): self._engine_strength.isChecked(),
+            ("engine", "is_white"): self._engine_white.isChecked(),
+            ("human", "name"): self._human_name.text().strip(),
+        }
+
     def _set_vertical_layout(self) -> None:
         """Set dialog layout, stacking groups and buttons vertically."""
         human_name_layout: QVBoxLayout = QVBoxLayout()
@@ -117,7 +148,11 @@ class SettingsDialog(QDialog):
         engine_layout: QVBoxLayout = QVBoxLayout()
         engine_layout.addWidget(self._engine_black)
         engine_layout.addWidget(self._engine_white)
+        engine_layout.addSpacing(12)
         engine_layout.addWidget(self._engine_ponder)
+        engine_layout.addSpacing(12)
+        engine_layout.addWidget(self._engine_strength)
+        engine_layout.addWidget(self._engine_elo)
         self._engine_group.setLayout(engine_layout)
 
         time_control_layout: QHBoxLayout = QHBoxLayout()
@@ -139,24 +174,17 @@ class SettingsDialog(QDialog):
         self._button_box.accepted.connect(self.accept)
         self._button_box.rejected.connect(self.reject)
 
-        self._clock_time.currentIndexChanged.connect(self.enable_saving)
         self._clock_increment.currentIndexChanged.connect(self.enable_saving)
+        self._clock_time.currentIndexChanged.connect(self.enable_saving)
 
-        self._engine_white.toggled.connect(self.enable_saving)
+        self._engine_elo.currentIndexChanged.connect(self.enable_saving)
         self._engine_ponder.toggled.connect(self.enable_saving)
+        self._engine_strength.toggled.connect(self._engine_elo.setEnabled)
+        self._engine_strength.toggled.connect(self.enable_saving)
+        self._engine_white.toggled.connect(self.enable_saving)
         self._engine_white.toggled.connect(self.show_human_color)
 
         self._human_name.textChanged.connect(self.enable_saving)
-
-    def _current_settings(self) -> dict[tuple[str, str], Any]:
-        """Get current settings from widgets."""
-        return {
-            ("clock", "time"): self._clock_time.currentData(),
-            ("human", "name"): self._human_name.text().strip(),
-            ("engine", "is_white"): self._engine_white.isChecked(),
-            ("clock", "increment"): self._clock_increment.currentData(),
-            ("engine", "is_ponder_enabled"): self._engine_ponder.isChecked(),
-        }
 
     def _is_edited(self) -> bool:
         """Return True if any setting is edited."""

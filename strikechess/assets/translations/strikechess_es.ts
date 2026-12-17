@@ -451,6 +451,46 @@ Intente guardar en otra carpeta.</translation>
     <translation>Pensar en segundo plano</translation>
   </message>
   <message>
+    <source>Limit strength</source>
+    <translation>Limitar la fuerza</translation>
+  </message>
+  <message>
+    <source>Novice</source>
+    <translation>Principiante</translation>
+  </message>
+  <message>
+    <source>Junior</source>
+    <translation>Júnior</translation>
+  </message>
+  <message>
+    <source>Club Player</source>
+    <translation>Jugador de club</translation>
+  </message>
+  <message>
+    <source>Expert</source>
+    <translation>Experto</translation>
+  </message>
+  <message>
+    <source>Candidate Master</source>
+    <translation>Maestro Candidato</translation>
+  </message>
+  <message>
+    <source>FIDE Master</source>
+    <translation>Maestro FIDE</translation>
+  </message>
+  <message>
+    <source>International Master</source>
+    <translation>Maestro Internacional</translation>
+  </message>
+  <message>
+    <source>Grandmaster</source>
+    <translation>Gran Maestro</translation>
+  </message>
+  <message>
+    <source>Super Grandmaster</source>
+    <translation>Súper Gran Maestro</translation>
+  </message>
+  <message>
     <source>1 minute</source>
     <translation>1 minuto</translation>
   </message>
@@ -548,10 +588,6 @@ Asegúrese de que el motor coincida con su plataforma y arquitectura de CPU.</tr
   <message>
     <source>White wins</source>
     <translation>Ganan las blancas</translation>
-  </message>
-  <message>
-    <source>Undetermined game</source>
-    <translation>Partida indeterminada</translation>
   </message>
 </context>
 <context>

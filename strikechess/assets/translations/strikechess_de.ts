@@ -451,6 +451,46 @@ Versuchen Sie, in einem anderen Ordner zu speichern.</translation>
     <translation>Vorausberechnung</translation>
   </message>
   <message>
+    <source>Limit strength</source>
+    <translation>Spielstärke begrenzen</translation>
+  </message>
+  <message>
+    <source>Novice</source>
+    <translation>Anfänger</translation>
+  </message>
+  <message>
+    <source>Junior</source>
+    <translation>Junior</translation>
+  </message>
+  <message>
+    <source>Club Player</source>
+    <translation>Vereinsspieler</translation>
+  </message>
+  <message>
+    <source>Expert</source>
+    <translation>Experte</translation>
+  </message>
+  <message>
+    <source>Candidate Master</source>
+    <translation>Meisterkandidat</translation>
+  </message>
+  <message>
+    <source>FIDE Master</source>
+    <translation>FIDE-Meister</translation>
+  </message>
+  <message>
+    <source>International Master</source>
+    <translation>Internationaler Meister</translation>
+  </message>
+  <message>
+    <source>Grandmaster</source>
+    <translation>Großmeister</translation>
+  </message>
+  <message>
+    <source>Super Grandmaster</source>
+    <translation>Supergroßmeister</translation>
+  </message>
+  <message>
     <source>1 minute</source>
     <translation>1 Minute</translation>
   </message>
@@ -548,10 +588,6 @@ Stellen Sie sicher, dass die Engine zu Ihrer Plattform und CPU-Architektur passt
   <message>
     <source>White wins</source>
     <translation>Weiß gewinnt</translation>
-  </message>
-  <message>
-    <source>Undetermined game</source>
-    <translation>Unbestimmtes Spiel</translation>
   </message>
 </context>
 <context>

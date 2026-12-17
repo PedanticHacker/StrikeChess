@@ -4,9 +4,9 @@ from chess import WHITE, Color
 from PySide6.QtCore import QElapsedTimer, QSize, Qt, QTimer, Signal, Slot
 from PySide6.QtWidgets import QLCDNumber
 
-TenthsThresholdInSeconds: Final[float] = 10.0
 CountdownIntervalInMilliseconds: Final[int] = 30
 NanosecondsPerSecond: Final[int] = 1_000_000_000
+TenthsThresholdInSeconds: Final[float] = 10.0
 
 
 class ClockStyleSheet(StrEnum):
@@ -28,10 +28,10 @@ class ChessClock(QLCDNumber):
         self._player_color: Color = player_color
         self._settings: SettingsService = settings
 
+        self.setSegmentStyle(QLCDNumber.SegmentStyle.Flat)
         self.setStyleSheet(
             ClockStyleSheet.White if player_color == WHITE else ClockStyleSheet.Black
         )
-        self.setSegmentStyle(QLCDNumber.SegmentStyle.Flat)
 
         self._countdown_timer: QTimer = QTimer(self)
         self._countdown_timer.setTimerType(Qt.TimerType.PreciseTimer)
@@ -72,16 +72,16 @@ class ChessClock(QLCDNumber):
         if self._countdown_timer.isActive():
             return
 
-        self._elapsed_timer.start()
         self._countdown_timer.start()
+        self._elapsed_timer.start()
 
     def stop_countdown(self) -> None:
         """Stop countdown at remaining time and report if it expires."""
         if not self._countdown_timer.isActive():
             return
 
-        self.tick()
         self._countdown_timer.stop()
+        self.tick()
 
     def add_increment(self) -> None:
         """Give extra time after player's move, except opening move."""
@@ -95,8 +95,8 @@ class ChessClock(QLCDNumber):
     def tick(self) -> None:
         """Update clock to remaining time and report if it expires."""
         elapsed_time: float = self._elapsed_timer.nsecsElapsed() / NanosecondsPerSecond
-        self.time -= elapsed_time
         self._elapsed_timer.start()
+        self.time -= elapsed_time
 
         if self.time <= 0.0:
             self.time = 0.0

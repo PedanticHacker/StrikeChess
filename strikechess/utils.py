@@ -5,10 +5,10 @@ from PySide6.QtCore import Property, QLibraryInfo, QSize, QTranslator
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
-MaximumHalfmoveClock: Final[int] = 32767
-MaximumFullmoveNumber: Final[int] = 100_000
-IconSizesInPixels: Final[tuple[int, ...]] = (16, 24, 32)
 IconDevicePixelRatios: Final[tuple[float, ...]] = (1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0)
+IconSizesInPixels: Final[tuple[int, ...]] = (16, 24, 32)
+MaximumFullmoveNumber: Final[int] = 100_000
+MaximumHalfmoveClock: Final[int] = 32767
 
 
 def ask_question(parent: QWidget | None, title: str, question: str) -> bool:
@@ -75,8 +75,8 @@ def install_translators(language_code: str) -> None:
     qt_translations_directory: str = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
 
     app: QApplication = QApplication.instance()
-    qt_translator: QTranslator = QTranslator(app)
     app_translator: QTranslator = QTranslator(app)
+    qt_translator: QTranslator = QTranslator(app)
 
     if app_translator.load(f"strikechess_{language_code}", str(app_translations_directory)):
         QApplication.installTranslator(app_translator)
@@ -119,10 +119,10 @@ def show_open_file_manager(
 ) -> str | None:
     """Show file manager to open file and return selected path."""
     file_path, _ = QFileDialog.getOpenFileName(
-        parent=parent,
         caption=caption,
-        filter=file_filter,
         dir=str(Path.home()),
+        filter=file_filter,
+        parent=parent,
     )
     return file_path or None
 
@@ -135,10 +135,10 @@ def show_save_file_manager(
 ) -> str | None:
     """Show file manager to save file and return selected path."""
     file_path, _ = QFileDialog.getSaveFileName(
-        parent=parent,
         caption=caption,
-        filter=file_filter,
         dir=str(Path.home() / suggested_name),
+        filter=file_filter,
+        parent=parent,
     )
     return file_path or None
 

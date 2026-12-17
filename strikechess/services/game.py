@@ -18,9 +18,10 @@ class GameService(QObject):
         self.moves: list[str] = []
         self.positions: list[Board] = []
 
-        self.move_index: int = -1
+        self.identity: object = object()
         self.is_viewing_history: bool = False
         self.loaded_result: str | None = None
+        self.move_index: int = -1
         self.player_with_expired_clock: Color | None = None
 
     @property
@@ -95,20 +96,20 @@ class GameService(QObject):
             return pgn_result
 
         messages: dict[str, str] = {
-            "1/2-1/2": self.tr("Draw"),
             "0-1": self.tr("Black wins"),
             "1-0": self.tr("White wins"),
-            "*": self.tr("Undetermined game"),
+            "1/2-1/2": self.tr("Draw"),
         }
-        return messages[pgn_result]
+        return messages.get(pgn_result, "")
 
     def reset(self, fen: str = STARTING_FEN) -> None:
         """Reset game to start from position in `fen`."""
         self._board.set_fen(fen)
 
-        self.move_index = -1
-        self.loaded_result = None
+        self.identity = object()
         self.is_viewing_history = False
+        self.loaded_result = None
+        self.move_index = -1
         self.player_with_expired_clock = None
 
         self.moves.clear()
@@ -150,13 +151,13 @@ class GameService(QObject):
 
     def set_root_position(self) -> None:
         """Set board to initial position."""
-        self.move_index = -1
         self._board = self._board.root()
+        self.move_index = -1
 
     def set_position_after(self, move_index: int) -> None:
         """Set board to position after move at `move_index`."""
-        self.move_index = move_index
         self._board = self.positions[move_index].copy()
+        self.move_index = move_index
 
     def board_copy(self) -> Board:
         """Get copy of current position, unaffected by game updates."""

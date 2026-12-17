@@ -30,11 +30,11 @@ class EngineService(QObject):
 
         self._settings: SettingsService = settings
 
-        self._engine: SimpleEngine | None = None
         self._analysis: SimpleAnalysisResult | None = None
+        self._engine: SimpleEngine | None = None
 
-        self.is_thinking: bool = False
         self.is_analyzing: bool = False
+        self.is_thinking: bool = False
 
         self.load_default_engine()
 
@@ -62,11 +62,11 @@ class EngineService(QObject):
         try:
             file_mode = os.stat(file_path).st_mode
 
-            _make_executable(file_path)
             _delete_quarantine_attribute(file_path)
+            _make_executable(file_path)
 
             new_engine = SimpleEngine.popen_uci(file_path)
-            new_engine.configure(_engine_options(new_engine.options))
+            new_engine.configure(self._engine_options(new_engine.options))
 
             if "name" not in new_engine.id:
                 raise EngineError
@@ -90,6 +90,19 @@ class EngineService(QObject):
         self.terminate()
         self._engine = new_engine
 
+    def configure(self) -> None:
+        """Configure engine based on settings if loaded."""
+        engine: SimpleEngine | None = self._engine
+
+        if engine is None or self.is_thinking or self.is_analyzing:
+            return
+
+        try:
+            engine.configure(self._engine_options(engine.options))
+        except (EngineError, TimeoutError):
+            engine.close()
+            self.error_occurred.emit()
+
     @Slot()
     def terminate(self) -> None:
         """Terminate engine if loaded."""
@@ -106,6 +119,7 @@ class EngineService(QObject):
     def calculate_move(
         self,
         board: Board,
+        game_identity: object,
         black_time: float,
         black_increment: float,
         white_time: float,
@@ -120,13 +134,14 @@ class EngineService(QObject):
         try:
             play_result: PlayResult = engine.play(
                 board=board,
-                ponder=self._settings.value("engine", "is_ponder_enabled"),
+                game=game_identity,
                 limit=Limit(
                     black_clock=black_time,
-                    white_clock=white_time,
                     black_inc=black_increment,
+                    white_clock=white_time,
                     white_inc=white_increment,
                 ),
+                ponder=self._settings.value("engine", "is_ponder_enabled"),
             )
 
         except CancelledError:
@@ -147,15 +162,20 @@ class EngineService(QObject):
 
         self.move_calculated.emit(play_result.move)
 
-    def start_analysis(self, board: Board) -> None:
+    def start_analysis(self, board: Board, game_identity: object) -> None:
         """Start analyzing position on `board` and sending results."""
         engine: SimpleEngine | None = self._engine
 
         if engine is None:
             return
 
+        options: dict[str, bool] = {}
+
+        if "UCI_LimitStrength" in engine.options:
+            options["UCI_LimitStrength"] = False
+
         try:
-            with engine.analysis(board) as analysis:
+            with engine.analysis(board, game=game_identity, options=options) as analysis:
                 self._analysis = analysis
 
                 for info in analysis:
@@ -202,6 +222,22 @@ class EngineService(QObject):
             engine.close()
             self.error_occurred.emit()
 
+    def _engine_options(self, available_options: Mapping[str, Option]) -> dict[str, int]:
+        """Get engine option values limited by `available_options`."""
+        detected_threads: int = os.cpu_count() or 1
+
+        options: dict[str, int] = {
+            "Hash": HashSizeInMegabytes,
+            "Threads": max(1, detected_threads - 1),
+            "UCI_Elo": self._settings.value("engine", "elo"),
+            "UCI_LimitStrength": self._settings.value("engine", "is_strength_limited"),
+        }
+        return {
+            option: min(value, available_options[option].max or value)
+            for option, value in options.items()
+            if option in available_options
+        }
+
 
 def _delete_quarantine_attribute(file_path: str) -> None:
     """Delete macOS quarantine attribute from file at `file_path`."""
@@ -210,18 +246,6 @@ def _delete_quarantine_attribute(file_path: str) -> None:
             ["xattr", "-d", "com.apple.quarantine", file_path],
             stderr=subprocess.DEVNULL,
         )
-
-
-def _engine_options(available_options: Mapping[str, Option]) -> dict[str, int]:
-    """Get Threads and Hash values limited by `available_options`."""
-    detected_threads: int = os.cpu_count() or 1
-
-    options: dict[str, int] = {"Threads": max(1, detected_threads - 1), "Hash": HashSizeInMegabytes}
-    return {
-        option: min(value, available_options[option].max)
-        for option, value in options.items()
-        if option in available_options
-    }
 
 
 def _make_executable(file_path: str) -> None:

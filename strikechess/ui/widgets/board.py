@@ -16,10 +16,10 @@ from PySide6.QtSvgWidgets import QSvgWidget
 
 from strikechess.utils import create_color_property
 
-SquaresPerRow: Final[int] = 8
-BoardSizeInSvgUnits: Final[int] = 390
-BoardMarginInSvgUnits: Final[int] = 15
 AnimationDurationInMilliseconds: Final[int] = 350
+BoardMarginInSvgUnits: Final[int] = 15
+BoardSizeInSvgUnits: Final[int] = 390
+SquaresPerRow: Final[int] = 8
 
 svg.XX = "<circle id='xx' r='4.5' cx='22.5' cy='22.5' stroke='#303030' fill='#e5e5e5'/>"
 
@@ -35,20 +35,20 @@ class SvgBoard(QSvgWidget):
     def __init__(self, game: GameService, engine: EngineService, settings: SettingsService) -> None:
         super().__init__()
 
-        self._game: GameService = game
         self._engine: EngineService = engine
+        self._game: GameService = game
         self._loaded_svg: bytes | None = None
         self._settings: SettingsService = settings
 
-        self.is_dragging: bool = False
-        self.is_animating: bool = False
-        self.is_interactive: bool = True
-        self.is_white_at_bottom: bool = True
-        self.dragged_piece: Piece | None = None
-        self.origin_square: Square | None = None
+        self.animation_point: QPointF = QPointF(0.0, 0.0)
         self.arrow: list[tuple[Square, Square]] = []
         self.cursor_point: QPointF = QPointF(0.0, 0.0)
-        self.animation_point: QPointF = QPointF(0.0, 0.0)
+        self.dragged_piece: Piece | None = None
+        self.is_animating: bool = False
+        self.is_dragging: bool = False
+        self.is_interactive: bool = True
+        self.is_white_at_bottom: bool = True
+        self.origin_square: Square | None = None
 
         self._coord: QColor = QColor()
         self._margin: QColor = QColor()
@@ -61,8 +61,8 @@ class SvgBoard(QSvgWidget):
         self._animation.finished.connect(self.stop_dragging)
         self._animation.valueChanged.connect(self.update_animation_point)
 
-        self.setMouseTracking(True)
         self.setMinimumSize(300, 300)
+        self.setMouseTracking(True)
 
     @property
     def board_size(self) -> int:
@@ -104,18 +104,18 @@ class SvgBoard(QSvgWidget):
 
     def set_orientation(self, is_white_at_bottom: bool) -> None:
         """Set board orientation based on `is_white_at_bottom`."""
-        self.update()
         self.is_white_at_bottom = is_white_at_bottom
+        self.update()
 
     def set_arrow(self, move: Move) -> None:
         """Set arrow for `move`."""
-        self.update()
         self.arrow = [(move.from_square, move.to_square)]
+        self.update()
 
     def clear_arrow(self) -> None:
         """Clear current arrow from board."""
-        self.update()
         self.arrow.clear()
+        self.update()
 
     def set_last_move_arrow(self) -> None:
         """Set arrow for last move of current position, if any."""
@@ -128,29 +128,29 @@ class SvgBoard(QSvgWidget):
 
     def start_dragging(self, square: Square, piece: Piece) -> None:
         """Start dragging `piece` from `square`."""
-        self.is_dragging = True
         self.dragged_piece = piece
+        self.is_dragging = True
         self.origin_square = square
 
-        self.update()
         self._update_cursor_at(self.cursor_point)
+        self.update()
 
     @Slot(QPointF)
     def update_animation_point(self, point: QPointF) -> None:
         """Place animated piece at `point`."""
-        self.update()
         self.animation_point = point
+        self.update()
 
     @Slot()
     def stop_dragging(self) -> None:
         """Reset dragging-related state."""
-        self.is_dragging = False
         self.dragged_piece = None
         self.is_animating = False
+        self.is_dragging = False
         self.origin_square = None
 
-        self.update()
         self._update_cursor_at(self.cursor_point)
+        self.update()
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         """Drag piece if draggable."""
@@ -196,8 +196,8 @@ class SvgBoard(QSvgWidget):
         board_svg: bytes = self._svg_data()
 
         if board_svg != self._loaded_svg:
-            self.load(board_svg)
             self._loaded_svg = board_svg
+            self.load(board_svg)
             self.renderer().setAspectRatioMode(Qt.AspectRatioMode.KeepAspectRatio)
 
         super().paintEvent(event)
@@ -250,8 +250,8 @@ class SvgBoard(QSvgWidget):
 
     def _is_on_square(self, cursor_point: QPointF) -> bool:
         """Return True if `cursor_point` is on any square."""
-        row: float = (cursor_point.y() - self.board_margin) // self.square_size
         column: float = (cursor_point.x() - self.board_margin) // self.square_size
+        row: float = (cursor_point.y() - self.board_margin) // self.square_size
         return 0 <= column < SquaresPerRow and 0 <= row < SquaresPerRow
 
     def _cursor_point_from(self, event: QMouseEvent) -> QPointF:
@@ -294,9 +294,9 @@ class SvgBoard(QSvgWidget):
 
     def _slide_piece_back(self, cursor_point: QPointF) -> None:
         """Slide dragged piece from `cursor_point` back to origin."""
+        self.animation_point = cursor_point
         self.is_animating = True
         self.is_dragging = False
-        self.animation_point = cursor_point
 
         self._animation.setStartValue(cursor_point)
         self._animation.setEndValue(self._square_center(self.origin_square))
@@ -310,7 +310,7 @@ class SvgBoard(QSvgWidget):
 
         if self.is_dragging or self.is_animating:
             board_to_render = self._game.board_copy()
-            board_to_render.set_piece_at(square=self.origin_square, piece=None)
+            board_to_render.set_piece_at(piece=None, square=self.origin_square)
 
         square: Square | None = self.origin_square if self.is_dragging else None
         legal_target_squares: list[Square] = self._game.legal_target_squares(square)
@@ -320,8 +320,8 @@ class SvgBoard(QSvgWidget):
             board=board_to_render,
             check=self._game.check,
             colors=self._color_names(),
-            squares=legal_target_squares,
             orientation=self.is_white_at_bottom,
+            squares=legal_target_squares,
         )
         return svg_board.encode()
 

@@ -451,6 +451,46 @@ Prova a salvare in un'altra cartella.</translation>
     <translation>Pensiero in background</translation>
   </message>
   <message>
+    <source>Limit strength</source>
+    <translation>Limitare la forza</translation>
+  </message>
+  <message>
+    <source>Novice</source>
+    <translation>Principiante</translation>
+  </message>
+  <message>
+    <source>Junior</source>
+    <translation>Junior</translation>
+  </message>
+  <message>
+    <source>Club Player</source>
+    <translation>Giocatore di circolo</translation>
+  </message>
+  <message>
+    <source>Expert</source>
+    <translation>Esperto</translation>
+  </message>
+  <message>
+    <source>Candidate Master</source>
+    <translation>Candidato Maestro</translation>
+  </message>
+  <message>
+    <source>FIDE Master</source>
+    <translation>Maestro FIDE</translation>
+  </message>
+  <message>
+    <source>International Master</source>
+    <translation>Maestro Internazionale</translation>
+  </message>
+  <message>
+    <source>Grandmaster</source>
+    <translation>Grande Maestro</translation>
+  </message>
+  <message>
+    <source>Super Grandmaster</source>
+    <translation>Super Grande Maestro</translation>
+  </message>
+  <message>
     <source>1 minute</source>
     <translation>1 minuto</translation>
   </message>
@@ -548,10 +588,6 @@ Assicurati che il motore corrisponda alla tua piattaforma e architettura della C
   <message>
     <source>White wins</source>
     <translation>Il Bianco vince</translation>
-  </message>
-  <message>
-    <source>Undetermined game</source>
-    <translation>Partita indeterminata</translation>
   </message>
 </context>
 <context>

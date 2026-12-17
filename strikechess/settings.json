@@ -1,11 +1,13 @@
 {
   "clock": {
-    "time": 300.0,
-    "increment": 0.0
+    "increment": 0.0,
+    "time": 300.0
   },
   "engine": {
-    "is_white": false,
-    "is_ponder_enabled": false
+    "elo": 2000,
+    "is_ponder_enabled": false,
+    "is_strength_limited": false,
+    "is_white": false
   },
   "human": {
     "name": ""

@@ -16,8 +16,8 @@ class EvaluationBar(QProgressBar):
         self._animation.valueChanged.connect(self.update)
 
         self.setFixedWidth(50)
-        self.setRange(0, MaximumFillValue)
         self.setOrientation(Qt.Orientation.Vertical)
+        self.setRange(0, MaximumFillValue)
 
         size_policy: QSizePolicy = self.sizePolicy()
         size_policy.setRetainSizeWhenHidden(True)

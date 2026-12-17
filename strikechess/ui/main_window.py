@@ -32,14 +32,14 @@ ScrollThrottleIntervalInMilliseconds: Final[int] = 180
 class MainWindow(QMainWindow):
     """User Interface (UI) for interacting with whole app."""
 
-    icon_color = create_color_property("_icon_color")
     disabled_icon_color = create_color_property("_disabled_icon_color")
+    icon_color = create_color_property("_icon_color")
 
     def __init__(self) -> None:
         super().__init__()
 
-        self._icon_color: QColor = QColor()
         self._disabled_icon_color: QColor = QColor()
+        self._icon_color: QColor = QColor()
 
         # App settings
         self._settings: SettingsService = SettingsService()
@@ -48,8 +48,8 @@ class MainWindow(QMainWindow):
         install_translators(self._settings.value("ui", "language"))
 
         # Core services
-        self._game: GameService = GameService(self._settings)
         self._engine: EngineService = EngineService(self._settings)
+        self._game: GameService = GameService(self._settings)
 
         self._engine_fen: str = self._game.fen
 
@@ -57,12 +57,12 @@ class MainWindow(QMainWindow):
         self._sound_player: SoundPlayer = SoundPlayer(self._game)
 
         # Widgets
-        self._fen_editor: FenEditor = FenEditor(self._game)
+        self._black_clock: ChessClock = ChessClock(BLACK, self._game, self._settings)
+        self._board: SvgBoard = SvgBoard(self._game, self._engine, self._settings)
         self._evaluation_bar: EvaluationBar = EvaluationBar()
+        self._fen_editor: FenEditor = FenEditor(self._game)
         self._table_model: TableModel = TableModel(self._game)
         self._table_view: TableView = TableView(self._table_model)
-        self._board: SvgBoard = SvgBoard(self._game, self._engine, self._settings)
-        self._black_clock: ChessClock = ChessClock(BLACK, self._game, self._settings)
         self._white_clock: ChessClock = ChessClock(WHITE, self._game, self._settings)
 
         # Labels
@@ -256,11 +256,12 @@ class MainWindow(QMainWindow):
         QThreadPool.globalInstance().start(
             partial(
                 self._engine.calculate_move,
-                board=self._game.board_copy(),
-                black_time=self._black_clock.time,
-                white_time=self._white_clock.time,
                 black_increment=self._black_clock.increment,
+                black_time=self._black_clock.time,
+                board=self._game.board_copy(),
+                game_identity=self._game.identity,
                 white_increment=self._white_clock.increment,
+                white_time=self._white_clock.time,
             )
         )
 
@@ -286,16 +287,13 @@ class MainWindow(QMainWindow):
         engine_name: str = self._engine.name or engine_color
         human_name: str = self._settings.value("human", "name") or human_color
 
-        _set_elided_name(self._human_name_label, human_name)
         _set_elided_name(self._engine_name_label, engine_name)
+        _set_elided_name(self._human_name_label, human_name)
 
     @Slot()
     def show_result(self) -> None:
         """Show game result, or nothing if game is not over."""
-        if self._game.is_over_by_result():
-            self._notifications_label.setText(self._game.result())
-        else:
-            self._notifications_label.clear()
+        self._notifications_label.setText(self._game.result())
 
     @Slot(int)
     def show_selected_move(self, move_index: int) -> None:
@@ -342,13 +340,13 @@ class MainWindow(QMainWindow):
     @Slot()
     def update_actions(self) -> None:
         """Update action availability based on game and engine state."""
-        is_engine_thinking: bool = self._engine.is_thinking
         is_engine_analyzing: bool = self._engine.is_analyzing
         is_engine_not_loaded: bool = not self._engine.is_loaded()
+        is_engine_thinking: bool = self._engine.is_thinking
 
         is_game_in_progress: bool = self._game.is_in_progress()
-        is_game_over_by_rules: bool = self._game.is_over_by_rules()
         is_game_over_by_result: bool = self._game.is_over_by_result()
+        is_game_over_by_rules: bool = self._game.is_over_by_rules()
 
         is_last_move: bool = self._table_view.is_last_move()
 
@@ -367,11 +365,11 @@ class MainWindow(QMainWindow):
 
         self.save_as_pgn_action.setEnabled(is_game_in_progress)
 
-        self.stop_analysis_action.setEnabled(is_engine_analyzing)
         self.start_analysis_action.setDisabled(should_disable_start_analysis)
+        self.stop_analysis_action.setEnabled(is_engine_analyzing)
 
-        self.unload_engine_action.setDisabled(is_engine_not_loaded)
         self.play_move_now_action.setDisabled(should_disable_play_move_now)
+        self.unload_engine_action.setDisabled(is_engine_not_loaded)
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Prompt whether to quit app."""
@@ -405,6 +403,7 @@ class MainWindow(QMainWindow):
         if not self._settings.value("engine", "is_ponder_enabled"):
             self._engine.stop_ponder()
 
+        self._engine.configure()
         self.request_engine_move()
 
         self.show_player_names()
@@ -435,98 +434,98 @@ class MainWindow(QMainWindow):
         self._engine_loader.engine_changed.connect(self._status_bar.show_engine_ponder)
 
         # Game
-        self._pgn_files.game_loaded.connect(self.reset_ui_state)
         self._game.legal_move_found.connect(self.play_human_move)
+        self._pgn_files.game_loaded.connect(self.reset_ui_state)
 
         # Widgets
-        self._theme_menu.theme_selected.connect(self.apply_theme)
-        self._table_view.move_selected.connect(self.show_selected_move)
         self._fen_editor.fen_validated.connect(self.apply_validated_fen)
+        self._table_view.move_selected.connect(self.show_selected_move)
+        self._theme_menu.theme_selected.connect(self.apply_theme)
 
     def _create_actions(self) -> None:
         """Create menu item and tool bar button actions."""
         self.about_action: QAction = create_action(
-            shortcut="F1",
-            icon=create_svg_icon("about"),
             handler=self.show_about_dialog,
+            icon=create_svg_icon("about"),
             name=self.tr("About StrikeChess"),
+            shortcut="F1",
             status_tip=self.tr("Shows the About dialog."),
         )
         self.flip_action: QAction = create_action(
-            shortcut="Ctrl+F",
-            name=self.tr("Flip"),
-            icon=create_svg_icon("flip"),
             handler=self._board_orientation.flip,
+            icon=create_svg_icon("flip"),
+            name=self.tr("Flip"),
+            shortcut="Ctrl+F",
             status_tip=self.tr("Flips the orientation of the board and board-related widgets."),
         )
         self.load_engine_action: QAction = create_action(
-            shortcut="Ctrl+L",
-            name=self.tr("Load engine..."),
             handler=self._engine_loader.load,
             icon=create_svg_icon("load-engine"),
+            name=self.tr("Load engine..."),
+            shortcut="Ctrl+L",
             status_tip=self.tr("Shows the file manager to select and load an engine."),
         )
         self.load_from_pgn_action: QAction = create_action(
-            shortcut="Ctrl+O",
             handler=self._pgn_files.load_game,
             icon=create_svg_icon("load-from-pgn"),
             name=self.tr("Load from PGN file..."),
+            shortcut="Ctrl+O",
             status_tip=self.tr("Loads a game from a PGN file, prompts if a game is in progress."),
         )
         self.new_game_action: QAction = create_action(
-            shortcut="Ctrl+N",
-            name=self.tr("New game"),
             handler=self.offer_new_game,
             icon=create_svg_icon("new-game"),
+            name=self.tr("New game"),
+            shortcut="Ctrl+N",
             status_tip=self.tr("Starts a new game, prompts if a game is in progress."),
         )
         self.play_move_now_action: QAction = create_action(
-            shortcut="Ctrl+P",
-            name=self.tr("Play move now"),
             handler=self.force_engine_move,
             icon=create_svg_icon("play-move-now"),
+            name=self.tr("Play move now"),
+            shortcut="Ctrl+P",
             status_tip=self.tr("Forces the engine to play a move on the current turn."),
         )
         self.quit_action: QAction = create_action(
-            shortcut="Ctrl+Q",
             handler=self.close,
-            name=self.tr("Quit"),
             icon=create_svg_icon("quit"),
+            name=self.tr("Quit"),
+            shortcut="Ctrl+Q",
             status_tip=self.tr("Quits the app by closing the main window."),
         )
         self.save_as_pgn_action: QAction = create_action(
-            shortcut="Ctrl+S",
             handler=self._pgn_files.save_game,
             icon=create_svg_icon("save-as-pgn"),
             name=self.tr("Save as PGN file..."),
+            shortcut="Ctrl+S",
             status_tip=self.tr("Saves the current game as a PGN file."),
         )
         self.show_settings_dialog_action: QAction = create_action(
-            shortcut="F2",
-            name=self.tr("Settings..."),
-            icon=create_svg_icon("settings"),
             handler=self.show_settings_dialog,
+            icon=create_svg_icon("settings"),
+            name=self.tr("Settings..."),
+            shortcut="F2",
             status_tip=self.tr("Shows a dialog to edit the settings."),
         )
         self.start_analysis_action: QAction = create_action(
-            shortcut="F3",
-            name=self.tr("Start analysis"),
             handler=self._engine_analysis.start,
             icon=create_svg_icon("start-analysis"),
+            name=self.tr("Start analysis"),
+            shortcut="F3",
             status_tip=self.tr("Starts analyzing the current position."),
         )
         self.stop_analysis_action: QAction = create_action(
-            shortcut="F4",
-            name=self.tr("Stop analysis"),
             handler=self._engine_analysis.stop,
             icon=create_svg_icon("stop-analysis"),
+            name=self.tr("Stop analysis"),
+            shortcut="F4",
             status_tip=self.tr("Stops analyzing the current position."),
         )
         self.unload_engine_action: QAction = create_action(
-            shortcut="Ctrl+U",
-            name=self.tr("Unload engine"),
             handler=self._engine_loader.unload,
             icon=create_svg_icon("unload-engine"),
+            name=self.tr("Unload engine"),
+            shortcut="Ctrl+U",
             status_tip=self.tr("Prompts whether to unload the engine."),
         )
 
@@ -575,12 +574,12 @@ class MainWindow(QMainWindow):
         self._grid_layout.addWidget(self._fen_editor, 5, 3)
         self._grid_layout.addWidget(self._notifications_label, 5, 4)
 
-        self._grid_layout.setRowStretch(3, 1)
         self._grid_layout.setColumnStretch(0, 1)
         self._grid_layout.setColumnStretch(5, 1)
+        self._grid_layout.setRowStretch(3, 1)
 
-        self._evaluation_bar.hide()
         self._engine_analysis_label.hide()
+        self._evaluation_bar.hide()
 
         central_widget: QWidget = QWidget()
         central_widget.setLayout(self._grid_layout)
@@ -625,16 +624,16 @@ class MainWindow(QMainWindow):
 
     def _show_fen(self) -> None:
         """Show FEN of current position in editor."""
-        self._table_view.setFocus()
         self._fen_editor.hide_warning()
         self._fen_editor.setText(self._game.fen)
+        self._table_view.setFocus()
 
     def _update_ui_state(self) -> None:
         """Update UI to reflect current game state."""
         self._game.is_viewing_history = False
 
-        self._board.update()
         self._board.enable_interaction()
+        self._board.update()
 
         self._table_model.notify_views()
         self._table_view.select_last_move()
@@ -661,8 +660,8 @@ class MainWindow(QMainWindow):
 
 def _set_elided_name(label: QLabel, name: str) -> None:
     """Set `name` on `label`, shortened with ellipsis if too wide."""
-    font_metrics: QFontMetrics = label.fontMetrics()
     available_width_in_pixels: int = label.width() - LabelBordersInPixels
+    font_metrics: QFontMetrics = label.fontMetrics()
     label.setText(
         font_metrics.elidedText(
             name,

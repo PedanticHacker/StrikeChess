@@ -11,9 +11,9 @@ class SplashScreen(QSplashScreen):
     def __init__(self) -> None:
         super().__init__()
 
-        yellow_color: Qt.GlobalColor = Qt.GlobalColor.yellow
-        logo_pixmap: QPixmap = create_svg_icon("logo").pixmap(400, 400)
         center_alignment: Qt.AlignmentFlag = Qt.AlignmentFlag.AlignCenter
+        logo_pixmap: QPixmap = create_svg_icon("logo").pixmap(400, 400)
+        yellow_color: Qt.GlobalColor = Qt.GlobalColor.yellow
 
         message_font: QFont = self.font()
         message_font.setBold(True)

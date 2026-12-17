@@ -12,14 +12,14 @@ class BoardOrientation:
         engine_name_label: QLabel,
         settings: SettingsService,
     ) -> None:
-        self._board: SvgBoard = board
-        self._settings: SettingsService = settings
         self._black_clock: ChessClock = black_clock
-        self._white_clock: ChessClock = white_clock
-        self._grid_layout: QGridLayout = grid_layout
-        self._human_name_label: QLabel = human_name_label
+        self._board: SvgBoard = board
         self._engine_name_label: QLabel = engine_name_label
         self._evaluation_bar: EvaluationBar = evaluation_bar
+        self._grid_layout: QGridLayout = grid_layout
+        self._human_name_label: QLabel = human_name_label
+        self._settings: SettingsService = settings
+        self._white_clock: ChessClock = white_clock
 
     def flip(self) -> None:
         """Flip orientation of board and board-related widgets."""
@@ -51,14 +51,14 @@ class BoardOrientation:
 
     def _place_player_names(self, is_white_at_bottom: bool) -> None:
         """Place player name labels based on `is_white_at_bottom`."""
-        self._grid_layout.removeWidget(self._human_name_label)
         self._grid_layout.removeWidget(self._engine_name_label)
+        self._grid_layout.removeWidget(self._human_name_label)
 
         is_engine_white: bool = self._settings.value("engine", "is_white")
 
         if is_white_at_bottom == is_engine_white:
-            self._grid_layout.addWidget(self._human_name_label, 2, 1)
             self._grid_layout.addWidget(self._engine_name_label, 5, 1)
+            self._grid_layout.addWidget(self._human_name_label, 2, 1)
         else:
-            self._grid_layout.addWidget(self._human_name_label, 5, 1)
             self._grid_layout.addWidget(self._engine_name_label, 2, 1)
+            self._grid_layout.addWidget(self._human_name_label, 5, 1)

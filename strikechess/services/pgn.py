@@ -37,8 +37,8 @@ class PgnService:
             )
 
         fen: str = pgn_game.board().fen()
-        result: str = pgn_game.headers.get("Result", "*")
         moves: list[Move] = list(pgn_game.mainline_moves())
+        result: str = pgn_game.headers.get("Result", "*")
         return moves, fen, result
 
     def create_game(
@@ -66,8 +66,8 @@ class PgnService:
 
     def suggest_file_name(self, human_name: str, engine_name: str, is_engine_white: bool) -> str:
         """Suggest PGN file name based on player names and timestamp."""
-        timestamp: str = datetime.now().strftime("%Y.%m.%d %H-%M-%S")
         black: str = self._sanitize(human_name if is_engine_white else engine_name)
+        timestamp: str = datetime.now().strftime("%Y.%m.%d %H-%M-%S")
         white: str = self._sanitize(engine_name if is_engine_white else human_name)
         return f"{white} versus {black} ({timestamp}).pgn"
 

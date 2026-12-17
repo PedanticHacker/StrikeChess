@@ -25,8 +25,8 @@ class PgnFiles(QObject):
     ) -> None:
         super().__init__(parent)
 
-        self._game: GameService = game
         self._engine: EngineService = engine
+        self._game: GameService = game
         self._pgn: PgnService = PgnService()
         self._settings: SettingsService = settings
 
@@ -132,5 +132,5 @@ def _read_pgn_file(file_path: str) -> str:
 
 def _write_pgn_file(file_path: str, pgn_game: PgnGame) -> None:
     """Write `pgn_game` to file at `file_path`."""
-    with open(file_path, mode="w", encoding="utf-8", newline="\n") as game_file:
+    with open(file_path, encoding="utf-8", mode="w", newline="\n") as game_file:
         pgn_game.accept(FileExporter(game_file))

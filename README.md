@@ -20,6 +20,7 @@ A chess app with Stockfish 19, 4 languages, 8 themes, 32 time controls, and 3500
 - **Sound effects** → distinct sounds for moves, captures, checks, castling, promotion, and game over
 - **4 languages** → German, English, Spanish, and Italian
 - **8 themes** → 4 dark and 4 light
+- **10 engine strengths** → full strength and 9 levels from Novice to Super Grandmaster
 - **32 time controls** → 8 time settings × 4 increment options
 - **3500 openings** → opening name shown as you play
 

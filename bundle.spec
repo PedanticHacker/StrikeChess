@@ -26,9 +26,9 @@ executable = EXE(
     bytecode_archive,
     dependency_analysis.scripts,
     console=False,
+    exclude_binaries=True,
     icon=icon_path,
     name="StrikeChess",
-    exclude_binaries=True,
     target_arch="universal2",
 )
 
@@ -38,14 +38,14 @@ if system == "Darwin":
         dependency_analysis.binaries,
         dependency_analysis.datas,
         engine_files,
-        version="1.0",
-        icon=icon_path,
-        name="StrikeChess.app",
         bundle_identifier="com.pedantichacker.strikechess",
+        icon=icon_path,
         info_plist={
             "LSMinimumSystemVersion": "14.4",
             "NSHumanReadableCopyright": "Copyright (C) 2026 Boštjan Mejak",
         },
+        name="StrikeChess.app",
+        version="1.0",
     )
 else:
     app = COLLECT(

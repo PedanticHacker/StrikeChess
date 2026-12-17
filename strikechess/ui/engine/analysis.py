@@ -24,11 +24,11 @@ class EngineAnalysis(QObject):
         super().__init__()
 
         self._board: SvgBoard = board
-        self._game: GameService = game
         self._engine: EngineService = engine
-        self._evaluation_bar: EvaluationBar = evaluation_bar
-        self._notifications_label: QLabel = notifications_label
         self._engine_analysis_label: QLabel = engine_analysis_label
+        self._evaluation_bar: EvaluationBar = evaluation_bar
+        self._game: GameService = game
+        self._notifications_label: QLabel = notifications_label
 
         self._engine.move_analyzed.connect(self.show_move_arrow)
         self._engine.score_analyzed.connect(self.animate_evaluation)
@@ -36,8 +36,8 @@ class EngineAnalysis(QObject):
 
     def start(self) -> None:
         """Start analyzing current position."""
-        self._evaluation_bar.show()
         self._engine_analysis_label.show()
+        self._evaluation_bar.show()
 
         self._request_analysis()
         self.started.emit()
@@ -49,8 +49,8 @@ class EngineAnalysis(QObject):
 
         self._engine.stop_analysis()
 
-        self._evaluation_bar.hide()
         self._engine_analysis_label.hide()
+        self._evaluation_bar.hide()
 
         self._board.set_last_move_arrow()
         self._engine_analysis_label.clear()
@@ -92,5 +92,6 @@ class EngineAnalysis(QObject):
             partial(
                 self._engine.start_analysis,
                 self._game.board_copy(),
+                self._game.identity,
             )
         )
