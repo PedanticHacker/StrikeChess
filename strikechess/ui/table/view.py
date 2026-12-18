@@ -74,8 +74,8 @@ class TableView(QTableView):
             self.setCurrentIndex(next_model_index)
 
     def is_last_move(self) -> bool:
-        """Return True if currently selected move is last."""
-        return self.current_move >= 0 and not self.next_model_index.isValid()
+        """Return True if no move follows current position."""
+        return not self.next_model_index.isValid()
 
     def focusInEvent(self, event: QFocusEvent) -> None:
         """Ignore focus-in event to prevent automatic move selection."""
