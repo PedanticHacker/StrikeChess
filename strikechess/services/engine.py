@@ -169,10 +169,9 @@ class EngineService(QObject):
         if engine is None:
             return
 
-        options: dict[str, bool] = {}
-
-        if "UCI_LimitStrength" in engine.options:
-            options["UCI_LimitStrength"] = False
+        options: dict[str, bool] = (
+            {"UCI_LimitStrength": False} if "UCI_LimitStrength" in engine.options else {}
+        )
 
         try:
             with engine.analysis(board, game=game_identity, options=options) as analysis:
