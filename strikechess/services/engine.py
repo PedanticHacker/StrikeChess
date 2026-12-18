@@ -233,7 +233,10 @@ class EngineService(QObject):
             "UCI_LimitStrength": self._settings.value("engine", "is_strength_limited"),
         }
         return {
-            option: min(value, available_options[option].max or value)
+            option: max(
+                available_options[option].min or value,
+                min(available_options[option].max or value, value),
+            )
             for option, value in options.items()
             if option in available_options
         }
