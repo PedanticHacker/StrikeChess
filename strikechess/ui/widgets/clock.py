@@ -36,7 +36,7 @@ class ChessClock(QLCDNumber):
         self._countdown_timer: QTimer = QTimer(self)
         self._countdown_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._countdown_timer.setInterval(CountdownIntervalInMilliseconds)
-        self._countdown_timer.timeout.connect(self.tick)
+        self._countdown_timer.timeout.connect(self.update_time)
 
         self._elapsed_timer: QElapsedTimer = QElapsedTimer()
 
@@ -47,25 +47,12 @@ class ChessClock(QLCDNumber):
         return QSize(200, 50)
 
     def reset(self) -> None:
-        """Stop countdown and set time plus increment from settings."""
+        """Reset clock to current time control."""
         self._countdown_timer.stop()
 
         self.increment: float = self._settings.value("clock", "increment")
         self.time: float = self._settings.value("clock", "time") + self.increment
         self._show_time()
-
-    def update_countdown(self) -> None:
-        """Start or stop countdown based on current turn."""
-        if not self._game.move_stack:
-            return
-
-        if self._game.is_over_by_result() or self._game.is_viewing_history:
-            return
-
-        if self._game.turn == self._player_color:
-            self.start_countdown()
-        else:
-            self.stop_countdown()
 
     def start_countdown(self) -> None:
         """Start countdown unless already active."""
@@ -81,10 +68,10 @@ class ChessClock(QLCDNumber):
             return
 
         self._countdown_timer.stop()
-        self.tick()
+        self.update_time()
 
     def add_increment(self) -> None:
-        """Give extra time after player's move, except opening move."""
+        """Add increment after player's move, skipping first move."""
         if len(self._game.move_stack) == 1 or self._game.turn == self._player_color:
             return
 
@@ -92,7 +79,7 @@ class ChessClock(QLCDNumber):
         self._show_time()
 
     @Slot()
-    def tick(self) -> None:
+    def update_time(self) -> None:
         """Update clock to remaining time and report if it expires."""
         elapsed_time: float = self._elapsed_timer.nsecsElapsed() / NanosecondsPerSecond
         self._elapsed_timer.start()
@@ -106,13 +93,13 @@ class ChessClock(QLCDNumber):
         self._show_time()
 
     def _show_time(self) -> None:
-        """Show time on clock in hh:mm:ss, mm:ss, or mm:ss.s format."""
+        """Show time on clock as hh:mm:ss, mm:ss, or mm:ss.s."""
         time_as_text: str = self._format_time()
         self.setDigitCount(len(time_as_text))
         self.display(time_as_text)
 
     def _format_time(self) -> str:
-        """Get time on clock in hh:mm:ss, mm:ss, or mm:ss.s format."""
+        """Format time on clock as hh:mm:ss, mm:ss, or mm:ss.s."""
         time_in_tenths_of_second: int = int(self.time * 10)
         time_in_seconds, tenths_of_second = divmod(time_in_tenths_of_second, 10)
         hours, remaining_time = divmod(time_in_seconds, 3600)

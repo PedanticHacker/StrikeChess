@@ -53,10 +53,14 @@ class TableView(QTableView):
         return QModelIndex()
 
     def select_last_move(self) -> None:
-        """Select last move, if any."""
+        """Select last move, if any, and send its index."""
         last_row: int = self.model().rowCount() - 1
         last_column: int = 1 if self.model().index(last_row, 1).data() is not None else 0
         last_model_index: QModelIndex = self.model().index(last_row, last_column)
+
+        if last_model_index == self.currentIndex():
+            self.send_selected_move()
+
         self.setCurrentIndex(last_model_index)
 
     def select_previous_move(self) -> None:

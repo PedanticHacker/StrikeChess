@@ -199,12 +199,7 @@ class MainWindow(QMainWindow):
         """Play engine's `move` unless position changes or game ends."""
         self._engine.is_thinking = False
 
-        if not self._settings.value("engine", "is_ponder_enabled"):
-            self._engine.stop_ponder()
-
-        is_game_over_by_result: bool = self._game.is_over_by_result()
-
-        if self._game.fen != self._engine_fen or is_game_over_by_result:
+        if self._game.fen != self._engine_fen or self._game.is_over_by_result():
             self.update_actions()
 
             self.request_engine_move()
@@ -273,8 +268,6 @@ class MainWindow(QMainWindow):
 
         self._engine.stop_ponder()
 
-        self._board.set_last_move_arrow()
-
         self._update_ui_state()
 
     @Slot()
@@ -328,8 +321,16 @@ class MainWindow(QMainWindow):
     @Slot()
     def start_clock(self) -> None:
         """Start clock countdown for player on turn."""
-        self._black_clock.update_countdown()
-        self._white_clock.update_countdown()
+        if not self._game.move_stack:
+            return
+
+        if self._game.is_over_by_result() or self._game.is_viewing_history:
+            return
+
+        if self._game.turn == WHITE:
+            self._white_clock.start_countdown()
+        else:
+            self._black_clock.start_countdown()
 
     @Slot()
     def stop_clock(self) -> None:
@@ -350,25 +351,21 @@ class MainWindow(QMainWindow):
 
         is_last_move: bool = self._table_view.is_last_move()
 
-        should_disable_play_move_now: bool = (
-            is_engine_thinking
-            or is_engine_not_loaded
-            or is_game_over_by_rules
-            or is_game_over_by_result
-        )
-        should_disable_start_analysis: bool = (
+        self.save_as_pgn_action.setEnabled(is_game_in_progress)
+
+        self.start_analysis_action.setDisabled(
             is_engine_thinking
             or is_engine_analyzing
             or is_engine_not_loaded
             or (is_game_over_by_rules and is_last_move)
         )
-
-        self.save_as_pgn_action.setEnabled(is_game_in_progress)
-
-        self.start_analysis_action.setDisabled(should_disable_start_analysis)
         self.stop_analysis_action.setEnabled(is_engine_analyzing)
 
-        self.play_move_now_action.setDisabled(should_disable_play_move_now)
+        self.play_move_now_action.setDisabled(
+            is_engine_thinking
+            or is_engine_not_loaded
+            or is_game_over_by_result
+        )
         self.unload_engine_action.setDisabled(is_engine_not_loaded)
 
     def closeEvent(self, event: QCloseEvent) -> None:
@@ -638,17 +635,7 @@ class MainWindow(QMainWindow):
         self._table_model.notify_views()
         self._table_view.select_last_move()
 
-        self._engine_analysis.stop()
-
-        self._show_fen()
-        self._status_bar.show_opening()
-
-        self.show_result()
-        self.update_actions()
-
         if self._game.is_over_by_result():
-            self.stop_clock()
-
             self._engine.stop_ponder()
 
             self._board.disable_interaction()
