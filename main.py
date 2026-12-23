@@ -16,12 +16,12 @@ SplashScreenDurationInMilliseconds: Final[int] = 3000
 def _create_app() -> QApplication:
     """Create QApplication with its name, version, icon, and style."""
     app: QApplication = QApplication()
-    app.setStyle("fusion")
-    app.setApplicationName("StrikeChess")
-    app.setDesktopFileName("StrikeChess")
-    app.setApplicationVersion(__version__)
-    app.setWindowIcon(create_svg_icon("logo"))
     app.setApplicationDisplayName("StrikeChess")
+    app.setApplicationName("StrikeChess")
+    app.setApplicationVersion(__version__)
+    app.setDesktopFileName("StrikeChess")
+    app.setStyle("fusion")
+    app.setWindowIcon(create_svg_icon("logo"))
     return app
 
 

@@ -21,7 +21,7 @@ class EngineService(QObject):
 
     error_occurred: ClassVar[Signal] = Signal()
     move_analyzed: ClassVar[Signal] = Signal(Move)
-    move_calculated: ClassVar[Signal] = Signal(Move)
+    move_calculated: ClassVar[Signal] = Signal(Move, str)
     score_analyzed: ClassVar[Signal] = Signal(Score)
     variation_analyzed: ClassVar[Signal] = Signal(str)
 
@@ -100,7 +100,6 @@ class EngineService(QObject):
         try:
             engine.configure(self._engine_options(engine.options))
         except (EngineError, TimeoutError):
-            engine.close()
             self.error_occurred.emit()
 
     @Slot()
@@ -128,7 +127,7 @@ class EngineService(QObject):
         """Have engine calculate move for `board` and send it."""
         engine: SimpleEngine | None = self._engine
 
-        if engine is None:
+        if engine is None or not self.is_thinking:
             return
 
         try:
@@ -160,13 +159,13 @@ class EngineService(QObject):
             self.is_thinking = False
             return
 
-        self.move_calculated.emit(play_result.move)
+        self.move_calculated.emit(play_result.move, board.fen())
 
     def start_analysis(self, board: Board, game_identity: object) -> None:
         """Start analyzing position on `board` and sending results."""
         engine: SimpleEngine | None = self._engine
 
-        if engine is None:
+        if engine is None or not self.is_analyzing:
             return
 
         options: dict[str, bool] = (
@@ -200,7 +199,6 @@ class EngineService(QObject):
 
         except (EngineError, TimeoutError):
             if engine is self._engine:
-                engine.close()
                 self.error_occurred.emit()
 
     def stop_analysis(self) -> None:
@@ -221,7 +219,6 @@ class EngineService(QObject):
         try:
             engine.ping()
         except (EngineError, TimeoutError):
-            engine.close()
             self.error_occurred.emit()
 
     def _engine_options(self, available_options: Mapping[str, Option]) -> dict[str, int]:

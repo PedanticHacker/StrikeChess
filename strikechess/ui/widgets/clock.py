@@ -34,8 +34,8 @@ class ChessClock(QLCDNumber):
         )
 
         self._countdown_timer: QTimer = QTimer(self)
-        self._countdown_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._countdown_timer.setInterval(CountdownIntervalInMilliseconds)
+        self._countdown_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._countdown_timer.timeout.connect(self.update_time)
 
         self._elapsed_timer: QElapsedTimer = QElapsedTimer()

@@ -61,7 +61,7 @@ class PgnFiles(QObject):
 
             self.game_loaded.emit()
 
-        except (OSError, UnicodeDecodeError):
+        except OSError:
             show_warning(
                 self.parent(),
                 self.tr("File Error"),
@@ -126,7 +126,7 @@ class PgnFiles(QObject):
 
 def _read_pgn_file(file_path: str) -> str:
     """Read PGN text from file at `file_path`."""
-    with open(file_path, encoding="utf-8") as game_file:
+    with open(file_path, encoding="utf-8", errors="replace") as game_file:
         return game_file.read()
 
 

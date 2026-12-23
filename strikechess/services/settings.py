@@ -32,7 +32,10 @@ class SettingsService:
         return stored_value
 
     def set_value(self, section: str, key: str, value: Any) -> None:
-        """Set `key` in `section` to `value` and save settings."""
+        """Set `key` in `section` to `value` and save if changed."""
+        if value == self.value(section, key):
+            return
+
         try:
             self._user_settings[section][key] = value
         except (KeyError, TypeError):

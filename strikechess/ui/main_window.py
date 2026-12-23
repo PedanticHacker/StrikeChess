@@ -51,8 +51,6 @@ class MainWindow(QMainWindow):
         self._engine: EngineService = EngineService(self._settings)
         self._game: GameService = GameService(self._settings)
 
-        self._engine_fen: str = self._game.fen
-
         # Sound player
         self._sound_player: SoundPlayer = SoundPlayer(self._game)
 
@@ -75,19 +73,19 @@ class MainWindow(QMainWindow):
         self._engine_name_label.setFixedWidth(200)
         self._engine_name_label.setObjectName("engineName")
 
-        self._notifications_label: QLabel = QLabel()
-        self._notifications_label.setFixedHeight(24)
-        self._notifications_label.setObjectName("notifications")
-
         self._human_name_label: QLabel = QLabel()
         self._human_name_label.setFixedHeight(24)
         self._human_name_label.setFixedWidth(200)
         self._human_name_label.setObjectName("humanName")
 
+        self._notifications_label: QLabel = QLabel()
+        self._notifications_label.setFixedHeight(24)
+        self._notifications_label.setObjectName("notifications")
+
         # Timers
         self._scroll_throttle_timer: QTimer = QTimer(self)
-        self._scroll_throttle_timer.setSingleShot(True)
         self._scroll_throttle_timer.setInterval(ScrollThrottleIntervalInMilliseconds)
+        self._scroll_throttle_timer.setSingleShot(True)
 
         # UI setup
         self._create_layout()
@@ -95,14 +93,14 @@ class MainWindow(QMainWindow):
 
         self._create_actions()
         self._create_menu_bar()
-        self._create_tool_bar()
         self._create_status_bar()
+        self._create_tool_bar()
         self._connect_signals_to_slots()
 
-        self.update_actions()
-        self.show_player_names()
         self._board_orientation.orient_for_human()
         self.apply_theme(self._settings.value("ui", "theme"))
+        self.show_player_names()
+        self.update_actions()
 
     def force_engine_move(self) -> None:
         """Force engine to play move on current turn."""
@@ -139,6 +137,7 @@ class MainWindow(QMainWindow):
 
     def show_settings_dialog(self) -> None:
         """Show dialog to edit settings and apply them if saved."""
+        is_engine_white: bool = self._settings.value("engine", "is_white")
         settings_dialog: SettingsDialog = SettingsDialog(self, self._settings)
 
         if not self._engine.is_loaded() or self._engine.is_thinking or self._engine.is_analyzing:
@@ -151,6 +150,11 @@ class MainWindow(QMainWindow):
         if settings_dialog.exec() == QDialog.DialogCode.Accepted:
             self._apply_saved_settings()
 
+            if self._settings.value("engine", "is_white") != is_engine_white:
+                self._board_orientation.orient_for_human()
+
+        settings_dialog.deleteLater()
+
     @Slot(str)
     def apply_theme(self, file_name: str) -> None:
         """Apply theme based on `file_name` and show its name."""
@@ -160,8 +164,8 @@ class MainWindow(QMainWindow):
             self.setStyleSheet(theme_file.read())
 
         self.ensurePolished()
-        self._tool_bar.tint_icons(self._icon_color, self._disabled_icon_color)
         self._status_bar.show_theme_name(self._theme_menu.theme_name(file_name))
+        self._tool_bar.tint_icons(self._icon_color, self._disabled_icon_color)
 
         self._settings.set_value("ui", "theme", file_name)
 
@@ -194,12 +198,12 @@ class MainWindow(QMainWindow):
 
         self.update_actions()
 
-    @Slot(Move)
-    def play_engine_move(self, move: Move) -> None:
-        """Play engine's `move` unless position changes or game ends."""
+    @Slot(Move, str)
+    def play_engine_move(self, move: Move, fen: str) -> None:
+        """Play engine's `move` if current position matches `fen`."""
         self._engine.is_thinking = False
 
-        if self._game.fen != self._engine_fen or self._game.is_over_by_result():
+        if self._game.fen != fen or self._game.is_over_by_result():
             self.update_actions()
 
             self.request_engine_move()
@@ -244,7 +248,6 @@ class MainWindow(QMainWindow):
             return
 
         self._engine.is_thinking = True
-        self._engine_fen = self._game.fen
 
         self.update_actions()
 
@@ -266,6 +269,7 @@ class MainWindow(QMainWindow):
         self._black_clock.reset()
         self._white_clock.reset()
 
+        self._engine.is_thinking = False
         self._engine.stop_ponder()
 
         self._update_ui_state()
@@ -274,8 +278,8 @@ class MainWindow(QMainWindow):
     def show_player_names(self) -> None:
         """Show each player's name, or color if name is missing."""
         is_engine_white: bool = self._settings.value("engine", "is_white")
-        human_color: str = self.tr("Black") if is_engine_white else self.tr("White")
         engine_color: str = self.tr("White") if is_engine_white else self.tr("Black")
+        human_color: str = self.tr("Black") if is_engine_white else self.tr("White")
 
         engine_name: str = self._engine.name or engine_color
         human_name: str = self._settings.value("human", "name") or human_color
@@ -401,9 +405,8 @@ class MainWindow(QMainWindow):
         self._engine.configure()
         self.request_engine_move()
 
-        self.show_player_names()
         self._status_bar.show_engine_ponder()
-        self._board_orientation.orient_for_human()
+        self.show_player_names()
 
     def _connect_signals_to_slots(self) -> None:
         """Connect clock, engine, game, and widget signals to slots."""

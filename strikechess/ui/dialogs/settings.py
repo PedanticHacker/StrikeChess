@@ -136,7 +136,7 @@ class SettingsDialog(QDialog):
             ("engine", "is_ponder_enabled"): self._engine_ponder.isChecked(),
             ("engine", "is_strength_limited"): self._engine_strength.isChecked(),
             ("engine", "is_white"): self._engine_white.isChecked(),
-            ("human", "name"): self._human_name.text().strip(),
+            ("human", "name"): " ".join(self._human_name.text().split()),
         }
 
     def _set_vertical_layout(self) -> None:

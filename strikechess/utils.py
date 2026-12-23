@@ -134,13 +134,14 @@ def show_save_file_manager(
     suggested_name: str,
 ) -> str | None:
     """Show file manager to save file and return selected path."""
-    file_path, _ = QFileDialog.getSaveFileName(
-        caption=caption,
-        dir=str(Path.home() / suggested_name),
-        filter=file_filter,
-        parent=parent,
-    )
-    return file_path or None
+    file_dialog: QFileDialog = QFileDialog(parent, caption, str(Path.home()), file_filter)
+    file_dialog.selectFile(suggested_name)
+    file_dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+    file_dialog.setDefaultSuffix(Path(suggested_name).suffix)
+
+    is_accepted: bool = file_dialog.exec() == QFileDialog.DialogCode.Accepted
+    file_dialog.deleteLater()
+    return file_dialog.selectedFiles()[0] if is_accepted else None
 
 
 def show_warning(parent: QWidget | None, title: str, warning: str) -> None:

@@ -163,9 +163,9 @@ class GameService(QObject):
         """Get copy of current position, unaffected by game updates."""
         return self._board.copy()
 
-    def piece_at(self, square: Square) -> Piece | None:
+    def piece_at(self, square: Square | None) -> Piece | None:
         """Get piece at `square`, if any."""
-        return self._board.piece_at(square)
+        return None if square is None else self._board.piece_at(square)
 
     def gives_check(self, move: Move) -> bool:
         """Return True if `move` puts opponent's king in check."""

@@ -1,14 +1,4 @@
-from chess import (
-    FILE_A,
-    FILE_H,
-    RANK_1,
-    RANK_8,
-    square,
-    square_file,
-    square_rank,
-    square_rotate_180,
-    svg,
-)
+from chess import RANK_8, square, square_file, square_rank, square_rotate_180, svg
 from PySide6.QtCore import QEasingCurve, QPointF, QRectF, QSize, Qt, QVariantAnimation, Slot
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtSvg import QSvgRenderer
@@ -56,8 +46,8 @@ class SvgBoard(QSvgWidget):
         self._square_light: QColor = QColor()
 
         self._animation: QVariantAnimation = QVariantAnimation(self)
-        self._animation.setEasingCurve(QEasingCurve.Type.OutCubic)
         self._animation.setDuration(AnimationDurationInMilliseconds)
+        self._animation.setEasingCurve(QEasingCurve.Type.OutCubic)
         self._animation.finished.connect(self.stop_dragging)
         self._animation.valueChanged.connect(self.update_animation_point)
 
@@ -160,11 +150,10 @@ class SvgBoard(QSvgWidget):
         if self.is_animating:
             return
 
-        cursor_point: QPointF = self._cursor_point_from(event)
-        square: Square = self._square(cursor_point)
+        square: Square | None = self._square_at(self._cursor_point_from(event))
         piece: Piece | None = self._game.piece_at(square)
 
-        if self._is_on_square(cursor_point) and self._can_drag(piece):
+        if self._can_drag(piece):
             self.start_dragging(square, piece)
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
@@ -184,9 +173,9 @@ class SvgBoard(QSvgWidget):
             return
 
         cursor_point: QPointF = self._cursor_point_from(event)
-        square: Square = self._square(cursor_point)
+        square: Square | None = self._square_at(cursor_point)
 
-        if self._is_on_square(cursor_point) and self._is_legal(square):
+        if self._is_legal(square):
             self._drop_piece(square)
         else:
             self._slide_piece_back(cursor_point)
@@ -203,12 +192,10 @@ class SvgBoard(QSvgWidget):
         super().paintEvent(event)
 
         if self.is_dragging:
-            current_piece: Piece | None = self._game.piece_at(self.origin_square)
-
-            if current_piece is not None and current_piece.color != self.dragged_piece.color:
-                self.stop_dragging()
-            else:
+            if self._game.piece_at(self.origin_square) == self.dragged_piece:
                 self._render_piece(self.cursor_point)
+            else:
+                self.stop_dragging()
 
         if self.is_animating:
             self._render_piece(self.animation_point)
@@ -238,21 +225,16 @@ class SvgBoard(QSvgWidget):
         y: float = self.square_center_offset + (self.square_size * (RANK_8 - rank))
         return QPointF(x, y)
 
-    def _square(self, cursor_point: QPointF) -> Square:
-        """Get square based on `cursor_point`."""
-        file: float = (cursor_point.x() - self.board_margin) // self.square_size
-        rank: float = RANK_8 - (cursor_point.y() - self.board_margin) // self.square_size
+    def _square_at(self, cursor_point: QPointF) -> Square | None:
+        """Get square at `cursor_point`, if any."""
+        column: int = int((cursor_point.x() - self.board_margin) // self.square_size)
+        row: int = int((cursor_point.y() - self.board_margin) // self.square_size)
 
-        file_index: int = max(FILE_A, min(FILE_H, round(file)))
-        rank_index: int = max(RANK_1, min(RANK_8, round(rank)))
-        cursor_square: Square = square(file_index, rank_index)
+        if not (0 <= column < SquaresPerRow and 0 <= row < SquaresPerRow):
+            return None
+
+        cursor_square: Square = square(column, RANK_8 - row)
         return cursor_square if self.is_white_at_bottom else square_rotate_180(cursor_square)
-
-    def _is_on_square(self, cursor_point: QPointF) -> bool:
-        """Return True if `cursor_point` is on any square."""
-        column: float = (cursor_point.x() - self.board_margin) // self.square_size
-        row: float = (cursor_point.y() - self.board_margin) // self.square_size
-        return 0 <= column < SquaresPerRow and 0 <= row < SquaresPerRow
 
     def _cursor_point_from(self, event: QMouseEvent) -> QPointF:
         """Get location of `event` relative to top-left board corner."""
@@ -267,7 +249,7 @@ class SvgBoard(QSvgWidget):
         is_engine_piece: bool = piece.color == self._settings.value("engine", "is_white")
         return not (self._engine.is_loaded() and is_engine_piece)
 
-    def _is_legal(self, target_square: Square) -> bool:
+    def _is_legal(self, target_square: Square | None) -> bool:
         """Return True if dropping piece at `target_square` is legal."""
         legal_target_squares: list[Square] = self._game.legal_target_squares(self.origin_square)
         return target_square in legal_target_squares
@@ -278,10 +260,10 @@ class SvgBoard(QSvgWidget):
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
             return
 
-        square: Square = self._square(cursor_point)
+        square: Square | None = self._square_at(cursor_point)
         piece: Piece | None = self._game.piece_at(square)
 
-        if self._is_on_square(cursor_point) and self._can_drag(piece):
+        if self._can_drag(piece):
             self.setCursor(Qt.CursorShape.OpenHandCursor)
             return
 
