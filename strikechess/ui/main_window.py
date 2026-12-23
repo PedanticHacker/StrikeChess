@@ -153,8 +153,6 @@ class MainWindow(QMainWindow):
             if self._settings.value("engine", "is_white") != is_engine_white:
                 self._board_orientation.orient_for_human()
 
-        settings_dialog.deleteLater()
-
     @Slot(str)
     def apply_theme(self, file_name: str) -> None:
         """Apply theme based on `file_name` and show its name."""
