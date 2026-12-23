@@ -291,7 +291,7 @@ class MainWindow(QMainWindow):
     @Slot(int)
     def show_selected_move(self, move_index: int) -> None:
         """Show position after move at `move_index`."""
-        is_last_move: bool = move_index == len(self._game.moves) - 1 or not self._game.moves
+        is_last_move: bool = move_index == len(self._game.moves) - 1
         is_returning_from_history: bool = is_last_move and self._game.is_viewing_history
 
         self._game.is_viewing_history = not is_last_move
@@ -351,21 +351,19 @@ class MainWindow(QMainWindow):
 
         is_last_move: bool = self._table_view.is_last_move()
 
+        self.play_move_now_action.setDisabled(
+            is_engine_not_loaded
+            or is_engine_thinking
+            or is_game_over_by_result
+        )
         self.save_as_pgn_action.setEnabled(is_game_in_progress)
-
         self.start_analysis_action.setDisabled(
-            is_engine_thinking
-            or is_engine_analyzing
+            is_engine_analyzing
             or is_engine_not_loaded
+            or is_engine_thinking
             or (is_game_over_by_rules and is_last_move)
         )
         self.stop_analysis_action.setEnabled(is_engine_analyzing)
-
-        self.play_move_now_action.setDisabled(
-            is_engine_thinking
-            or is_engine_not_loaded
-            or is_game_over_by_result
-        )
         self.unload_engine_action.setDisabled(is_engine_not_loaded)
 
     def closeEvent(self, event: QCloseEvent) -> None:
@@ -612,8 +610,11 @@ class MainWindow(QMainWindow):
         self._sound_player.play(move)
 
         self._game.push(move)
-        self._black_clock.add_increment()
-        self._white_clock.add_increment()
+
+        if self._game.turn == WHITE:
+            self._black_clock.add_increment()
+        else:
+            self._white_clock.add_increment()
 
         self._engine.is_thinking = False
 
@@ -629,9 +630,6 @@ class MainWindow(QMainWindow):
         """Update UI to reflect current game state."""
         self._game.is_viewing_history = False
 
-        self._board.enable_interaction()
-        self._board.update()
-
         self._table_model.notify_views()
         self._table_view.select_last_move()
 
@@ -640,6 +638,8 @@ class MainWindow(QMainWindow):
 
             self._board.disable_interaction()
             return
+
+        self._board.enable_interaction()
 
         self.start_clock()
         self.request_engine_move()

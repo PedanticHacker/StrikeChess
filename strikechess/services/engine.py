@@ -195,7 +195,10 @@ class EngineService(QObject):
                         self.score_analyzed.emit(score)
                         self.variation_analyzed.emit(variation)
 
-        except (CancelledError, EngineError, TimeoutError):
+        except CancelledError:
+            return
+
+        except (EngineError, TimeoutError):
             if engine is self._engine:
                 engine.close()
                 self.error_occurred.emit()

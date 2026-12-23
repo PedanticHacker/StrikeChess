@@ -72,7 +72,7 @@ class ChessClock(QLCDNumber):
 
     def add_increment(self) -> None:
         """Add increment after player's move, skipping first move."""
-        if len(self._game.move_stack) == 1 or self._game.turn == self._player_color:
+        if len(self._game.move_stack) == 1:
             return
 
         self.time += self.increment
