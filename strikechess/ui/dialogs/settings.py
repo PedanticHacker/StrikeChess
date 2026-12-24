@@ -146,8 +146,8 @@ class SettingsDialog(QDialog):
         self._human_name_group.setLayout(human_name_layout)
 
         engine_layout: QVBoxLayout = QVBoxLayout()
-        engine_layout.addWidget(self._engine_black)
         engine_layout.addWidget(self._engine_white)
+        engine_layout.addWidget(self._engine_black)
         engine_layout.addSpacing(12)
         engine_layout.addWidget(self._engine_ponder)
         engine_layout.addSpacing(12)

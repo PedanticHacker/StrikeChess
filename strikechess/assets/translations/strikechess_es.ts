@@ -44,12 +44,12 @@ Apply the FEN anyway?</source>
     <translation>Pensando...</translation>
   </message>
   <message>
-    <source>Black</source>
-    <translation>Negras</translation>
-  </message>
-  <message>
     <source>White</source>
     <translation>Blancas</translation>
+  </message>
+  <message>
+    <source>Black</source>
+    <translation>Negras</translation>
   </message>
   <message>
     <source>Quit</source>
@@ -283,6 +283,12 @@ Verifique los permisos del archivo e inténtelo de nuevo.</translation>
     <translation>Guardar partida</translation>
   </message>
   <message>
+    <source>A PGN file with this name already exists.
+Replace it anyway?</source>
+    <translation>Ya existe un archivo PGN con este nombre.
+¿Reemplazarlo de todos modos?</translation>
+  </message>
+  <message>
     <source>The game has been saved as a PGN file.</source>
     <translation>La partida se ha guardado como archivo PGN.</translation>
   </message>
@@ -427,12 +433,12 @@ Intente guardar en otra carpeta.</translation>
     <translation>Ajustes</translation>
   </message>
   <message>
-    <source>Black</source>
-    <translation>Negras</translation>
-  </message>
-  <message>
     <source>White</source>
     <translation>Blancas</translation>
+  </message>
+  <message>
+    <source>Black</source>
+    <translation>Negras</translation>
   </message>
   <message>
     <source>Engine</source>

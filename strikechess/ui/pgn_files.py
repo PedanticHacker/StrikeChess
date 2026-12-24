@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from chess.pgn import FileExporter
 from PySide6.QtCore import QObject, Signal
 
@@ -96,6 +98,17 @@ class PgnFiles(QObject):
 
         if file_path is None:
             return
+
+        if not file_path.lower().endswith(".pgn"):
+            file_path += ".pgn"
+
+            if Path(file_path).exists():
+                if not ask_question(
+                    self.parent(),
+                    self.tr("Save Game"),
+                    self.tr("A PGN file with this name already exists.\nReplace it anyway?"),
+                ):
+                    return
 
         try:
             pgn_game: PgnGame = self._pgn.create_game(

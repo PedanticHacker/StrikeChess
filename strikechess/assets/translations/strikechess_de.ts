@@ -44,12 +44,12 @@ Trotzdem die FEN anwenden?</translation>
     <translation>Denke nach...</translation>
   </message>
   <message>
-    <source>Black</source>
-    <translation>Schwarz</translation>
-  </message>
-  <message>
     <source>White</source>
     <translation>Weiß</translation>
+  </message>
+  <message>
+    <source>Black</source>
+    <translation>Schwarz</translation>
   </message>
   <message>
     <source>Quit</source>
@@ -283,6 +283,12 @@ Die Datei ist möglicherweise gesperrt oder beschädigt.
     <translation>Spiel speichern</translation>
   </message>
   <message>
+    <source>A PGN file with this name already exists.
+Replace it anyway?</source>
+    <translation>Eine PGN-Datei mit diesem Namen existiert bereits.
+Trotzdem ersetzen?</translation>
+  </message>
+  <message>
     <source>The game has been saved as a PGN file.</source>
     <translation>Das Spiel wurde als PGN-Datei gespeichert.</translation>
   </message>
@@ -427,12 +433,12 @@ Versuchen Sie, in einem anderen Ordner zu speichern.</translation>
     <translation>Einstellungen</translation>
   </message>
   <message>
-    <source>Black</source>
-    <translation>Schwarz</translation>
-  </message>
-  <message>
     <source>White</source>
     <translation>Weiß</translation>
+  </message>
+  <message>
+    <source>Black</source>
+    <translation>Schwarz</translation>
   </message>
   <message>
     <source>Engine</source>

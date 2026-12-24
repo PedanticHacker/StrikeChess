@@ -119,10 +119,10 @@ def show_open_file_manager(
 ) -> str | None:
     """Show file manager to open file and return selected path."""
     file_path, _ = QFileDialog.getOpenFileName(
+        parent=parent,
         caption=caption,
         dir=str(Path.home()),
         filter=file_filter,
-        parent=parent,
     )
     return file_path or None
 
@@ -134,20 +134,13 @@ def show_save_file_manager(
     suggested_name: str,
 ) -> str | None:
     """Show file manager to save file and return selected path."""
-    file_dialog: QFileDialog = QFileDialog(
-        acceptMode=QFileDialog.AcceptMode.AcceptSave,
-        caption=caption,
-        defaultSuffix=Path(suggested_name).suffix,
-        directory=str(Path.home() / suggested_name),
-        filter=file_filter,
+    file_path, _ = QFileDialog.getSaveFileName(
         parent=parent,
+        caption=caption,
+        dir=str(Path.home() / suggested_name),
+        filter=file_filter,
     )
-
-    if not file_dialog.exec():
-        return None
-
-    file_path, *_ = file_dialog.selectedFiles()
-    return file_path
+    return file_path or None
 
 
 def show_warning(parent: QWidget | None, title: str, warning: str) -> None:
