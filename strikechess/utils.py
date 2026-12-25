@@ -9,12 +9,13 @@ IconDevicePixelRatios: Final[tuple[float, ...]] = (1.0, 1.25, 1.5, 1.75, 2.0, 2.
 IconSizesInPixels: Final[tuple[int, ...]] = (16, 24, 32)
 MaximumFullmoveNumber: Final[int] = 100_000
 MaximumHalfmoveClock: Final[int] = 32767
+No: Final[QMessageBox.StandardButton] = QMessageBox.StandardButton.No
+Yes: Final[QMessageBox.StandardButton] = QMessageBox.StandardButton.Yes
 
 
 def ask_question(parent: QWidget | None, title: str, question: str) -> bool:
     """Return True if `question` is answered yes."""
-    answer: QMessageBox.StandardButton = QMessageBox.question(parent, title, question)
-    return answer == QMessageBox.StandardButton.Yes
+    return QMessageBox.question(parent, title, question, defaultButton=No) == Yes
 
 
 def create_action(

@@ -122,7 +122,6 @@ jobs:
         with:
           name: ${{ matrix.artifact-name }}
           path: ${{ matrix.artifact-name }}.zip
-          retention-days: 1
 
   release:
     needs: build

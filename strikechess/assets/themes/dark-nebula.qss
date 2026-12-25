@@ -89,6 +89,19 @@ QDialog {
   border-radius: 4px;
 }
 
+QFileDialog QListView, QFileDialog QTreeView, QTableView {
+  background-color: #3d2159;
+  border: 1px solid #6b35b0;
+  border-radius: 4px;
+  color: #e2d4f5;
+  selection-background-color: #6b35b0;
+  selection-color: #e2d4f5;
+}
+
+QFileDialog QListView::item:hover, QFileDialog QTreeView::item:hover, QTableView::item:hover {
+  background-color: #6b35b0;
+}
+
 QHeaderView {
   background-color: #351d4d;
   border-bottom: 1px solid #6b35b0;
@@ -258,19 +271,6 @@ QTableCornerButton::section {
   background-color: #351d4d;
   border: none;
   border-bottom: 1px solid #6b35b0;
-}
-
-QTableView {
-  background-color: #3d2159;
-  border: 1px solid #6b35b0;
-  border-radius: 4px;
-  color: #e2d4f5;
-  selection-background-color: #6b35b0;
-  selection-color: #e2d4f5;
-}
-
-QTableView::item:hover {
-  background-color: #6b35b0;
 }
 
 QToolBar {
