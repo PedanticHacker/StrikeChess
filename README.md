@@ -76,7 +76,7 @@ open StrikeChess.app
 
 > **Linux/macOS:** Use `python3` and `pip3` instead of `python` and `pip`.
 
-Requirements: Git LFS, Python 3.14+, 2+ GB RAM, 2+ GB storage, and macOS 14.4+
+Requirements: Git LFS, Python 3.14+, 2+ GB RAM, 2+ GB storage, and macOS 14.4+ on a Mac
 ```bash
 git clone https://github.com/PedanticHacker/StrikeChess.git
 cd StrikeChess

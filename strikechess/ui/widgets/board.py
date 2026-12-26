@@ -1,5 +1,5 @@
-from chess import RANK_8, square, square_file, square_rank, square_rotate_180, svg
-from PySide6.QtCore import QEasingCurve, QPointF, QRectF, QSize, Qt, QVariantAnimation, Slot
+from chess import RANK_8, Move, square, square_file, square_rank, square_rotate_180, svg
+from PySide6.QtCore import QEasingCurve, QPointF, QRectF, QSize, Qt, QVariantAnimation, Signal, Slot
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtSvgWidgets import QSvgWidget
@@ -17,10 +17,12 @@ svg.XX = "<circle id='xx' r='4.5' cx='22.5' cy='22.5' stroke='#303030' fill='#e5
 class SvgBoard(QSvgWidget):
     """Scalable Vector Graphics (SVG) board with drag-and-drop."""
 
-    coord = create_color_property("_coord")
-    margin = create_color_property("_margin")
-    square_dark = create_color_property("_square_dark")
-    square_light = create_color_property("_square_light")
+    piece_dropped: ClassVar[Signal] = Signal(Move)
+
+    coord: ClassVar[Property] = create_color_property("_coord")
+    margin: ClassVar[Property] = create_color_property("_margin")
+    square_dark: ClassVar[Property] = create_color_property("_square_dark")
+    square_light: ClassVar[Property] = create_color_property("_square_light")
 
     def __init__(self, game: GameService, engine: EngineService, settings: SettingsService) -> None:
         super().__init__()
@@ -36,7 +38,6 @@ class SvgBoard(QSvgWidget):
         self.dragged_piece: Piece | None = None
         self.is_animating: bool = False
         self.is_dragging: bool = False
-        self.is_interactive: bool = True
         self.is_white_at_bottom: bool = True
         self.origin_square: Square | None = None
 
@@ -82,15 +83,6 @@ class SvgBoard(QSvgWidget):
     def sizeHint(self) -> QSize:
         """Get preferred size, as wide as it is tall."""
         return QSize(self.height(), self.height())
-
-    def enable_interaction(self) -> None:
-        """Allow human to play moves."""
-        self.is_interactive = True
-
-    def disable_interaction(self) -> None:
-        """Prevent human from playing moves."""
-        self.is_interactive = False
-        self.stop_dragging()
 
     def set_orientation(self, is_white_at_bottom: bool) -> None:
         """Set board orientation based on `is_white_at_bottom`."""
@@ -243,7 +235,7 @@ class SvgBoard(QSvgWidget):
 
     def _can_drag(self, piece: Piece | None) -> bool:
         """Return True if `piece` can be dragged."""
-        if piece is None or not self.is_interactive:
+        if piece is None or self._game.is_over_by_result():
             return False
 
         is_engine_piece: bool = piece.color == self._settings.value("engine", "is_white")
@@ -270,8 +262,9 @@ class SvgBoard(QSvgWidget):
         self.unsetCursor()
 
     def _drop_piece(self, target_square: Square) -> None:
-        """Drop dragged piece at `target_square`."""
-        self._game.find_legal_move(self.origin_square, target_square)
+        """Drop dragged piece at `target_square`, sending its move."""
+        move: Move = self._game.find_legal_move(self.origin_square, target_square)
+        self.piece_dropped.emit(move)
         self.stop_dragging()
 
     def _slide_piece_back(self, cursor_point: QPointF) -> None:

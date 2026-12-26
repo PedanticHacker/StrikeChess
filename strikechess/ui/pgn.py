@@ -1,6 +1,5 @@
 from pathlib import Path
 
-from chess.pgn import FileExporter
 from PySide6.QtCore import QObject, Signal
 
 from strikechess.services import PgnService
@@ -52,16 +51,7 @@ class PgnFiles(QObject):
             return
 
         try:
-            pgn_text: str = _read_pgn_file(file_path)
-            moves, fen, result = self._pgn.parse_game(pgn_text)
-
-            self._game.reset(fen)
-            self._game.load_moves(moves)
-
-            if result in ("1-0", "0-1", "1/2-1/2") and not self._game.is_over_by_rules():
-                self._game.loaded_result = result
-
-            self.game_loaded.emit()
+            self._pgn.load_game(file_path, self._game)
 
         except OSError:
             show_warning(
@@ -73,9 +63,13 @@ class PgnFiles(QObject):
                     "Check the file permissions and try again."
                 ),
             )
+            return
 
         except ValueError as error:
             show_warning(self.parent(), self.tr("Load Error"), str(error))
+            return
+
+        self.game_loaded.emit()
 
     def save_game(self) -> None:
         """Save current game as PGN file."""
@@ -83,17 +77,14 @@ class PgnFiles(QObject):
         human_name: str = self._settings.value("human", "name")
         is_engine_white: bool = self._settings.value("engine", "is_white")
 
-        suggested_file_name: str = self._pgn.suggest_file_name(
-            human_name or "NN",
-            engine_name or "NN",
-            is_engine_white,
-        )
+        black_name: str = human_name if is_engine_white else engine_name
+        white_name: str = engine_name if is_engine_white else human_name
 
         file_path: str | None = show_save_file_manager(
             self.parent(),
             self.tr("Save Game"),
             self.tr("PGN file (*.pgn)"),
-            suggested_file_name,
+            self._pgn.suggest_file_name(white_name or "NN", black_name or "NN"),
         )
 
         if file_path is None:
@@ -111,19 +102,7 @@ class PgnFiles(QObject):
                     return
 
         try:
-            pgn_game: PgnGame = self._pgn.create_game(
-                self._game,
-                human_name or "?",
-                engine_name or "?",
-                is_engine_white,
-            )
-
-            _write_pgn_file(file_path, pgn_game)
-
-            show_info(self.parent(), self.tr("The game has been saved as a PGN file."))
-
-        except ValueError as error:
-            show_warning(self.parent(), self.tr("Save Error"), str(error))
+            self._pgn.save_game(file_path, self._game, white_name or "?", black_name or "?")
 
         except OSError:
             show_warning(
@@ -135,15 +114,6 @@ class PgnFiles(QObject):
                     "Try saving to a different folder."
                 ),
             )
+            return
 
-
-def _read_pgn_file(file_path: str) -> str:
-    """Read PGN text from file at `file_path`."""
-    with open(file_path, encoding="utf-8", errors="replace") as game_file:
-        return game_file.read()
-
-
-def _write_pgn_file(file_path: str, pgn_game: PgnGame) -> None:
-    """Write `pgn_game` to file at `file_path`."""
-    with open(file_path, encoding="utf-8", mode="w", newline="\n") as game_file:
-        pgn_game.accept(FileExporter(game_file))
+        show_info(self.parent(), self.tr("The game has been saved as a PGN file."))

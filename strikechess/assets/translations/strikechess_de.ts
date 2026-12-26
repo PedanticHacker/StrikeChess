@@ -4,16 +4,6 @@
 <context>
   <name>MainWindow</name>
   <message>
-    <source>New Game</source>
-    <translation>Neues Spiel</translation>
-  </message>
-  <message>
-    <source>You will lose the current game.
-Start a new game anyway?</source>
-    <translation>Das aktuelle Spiel geht verloren.
-Trotzdem ein neues Spiel starten?</translation>
-  </message>
-  <message>
     <source>About StrikeChess</source>
     <translation>Über StrikeChess</translation>
   </message>
@@ -28,28 +18,6 @@ angetrieben von der Stockfish-Engine.
 
 Copyright (C) 2026 Boštjan Mejak
 MIT-Lizenz</translation>
-  </message>
-  <message>
-    <source>Apply FEN</source>
-    <translation>FEN anwenden</translation>
-  </message>
-  <message>
-    <source>You will lose the current game.
-Apply the FEN anyway?</source>
-    <translation>Das aktuelle Spiel geht verloren.
-Trotzdem die FEN anwenden?</translation>
-  </message>
-  <message>
-    <source>Thinking...</source>
-    <translation>Denke nach...</translation>
-  </message>
-  <message>
-    <source>White</source>
-    <translation>Weiß</translation>
-  </message>
-  <message>
-    <source>Black</source>
-    <translation>Schwarz</translation>
   </message>
   <message>
     <source>Quit</source>
@@ -196,6 +164,61 @@ Stockfish has been loaded.</source>
 
 Die Engine ist möglicherweise abgestürzt.
 Stockfish wurde geladen.</translation>
+  </message>
+</context>
+<context>
+  <name>GameplayArea</name>
+  <message>
+    <source>New Game</source>
+    <translation>Neues Spiel</translation>
+  </message>
+  <message>
+    <source>You will lose the current game.
+Start a new game anyway?</source>
+    <translation>Das aktuelle Spiel geht verloren.
+Trotzdem ein neues Spiel starten?</translation>
+  </message>
+  <message>
+    <source>Apply FEN</source>
+    <translation>FEN anwenden</translation>
+  </message>
+  <message>
+    <source>You will lose the current game.
+Apply the FEN anyway?</source>
+    <translation>Das aktuelle Spiel geht verloren.
+Trotzdem die FEN anwenden?</translation>
+  </message>
+  <message>
+    <source>White</source>
+    <translation>Weiß</translation>
+  </message>
+  <message>
+    <source>Black</source>
+    <translation>Schwarz</translation>
+  </message>
+  <message>
+    <source>White wins on time</source>
+    <translation>Weiß gewinnt auf Zeit</translation>
+  </message>
+  <message>
+    <source>White wins</source>
+    <translation>Weiß gewinnt</translation>
+  </message>
+  <message>
+    <source>Black wins on time</source>
+    <translation>Schwarz gewinnt auf Zeit</translation>
+  </message>
+  <message>
+    <source>Black wins</source>
+    <translation>Schwarz gewinnt</translation>
+  </message>
+  <message>
+    <source>Draw</source>
+    <translation>Remis</translation>
+  </message>
+  <message>
+    <source>Thinking...</source>
+    <translation>Denke nach...</translation>
   </message>
 </context>
 <context>
@@ -574,29 +597,6 @@ Stellen Sie sicher, dass die Engine zu Ihrer Plattform und CPU-Architektur passt
   </message>
 </context>
 <context>
-  <name>GameService</name>
-  <message>
-    <source>Draw</source>
-    <translation>Remis</translation>
-  </message>
-  <message>
-    <source>White wins on time</source>
-    <translation>Weiß gewinnt auf Zeit</translation>
-  </message>
-  <message>
-    <source>Black wins on time</source>
-    <translation>Schwarz gewinnt auf Zeit</translation>
-  </message>
-  <message>
-    <source>Black wins</source>
-    <translation>Schwarz gewinnt</translation>
-  </message>
-  <message>
-    <source>White wins</source>
-    <translation>Weiß gewinnt</translation>
-  </message>
-</context>
-<context>
   <name>PgnService</name>
   <message>
     <source>Cannot load the game.
@@ -605,7 +605,7 @@ No valid PGN game was found.
 Try selecting a different PGN file.</source>
     <translation>Das Spiel kann nicht geladen werden.
 
-Es wurde keine gültige PGN-Partie gefunden.
+Es wurde kein gültiges PGN-Spiel gefunden.
 Versuchen Sie, eine andere PGN-Datei auszuwählen.</translation>
   </message>
   <message>

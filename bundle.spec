@@ -7,13 +7,13 @@ engine_files = Tree(engine_directory, prefix=engine_directory)
 dependency_analysis = Analysis(
     ["main.py"],
     datas=[
-        ("NOTICE.txt", "."),
         ("GPL-3.0.txt", "."),
-        ("strikechess/settings.json", "strikechess"),
+        ("NOTICE.txt", "."),
         ("strikechess/assets/audio", "strikechess/assets/audio"),
         ("strikechess/assets/openings.json", "strikechess/assets"),
         ("strikechess/assets/themes", "strikechess/assets/themes"),
         ("strikechess/assets/translations/*.qm", "strikechess/assets/translations"),
+        ("strikechess/settings.json", "strikechess"),
     ],
 )
 

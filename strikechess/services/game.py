@@ -1,25 +1,16 @@
-from contextlib import suppress
-
-from chess import BB_SQUARES, STARTING_FEN, WHITE, Board, IllegalMoveError, Move
-from PySide6.QtCore import QObject, Signal
+from chess import BB_SQUARES, STARTING_FEN, WHITE, Board, Move
 
 
-class GameService(QObject):
+class GameService:
     """Chess game logic and state."""
 
-    legal_move_found: ClassVar[Signal] = Signal(Move)
-
-    def __init__(self, settings: SettingsService) -> None:
-        super().__init__()
-
+    def __init__(self) -> None:
         self._board: Board = Board()
-        self._settings: SettingsService = settings
 
         self.moves: list[str] = []
         self.positions: list[Board] = []
 
         self.identity: object = object()
-        self.is_viewing_history: bool = False
         self.loaded_result: str | None = None
         self.move_index: int = -1
         self.player_with_expired_clock: Color | None = None
@@ -63,6 +54,22 @@ class GameService(QObject):
         return self.latest_position.move_stack
 
     @property
+    def result(self) -> str:
+        """Game result in PGN format, or * if game is not over."""
+        if self.player_with_expired_clock is not None:
+            opponent: Color = not self.player_with_expired_clock
+
+            if self.latest_position.has_insufficient_material(opponent):
+                return "1/2-1/2"
+
+            return "1-0" if opponent == WHITE else "0-1"
+
+        if self.is_over_by_rules():
+            return self.latest_position.result(claim_draw=True)
+
+        return self.loaded_result or "*"
+
+    @property
     def root_fen(self) -> str:
         """Initial position in FEN format."""
         return self._board.root().fen()
@@ -72,42 +79,11 @@ class GameService(QObject):
         """Color of player on current turn."""
         return self._board.turn
 
-    def result(self, format_type: Literal["message", "pgn"] = "message") -> str:
-        """Get game result in `format_type` as message or PGN format."""
-        if self.player_with_expired_clock is not None:
-            opponent: Color = not self.player_with_expired_clock
-
-            if self.latest_position.has_insufficient_material(opponent):
-                return "1/2-1/2" if format_type == "pgn" else self.tr("Draw")
-
-            if opponent == WHITE:
-                return "1-0" if format_type == "pgn" else self.tr("White wins on time")
-
-            return "0-1" if format_type == "pgn" else self.tr("Black wins on time")
-
-        pgn_result: str = "*"
-
-        if self.is_over_by_rules():
-            pgn_result = self.latest_position.result(claim_draw=True)
-        elif self.loaded_result is not None:
-            pgn_result = self.loaded_result
-
-        if format_type == "pgn":
-            return pgn_result
-
-        messages: dict[str, str] = {
-            "0-1": self.tr("Black wins"),
-            "1-0": self.tr("White wins"),
-            "1/2-1/2": self.tr("Draw"),
-        }
-        return messages.get(pgn_result, "")
-
     def reset(self, fen: str = STARTING_FEN) -> None:
         """Reset game to start from position in `fen`."""
         self._board.set_fen(fen)
 
         self.identity = object()
-        self.is_viewing_history = False
         self.loaded_result = None
         self.move_index = -1
         self.player_with_expired_clock = None
@@ -117,10 +93,15 @@ class GameService(QObject):
 
         self._add_ellipsis_as_first_move()
 
-    def load_moves(self, moves: list[Move]) -> None:
-        """Load `moves` into current game."""
+    def load(self, moves: list[Move], fen: str, result: str) -> None:
+        """Load game based on `moves`, `fen`, and `result`."""
+        self.reset(fen)
+
         for move in moves:
             self.push(move)
+
+        if result in ("1-0", "0-1", "1/2-1/2") and not self.is_over_by_rules():
+            self.loaded_result = result
 
     def push(self, move: Move) -> None:
         """Push `move`, replacing any later moves."""
@@ -134,11 +115,13 @@ class GameService(QObject):
 
         self.move_index = len(self.moves) - 1
 
-    def find_legal_move(self, origin_square: Square, target_square: Square) -> None:
-        """Send legal move from `origin_square` to `target_square`."""
-        with suppress(IllegalMoveError):
-            move: Move = self._board.find_move(origin_square, target_square)
-            self.legal_move_found.emit(move)
+    def end_by_clock(self, player_color: Color) -> None:
+        """End game because clock of `player_color` expired."""
+        self.player_with_expired_clock = player_color
+
+    def find_legal_move(self, origin_square: Square, target_square: Square) -> Move:
+        """Find legal move from `origin_square` to `target_square`."""
+        return self._board.find_move(origin_square, target_square)
 
     def legal_target_squares(self, square: Square | None) -> list[Square]:
         """Get legal target squares for piece at `square`."""
@@ -149,14 +132,13 @@ class GameService(QObject):
         moves: Iterator[Move] = self._board.generate_legal_moves(square_mask)
         return [move.to_square for move in moves]
 
-    def set_root_position(self) -> None:
-        """Set board to initial position."""
-        self._board = self._board.root()
-        self.move_index = -1
-
     def set_position_after(self, move_index: int) -> None:
-        """Set board to position after move at `move_index`."""
-        self._board = self.positions[move_index].copy()
+        """Set position after move at `move_index`, initial if -1."""
+        if move_index == -1:
+            self._board = self._board.root()
+        else:
+            self._board = self.positions[move_index].copy()
+
         self.move_index = move_index
 
     def board_copy(self) -> Board:
@@ -179,10 +161,6 @@ class GameService(QObject):
         """Return True if `move` is castling."""
         return self._board.is_castling(move)
 
-    def is_engine_to_move(self) -> bool:
-        """Return True if engine is to move."""
-        return self._board.turn == self._settings.value("engine", "is_white")
-
     def is_in_progress(self) -> bool:
         """Return True if moves were played or position is custom."""
         return bool(self.moves) or self.fen != STARTING_FEN
@@ -191,13 +169,13 @@ class GameService(QObject):
         """Return True if `move` is legal."""
         return self._board.is_legal(move)
 
+    def is_over_by_clock(self) -> bool:
+        """Return True if game is over because clock expired."""
+        return self.player_with_expired_clock is not None
+
     def is_over_by_result(self) -> bool:
         """Return True if game ended by rules, clock, or PGN result."""
-        return (
-            self.loaded_result is not None
-            or _is_game_over(self.latest_position)
-            or self.player_with_expired_clock is not None
-        )
+        return self.result != "*"
 
     def is_over_by_rules(self) -> bool:
         """Return True if game is over by rules alone."""
@@ -208,6 +186,10 @@ class GameService(QObject):
         board: Board = self._board.copy()
         board.push(move)
         return _is_game_over(board)
+
+    def is_viewing_history(self) -> bool:
+        """Return True if current position is not latest one."""
+        return self.move_index != len(self.moves) - 1
 
     def _delete_data_after_index(self) -> None:
         """Delete moves and positions after internal move index."""

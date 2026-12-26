@@ -4,10 +4,11 @@ import stat
 import subprocess
 from concurrent.futures import CancelledError
 from contextlib import suppress
+from functools import partial
 
 from chess import Move
 from chess.engine import EngineError, Limit, Score, SimpleEngine
-from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtCore import QObject, QThreadPool, Signal, Slot
 from PySide6.QtWidgets import QApplication
 
 from strikechess.utils import root_path
@@ -20,10 +21,8 @@ class EngineService(QObject):
     """Engine operations using Universal Chess Interface (UCI)."""
 
     error_occurred: ClassVar[Signal] = Signal()
-    move_analyzed: ClassVar[Signal] = Signal(Move)
     move_calculated: ClassVar[Signal] = Signal(Move, str)
-    score_analyzed: ClassVar[Signal] = Signal(Score)
-    variation_analyzed: ClassVar[Signal] = Signal(str)
+    position_analyzed: ClassVar[Signal] = Signal(Move, Score, str)
 
     def __init__(self, settings: SettingsService) -> None:
         super().__init__()
@@ -38,6 +37,7 @@ class EngineService(QObject):
 
         self.load_default_engine()
 
+        self.move_calculated.connect(self.stop_thinking)
         QApplication.instance().aboutToQuit.connect(self.terminate)
 
     @property
@@ -125,81 +125,25 @@ class EngineService(QObject):
         white_increment: float,
     ) -> None:
         """Have engine calculate move for `board` and send it."""
-        engine: SimpleEngine | None = self._engine
+        limit: Limit = Limit(
+            black_clock=black_time,
+            black_inc=black_increment,
+            white_clock=white_time,
+            white_inc=white_increment,
+        )
 
-        if engine is None or not self.is_thinking:
-            return
+        self.is_thinking = True
+        QThreadPool.globalInstance().start(partial(self._send_move, board, game_identity, limit))
 
-        try:
-            play_result: PlayResult = engine.play(
-                board=board,
-                game=game_identity,
-                limit=Limit(
-                    black_clock=black_time,
-                    black_inc=black_increment,
-                    white_clock=white_time,
-                    white_inc=white_increment,
-                ),
-                ponder=self._settings.value("engine", "is_ponder_enabled"),
-            )
-
-        except CancelledError:
-            return
-
-        except EngineError:
-            if engine is self._engine:
-                self.error_occurred.emit()
-
-            return
-
-        if engine is not self._engine:
-            return
-
-        if play_result.move is None:
-            self.is_thinking = False
-            return
-
-        self.move_calculated.emit(play_result.move, board.fen())
+    @Slot()
+    def stop_thinking(self) -> None:
+        """Stop waiting for move being calculated."""
+        self.is_thinking = False
 
     def start_analysis(self, board: Board, game_identity: object) -> None:
         """Start analyzing position on `board` and sending results."""
-        engine: SimpleEngine | None = self._engine
-
-        if engine is None or not self.is_analyzing:
-            return
-
-        options: dict[str, bool] = (
-            {"UCI_LimitStrength": False} if "UCI_LimitStrength" in engine.options else {}
-        )
-
-        try:
-            with engine.analysis(board, game=game_identity, options=options) as analysis:
-                self._analysis = analysis
-
-                for info in analysis:
-                    if not self.is_analyzing:
-                        break
-
-                    if "lowerbound" in info or "upperbound" in info:
-                        continue
-
-                    if "pv" in info and "score" in info:
-                        pv: list[Move] = info["pv"][:MaximumVariationLength]
-
-                        move: Move = pv[0]
-                        score: Score = info["score"].white()
-                        variation: str = board.variation_san(pv)
-
-                        self.move_analyzed.emit(move)
-                        self.score_analyzed.emit(score)
-                        self.variation_analyzed.emit(variation)
-
-        except CancelledError:
-            return
-
-        except (EngineError, TimeoutError):
-            if engine is self._engine:
-                self.error_occurred.emit()
+        self.is_analyzing = True
+        QThreadPool.globalInstance().start(partial(self._send_analysis, board, game_identity))
 
     def stop_analysis(self) -> None:
         """Stop analyzing current position."""
@@ -233,12 +177,83 @@ class EngineService(QObject):
         }
         return {
             option: max(
-                available_options[option].min or value,
                 min(available_options[option].max or value, value),
+                available_options[option].min or 0,
             )
             for option, value in options.items()
             if option in available_options
         }
+
+    def _send_move(self, board: Board, game_identity: object, limit: Limit) -> None:
+        """Send move calculated for `board` within `limit`."""
+        engine: SimpleEngine | None = self._engine
+
+        if engine is None or not self.is_thinking:
+            return
+
+        try:
+            play_result: PlayResult = engine.play(
+                board=board,
+                game=game_identity,
+                limit=limit,
+                ponder=self._settings.value("engine", "is_ponder_enabled"),
+            )
+
+        except CancelledError:
+            return
+
+        except EngineError:
+            if engine is self._engine:
+                self.error_occurred.emit()
+
+            return
+
+        if engine is not self._engine:
+            return
+
+        if play_result.move is None:
+            self.is_thinking = False
+            return
+
+        self.move_calculated.emit(play_result.move, board.fen())
+
+    def _send_analysis(self, board: Board, game_identity: object) -> None:
+        """Send results of analyzing position on `board`."""
+        engine: SimpleEngine | None = self._engine
+
+        if engine is None or not self.is_analyzing:
+            return
+
+        options: dict[str, bool] = (
+            {"UCI_LimitStrength": False} if "UCI_LimitStrength" in engine.options else {}
+        )
+
+        try:
+            with engine.analysis(board, game=game_identity, options=options) as analysis:
+                self._analysis = analysis
+
+                for info in analysis:
+                    if not self.is_analyzing:
+                        break
+
+                    if "lowerbound" in info or "upperbound" in info:
+                        continue
+
+                    if "pv" in info and "score" in info:
+                        pv: list[Move] = info["pv"][:MaximumVariationLength]
+
+                        move: Move = pv[0]
+                        score: Score = info["score"].white()
+                        variation: str = board.variation_san(pv)
+
+                        self.position_analyzed.emit(move, score, variation)
+
+        except CancelledError:
+            return
+
+        except (EngineError, TimeoutError):
+            if engine is self._engine:
+                self.error_occurred.emit()
 
 
 def _delete_quarantine_attribute(file_path: str) -> None:

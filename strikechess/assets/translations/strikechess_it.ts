@@ -4,16 +4,6 @@
 <context>
   <name>MainWindow</name>
   <message>
-    <source>New Game</source>
-    <translation>Nuova partita</translation>
-  </message>
-  <message>
-    <source>You will lose the current game.
-Start a new game anyway?</source>
-    <translation>Perderai la partita corrente.
-Avviare una nuova partita comunque?</translation>
-  </message>
-  <message>
     <source>About StrikeChess</source>
     <translation>Informazioni su StrikeChess</translation>
   </message>
@@ -28,28 +18,6 @@ basata sul motore Stockfish.
 
 Copyright (C) 2026 Boštjan Mejak
 Licenza MIT</translation>
-  </message>
-  <message>
-    <source>Apply FEN</source>
-    <translation>Applica FEN</translation>
-  </message>
-  <message>
-    <source>You will lose the current game.
-Apply the FEN anyway?</source>
-    <translation>Perderai la partita corrente.
-Applicare il FEN comunque?</translation>
-  </message>
-  <message>
-    <source>Thinking...</source>
-    <translation>Sto pensando...</translation>
-  </message>
-  <message>
-    <source>White</source>
-    <translation>Bianco</translation>
-  </message>
-  <message>
-    <source>Black</source>
-    <translation>Nero</translation>
   </message>
   <message>
     <source>Quit</source>
@@ -196,6 +164,61 @@ Stockfish has been loaded.</source>
 
 Il motore potrebbe essersi arrestato in modo anomalo.
 Stockfish è stato caricato.</translation>
+  </message>
+</context>
+<context>
+  <name>GameplayArea</name>
+  <message>
+    <source>New Game</source>
+    <translation>Nuova partita</translation>
+  </message>
+  <message>
+    <source>You will lose the current game.
+Start a new game anyway?</source>
+    <translation>Perderai la partita corrente.
+Avviare una nuova partita comunque?</translation>
+  </message>
+  <message>
+    <source>Apply FEN</source>
+    <translation>Applica FEN</translation>
+  </message>
+  <message>
+    <source>You will lose the current game.
+Apply the FEN anyway?</source>
+    <translation>Perderai la partita corrente.
+Applicare il FEN comunque?</translation>
+  </message>
+  <message>
+    <source>White</source>
+    <translation>Bianco</translation>
+  </message>
+  <message>
+    <source>Black</source>
+    <translation>Nero</translation>
+  </message>
+  <message>
+    <source>White wins on time</source>
+    <translation>Il Bianco vince per tempo</translation>
+  </message>
+  <message>
+    <source>White wins</source>
+    <translation>Il Bianco vince</translation>
+  </message>
+  <message>
+    <source>Black wins on time</source>
+    <translation>Il Nero vince per tempo</translation>
+  </message>
+  <message>
+    <source>Black wins</source>
+    <translation>Il Nero vince</translation>
+  </message>
+  <message>
+    <source>Draw</source>
+    <translation>Patta</translation>
+  </message>
+  <message>
+    <source>Thinking...</source>
+    <translation>Sto pensando...</translation>
   </message>
 </context>
 <context>
@@ -458,7 +481,7 @@ Prova a salvare in un'altra cartella.</translation>
   </message>
   <message>
     <source>Limit strength</source>
-    <translation>Limitare la forza</translation>
+    <translation>Limita la forza</translation>
   </message>
   <message>
     <source>Novice</source>
@@ -571,29 +594,6 @@ Ensure the engine matches your platform and CPU architecture.</source>
 
 Il file del motore potrebbe essere incompatibile.
 Assicurati che il motore corrisponda alla tua piattaforma e architettura della CPU.</translation>
-  </message>
-</context>
-<context>
-  <name>GameService</name>
-  <message>
-    <source>Draw</source>
-    <translation>Patta</translation>
-  </message>
-  <message>
-    <source>White wins on time</source>
-    <translation>Il Bianco vince per tempo</translation>
-  </message>
-  <message>
-    <source>Black wins on time</source>
-    <translation>Il Nero vince per tempo</translation>
-  </message>
-  <message>
-    <source>Black wins</source>
-    <translation>Il Nero vince</translation>
-  </message>
-  <message>
-    <source>White wins</source>
-    <translation>Il Bianco vince</translation>
   </message>
 </context>
 <context>

@@ -1,5 +1,7 @@
-from PySide6.QtCore import QModelIndex, Qt, Signal, Slot
+from PySide6.QtCore import QModelIndex, Qt, QTimer, Signal, Slot
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableView
+
+ScrollingThrottleIntervalInMilliseconds: Final[int] = 180
 
 
 class TableView(QTableView):
@@ -9,6 +11,10 @@ class TableView(QTableView):
 
     def __init__(self, table_model: TableModel) -> None:
         super().__init__()
+
+        self._scrolling_throttle_timer: QTimer = QTimer(self)
+        self._scrolling_throttle_timer.setInterval(ScrollingThrottleIntervalInMilliseconds)
+        self._scrolling_throttle_timer.setSingleShot(True)
 
         self.setModel(table_model)
 
@@ -77,9 +83,17 @@ class TableView(QTableView):
         if next_model_index.isValid():
             self.setCurrentIndex(next_model_index)
 
-    def is_last_move(self) -> bool:
-        """Return True if no move follows current position."""
-        return not self.next_model_index.isValid()
+    def select_move_by_scrolling(self, scrolling_step: int) -> None:
+        """Select previous or next move based on `scrolling_step`."""
+        if self._scrolling_throttle_timer.isActive():
+            return
+
+        if scrolling_step > 0:
+            self.select_previous_move()
+        elif scrolling_step < 0:
+            self.select_next_move()
+
+        self._scrolling_throttle_timer.start()
 
     def focusInEvent(self, event: QFocusEvent) -> None:
         """Ignore focus-in event to prevent automatic move selection."""

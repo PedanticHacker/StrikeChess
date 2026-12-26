@@ -1,6 +1,5 @@
 import sys
 from functools import partial
-from pathlib import Path
 
 from PySide6.QtCore import QLockFile, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -8,7 +7,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from strikechess import __version__
 from strikechess.services import SettingsService
 from strikechess.ui import MainWindow, SplashScreen
-from strikechess.utils import create_svg_icon, install_translators, root_path
+from strikechess.utils import create_svg_icon, install_translators, theme_style_sheet, user_path
 
 SplashScreenDurationInMilliseconds: Final[int] = 3000
 
@@ -25,23 +24,15 @@ def _create_app() -> QApplication:
     return app
 
 
-def _show_duplicate_launch_warning() -> None:
+def _show_duplicate_launch_warning(settings: SettingsService) -> None:
     """Show warning that StrikeChess has already been launched."""
-    settings: SettingsService = SettingsService()
-    install_translators(settings.value("ui", "language"))
-
     message_box: QMessageBox = QMessageBox(
         QMessageBox.Icon.Warning,
         QApplication.translate("StrikeChess", "App Error"),
         QApplication.translate("StrikeChess", "StrikeChess has already been launched!"),
     )
 
-    theme_name: str = settings.value("ui", "theme")
-    file_path: Path = root_path() / "assets" / "themes" / f"{theme_name}.qss"
-
-    with open(file_path, encoding="utf-8") as theme_file:
-        message_box.setStyleSheet(theme_file.read())
-
+    message_box.setStyleSheet(theme_style_sheet(settings.value("ui", "theme")))
     message_box.exec()
 
 
@@ -55,16 +46,17 @@ def main() -> None:
     """Launch app with splash screen, or warn if already launched."""
     app: QApplication = _create_app()
 
-    lock_directory: Path = Path.home() / ".StrikeChess"
-    lock_directory.mkdir(exist_ok=True)
-    lock_file: QLockFile = QLockFile(str(lock_directory / "StrikeChess.lock"))
+    settings: SettingsService = SettingsService()
+    install_translators(settings.value("ui", "language"))
+
+    lock_file: QLockFile = QLockFile(str(user_path() / "StrikeChess.lock"))
 
     if not lock_file.tryLock(1):
-        _show_duplicate_launch_warning()
+        _show_duplicate_launch_warning(settings)
         sys.exit()
 
     splash_screen: SplashScreen = SplashScreen().show_raised()
-    main_window: MainWindow = MainWindow()
+    main_window: MainWindow = MainWindow(settings)
 
     QTimer.singleShot(
         SplashScreenDurationInMilliseconds,

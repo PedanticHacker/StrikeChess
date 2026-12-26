@@ -1,20 +1,19 @@
 import re
 from datetime import datetime
-from io import StringIO
 
-from chess.pgn import Game as PgnGame, read_game
+from chess.pgn import FileExporter, Game as PgnGame, read_game
 from PySide6.QtWidgets import QApplication
 
 from strikechess.utils import is_valid_position
 
 
 class PgnService:
-    """Portable Game Notation (PGN) parsing and exporting."""
+    """Portable Game Notation (PGN) file loading and saving."""
 
-    def parse_game(self, pgn_text: str) -> tuple[list[Move], str, str]:
-        """Parse `pgn_text` into moves, FEN, and result."""
-        pgn_data: StringIO = StringIO(pgn_text)
-        pgn_game: PgnGame = read_game(pgn_data) or PgnGame()
+    def load_game(self, file_path: str, game: GameService) -> None:
+        """Load game from PGN file at `file_path` into `game`."""
+        with open(file_path, encoding="utf-8", errors="replace") as game_file:
+            pgn_game: PgnGame = read_game(game_file) or PgnGame()
 
         if not pgn_game.mainline_moves() and "FEN" not in pgn_game.headers:
             raise ValueError(
@@ -36,40 +35,41 @@ class PgnService:
                 )
             )
 
-        fen: str = pgn_game.board().fen()
-        moves: list[Move] = list(pgn_game.mainline_moves())
-        result: str = pgn_game.headers.get("Result", "*")
-        return moves, fen, result
+        game.load(
+            fen=pgn_game.board().fen(),
+            moves=list(pgn_game.mainline_moves()),
+            result=pgn_game.headers.get("Result", "*"),
+        )
 
-    def create_game(
+    def save_game(
         self,
+        file_path: str,
         game: GameService,
-        human_name: str,
-        engine_name: str,
-        is_engine_white: bool,
-    ) -> PgnGame:
-        """Create PGN game from `game`."""
+        white_name: str,
+        black_name: str,
+    ) -> None:
+        """Save `game` to PGN file at `file_path` with player names."""
         headers: dict[str, str] = {
             "Event": "StrikeChess Game",
             "Site": "?",
             "Date": datetime.now().strftime("%Y.%m.%d"),
             "Round": "1",
-            "White": engine_name if is_engine_white else human_name,
-            "Black": human_name if is_engine_white else engine_name,
-            "Result": game.result("pgn"),
+            "White": white_name,
+            "Black": black_name,
+            "Result": game.result,
         }
 
         pgn_game: PgnGame = PgnGame(headers)
         pgn_game.setup(game.root_fen)
         pgn_game.add_line(game.move_stack)
-        return pgn_game
 
-    def suggest_file_name(self, human_name: str, engine_name: str, is_engine_white: bool) -> str:
+        with open(file_path, encoding="utf-8", mode="w", newline="\n") as game_file:
+            pgn_game.accept(FileExporter(game_file))
+
+    def suggest_file_name(self, white_name: str, black_name: str) -> str:
         """Suggest PGN file name based on player names and timestamp."""
-        black: str = self._sanitize(human_name if is_engine_white else engine_name)
         timestamp: str = datetime.now().strftime("%Y.%m.%d %H-%M-%S")
-        white: str = self._sanitize(engine_name if is_engine_white else human_name)
-        return f"{white} versus {black} ({timestamp}).pgn"
+        return self._sanitize(f"{white_name} versus {black_name} ({timestamp}).pgn")
 
     def _sanitize(self, name: str) -> str:
         """Replace unsafe characters in `name` with underscores."""

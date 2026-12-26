@@ -1,9 +1,8 @@
 import re
-from functools import partial
 
 from chess import Move
 from chess.engine import Score
-from PySide6.QtCore import QObject, QThreadPool, Signal, Slot
+from PySide6.QtCore import QObject, Signal, Slot
 
 
 class EngineAnalysis(QObject):
@@ -30,16 +29,19 @@ class EngineAnalysis(QObject):
         self._game: GameService = game
         self._notifications_label: QLabel = notifications_label
 
-        self._engine.move_analyzed.connect(self.show_move_arrow)
-        self._engine.score_analyzed.connect(self.animate_evaluation)
-        self._engine.variation_analyzed.connect(self.show_variation)
+        self._engine_analysis_label.hide()
+        self._evaluation_bar.hide()
+
+        self._engine.position_analyzed.connect(self.show)
 
     def start(self) -> None:
         """Start analyzing current position."""
         self._engine_analysis_label.show()
         self._evaluation_bar.show()
+        self._notifications_label.setText(self.tr("Analyzing..."))
 
-        self._request_analysis()
+        self._engine.start_analysis(self._game.board_copy(), self._game.identity)
+
         self.started.emit()
 
     def stop(self) -> None:
@@ -58,40 +60,14 @@ class EngineAnalysis(QObject):
 
         self.stopped.emit()
 
-    @Slot(Score)
-    def animate_evaluation(self, score: Score) -> None:
-        """Show position evaluation based on `score`."""
-        if not self._engine.is_analyzing:
-            return
-
-        self._evaluation_bar.animate(score)
-
-    @Slot(Move)
-    def show_move_arrow(self, move: Move) -> None:
-        """Show `move` as arrow on board."""
+    @Slot(Move, Score, str)
+    def show(self, move: Move, score: Score, variation: str) -> None:
+        """Show analyzed `move`, `score`, and `variation`."""
         if not self._engine.is_analyzing:
             return
 
         self._board.set_arrow(move)
-
-    @Slot(str)
-    def show_variation(self, variation: str) -> None:
-        """Show `variation`, starting each move number on new line."""
-        if not self._engine.is_analyzing:
-            return
+        self._evaluation_bar.animate(score)
 
         formatted_variation: str = re.sub(r"\s(?=\d+\.)", "\n", variation)
         self._engine_analysis_label.setText(formatted_variation)
-
-    def _request_analysis(self) -> None:
-        """Request engine to analyze current position."""
-        self._engine.is_analyzing = True
-        self._notifications_label.setText(self.tr("Analyzing..."))
-
-        QThreadPool.globalInstance().start(
-            partial(
-                self._engine.start_analysis,
-                self._game.board_copy(),
-                self._game.identity,
-            )
-        )

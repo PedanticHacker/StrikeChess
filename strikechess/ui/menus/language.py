@@ -54,7 +54,7 @@ class LanguageMenu(QMenu):
         self._settings.set_value("ui", "language", language_code)
 
         QMessageBox.information(
-            self.parentWidget(),
+            self.parent(),
             self.tr("Relaunch Required"),
             self.tr("Please relaunch StrikeChess to apply the new language."),
         )

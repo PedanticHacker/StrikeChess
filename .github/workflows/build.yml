@@ -1,10 +1,10 @@
 name: Build StrikeChess
 
 on:
-  workflow_dispatch:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,12 +23,12 @@ jobs:
             engine-asset: stockfish-windows-x86-64-universal
           - os: ubuntu-24.04
             artifact-name: StrikeChess-Linux
-            engine-platform: Linux
             engine-asset: stockfish-linux-x86-64-universal
+            engine-platform: Linux
           - os: macos-latest
             artifact-name: StrikeChess-macOS
-            engine-platform: Darwin
             engine-asset: stockfish-macos-universal
+            engine-platform: Darwin
 
     runs-on: ${{ matrix.os }}
 
@@ -80,8 +80,8 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          pip install pyinstaller
           pip install -r requirements.txt
+          pip install pyinstaller
 
       - name: Build executable
         run: pyinstaller bundle.spec
@@ -90,8 +90,8 @@ jobs:
         if: runner.os != 'macOS'
         shell: bash
         run: |
-          mv dist/StrikeChess/_internal/NOTICE.txt dist/StrikeChess/
           mv dist/StrikeChess/_internal/GPL-3.0.txt dist/StrikeChess/
+          mv dist/StrikeChess/_internal/NOTICE.txt dist/StrikeChess/
 
       - name: Copy Linux files
         if: runner.os == 'Linux'
@@ -124,9 +124,9 @@ jobs:
           path: ${{ matrix.artifact-name }}.zip
 
   release:
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
 
     permissions:
       contents: write

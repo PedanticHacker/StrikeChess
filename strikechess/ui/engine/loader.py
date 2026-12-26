@@ -37,15 +37,15 @@ class EngineLoader(QObject):
         if file_path is None:
             return
 
+        self._engine_analysis.stop()
+
         try:
-            self._engine_analysis.stop()
-
             self._engine.load_file(file_path)
-
-            self.engine_changed.emit()
-
         except EngineError as error:
             show_warning(self.parent(), self.tr("Engine Error"), str(error))
+            return
+
+        self.engine_changed.emit()
 
     def unload(self) -> None:
         """Prompt whether to unload engine."""

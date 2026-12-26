@@ -1,16 +1,15 @@
 import json
 import shutil
-from pathlib import Path
 
-from strikechess.utils import root_path
+from strikechess.utils import root_path, user_path
 
 
 class SettingsService:
     """App settings retrieval and storage, falling back to defaults."""
 
     def __init__(self) -> None:
-        self._default_file_path: Path = self._default_settings_file_path()
-        self._user_file_path: Path = self._user_settings_file_path()
+        self._default_file_path: Path = root_path() / "settings.json"
+        self._user_file_path: Path = user_path() / "settings.json"
 
         self._default_settings: dict[str, dict[str, Any]] = self._load(self._default_file_path)
         self._user_settings: dict[str, dict[str, Any]] = self._load_user_settings()
@@ -42,16 +41,6 @@ class SettingsService:
             self._user_settings[section] = {key: value}
 
         self._save()
-
-    def _user_settings_file_path(self) -> Path:
-        """Get path to user's settings.json, ensuring folder exists."""
-        user_directory: Path = Path.home() / ".StrikeChess"
-        user_directory.mkdir(exist_ok=True)
-        return user_directory / "settings.json"
-
-    def _default_settings_file_path(self) -> Path:
-        """Get path to default settings.json file."""
-        return root_path() / "settings.json"
 
     def _load_user_settings(self) -> dict[str, dict[str, Any]]:
         """Load user's settings, restoring defaults if unreadable."""

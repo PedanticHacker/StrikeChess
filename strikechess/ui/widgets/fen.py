@@ -21,15 +21,10 @@ class FenEditor(QLineEdit):
         self.returnPressed.connect(self.apply)
         self.textEdited.connect(self.validate)
 
-    def show_warning(self) -> None:
-        """Show red background color to indicate invalid FEN."""
-        self.setProperty("invalid", True)
-        self.style().polish(self)
-
-    def hide_warning(self) -> None:
-        """Hide red background color to indicate valid FEN."""
-        self.setProperty("invalid", False)
-        self.style().polish(self)
+    def show_fen(self) -> None:
+        """Show FEN of current position."""
+        self._hide_warning()
+        self.setText(self._game.fen)
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
         """Paste FEN from clipboard on mouse double-click."""
@@ -51,9 +46,19 @@ class FenEditor(QLineEdit):
     def validate(self, fen: str) -> None:
         """Show or hide warning based on whether `fen` is valid."""
         if self._validated_position(fen) is None:
-            self.show_warning()
+            self._show_warning()
         else:
-            self.hide_warning()
+            self._hide_warning()
+
+    def _show_warning(self) -> None:
+        """Show red background color to indicate invalid FEN."""
+        self.setProperty("invalid", True)
+        self.style().polish(self)
+
+    def _hide_warning(self) -> None:
+        """Hide red background color to indicate valid FEN."""
+        self.setProperty("invalid", False)
+        self.style().polish(self)
 
     def _validated_position(self, fen: str) -> Board | None:
         """Get position from `fen`, or None if `fen` is invalid."""

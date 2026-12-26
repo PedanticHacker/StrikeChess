@@ -4,16 +4,6 @@
 <context>
   <name>MainWindow</name>
   <message>
-    <source>New Game</source>
-    <translation>Nueva partida</translation>
-  </message>
-  <message>
-    <source>You will lose the current game.
-Start a new game anyway?</source>
-    <translation>Perderá la partida actual.
-¿Iniciar una nueva partida de todos modos?</translation>
-  </message>
-  <message>
     <source>About StrikeChess</source>
     <translation>Acerca de StrikeChess</translation>
   </message>
@@ -28,28 +18,6 @@ impulsada por el motor Stockfish.
 
 Copyright (C) 2026 Boštjan Mejak
 Licencia MIT</translation>
-  </message>
-  <message>
-    <source>Apply FEN</source>
-    <translation>Aplicar FEN</translation>
-  </message>
-  <message>
-    <source>You will lose the current game.
-Apply the FEN anyway?</source>
-    <translation>Perderá la partida actual.
-¿Aplicar el FEN de todos modos?</translation>
-  </message>
-  <message>
-    <source>Thinking...</source>
-    <translation>Pensando...</translation>
-  </message>
-  <message>
-    <source>White</source>
-    <translation>Blancas</translation>
-  </message>
-  <message>
-    <source>Black</source>
-    <translation>Negras</translation>
   </message>
   <message>
     <source>Quit</source>
@@ -196,6 +164,61 @@ Stockfish has been loaded.</source>
 
 El motor puede haberse cerrado inesperadamente.
 Se ha cargado Stockfish.</translation>
+  </message>
+</context>
+<context>
+  <name>GameplayArea</name>
+  <message>
+    <source>New Game</source>
+    <translation>Nueva partida</translation>
+  </message>
+  <message>
+    <source>You will lose the current game.
+Start a new game anyway?</source>
+    <translation>Perderá la partida actual.
+¿Iniciar una nueva partida de todos modos?</translation>
+  </message>
+  <message>
+    <source>Apply FEN</source>
+    <translation>Aplicar FEN</translation>
+  </message>
+  <message>
+    <source>You will lose the current game.
+Apply the FEN anyway?</source>
+    <translation>Perderá la partida actual.
+¿Aplicar el FEN de todos modos?</translation>
+  </message>
+  <message>
+    <source>White</source>
+    <translation>Blancas</translation>
+  </message>
+  <message>
+    <source>Black</source>
+    <translation>Negras</translation>
+  </message>
+  <message>
+    <source>White wins on time</source>
+    <translation>Ganan las blancas por tiempo</translation>
+  </message>
+  <message>
+    <source>White wins</source>
+    <translation>Ganan las blancas</translation>
+  </message>
+  <message>
+    <source>Black wins on time</source>
+    <translation>Ganan las negras por tiempo</translation>
+  </message>
+  <message>
+    <source>Black wins</source>
+    <translation>Ganan las negras</translation>
+  </message>
+  <message>
+    <source>Draw</source>
+    <translation>Tablas</translation>
+  </message>
+  <message>
+    <source>Thinking...</source>
+    <translation>Pensando...</translation>
   </message>
 </context>
 <context>
@@ -571,29 +594,6 @@ Ensure the engine matches your platform and CPU architecture.</source>
 
 El archivo del motor puede ser incompatible.
 Asegúrese de que el motor coincida con su plataforma y arquitectura de CPU.</translation>
-  </message>
-</context>
-<context>
-  <name>GameService</name>
-  <message>
-    <source>Draw</source>
-    <translation>Tablas</translation>
-  </message>
-  <message>
-    <source>White wins on time</source>
-    <translation>Ganan las blancas por tiempo</translation>
-  </message>
-  <message>
-    <source>Black wins on time</source>
-    <translation>Ganan las negras por tiempo</translation>
-  </message>
-  <message>
-    <source>Black wins</source>
-    <translation>Ganan las negras</translation>
-  </message>
-  <message>
-    <source>White wins</source>
-    <translation>Ganan las blancas</translation>
   </message>
 </context>
 <context>

@@ -27,19 +27,6 @@ class StatusBar(QStatusBar):
 
         self.show_engine_ponder()
 
-    def show_opening(self) -> None:
-        """Show name of current opening, or nothing if none found."""
-        position: Board = self._game.board_copy()
-        position.ep_square = None
-        opening_name: str | None = _openings().get(position.epd())
-
-        while opening_name is None and position.move_stack:
-            position.pop()
-            position.ep_square = None
-            opening_name = _openings().get(position.epd())
-
-        self._opening_label.setText(opening_name or "")
-
     def show_theme_name(self, theme_name: str) -> None:
         """Show `theme_name` as name of applied theme."""
         theme_caption: str = self.tr("Theme")
@@ -61,6 +48,20 @@ class StatusBar(QStatusBar):
         ponder_caption: str = self.tr("Engine ponder")
         self._engine_ponder_label.setEnabled(is_engine_loaded)
         self._engine_ponder_label.setText(f"{ponder_caption}: {ponder_state}")
+
+    @Slot()
+    def show_opening(self) -> None:
+        """Show name of current opening, or nothing if none found."""
+        position: Board = self._game.board_copy()
+        position.ep_square = None
+        opening_name: str | None = _openings().get(position.epd())
+
+        while opening_name is None and position.move_stack:
+            position.pop()
+            position.ep_square = None
+            opening_name = _openings().get(position.epd())
+
+        self._opening_label.setText(opening_name or "")
 
 
 @cache

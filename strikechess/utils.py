@@ -149,6 +149,21 @@ def show_warning(parent: QWidget | None, title: str, warning: str) -> None:
     QMessageBox.warning(parent, title, warning)
 
 
+def theme_style_sheet(file_name: str) -> str:
+    """Get style sheet of theme based on `file_name`."""
+    file_path: Path = root_path() / "assets" / "themes" / f"{file_name}.qss"
+
+    with open(file_path, encoding="utf-8") as theme_file:
+        return theme_file.read()
+
+
+def user_path() -> Path:
+    """Get path to user's app directory, ensuring it exists."""
+    user_directory: Path = Path.home() / ".StrikeChess"
+    user_directory.mkdir(exist_ok=True)
+    return user_directory
+
+
 def _tinted_pixmap(pixmap: QPixmap, color: QColor) -> QPixmap:
     """Get copy of `pixmap` with its shape painted in `color`."""
     tinted_pixmap: QPixmap = QPixmap(pixmap)

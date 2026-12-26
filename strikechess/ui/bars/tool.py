@@ -1,13 +1,20 @@
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QToolBar
 
-from strikechess.utils import create_tinted_icon
+from strikechess.utils import create_color_property, create_tinted_icon
 
 
 class ToolBar(QToolBar):
     """Immovable tool bar with visually separated buttons."""
 
+    disabled_icon_color: ClassVar[Property] = create_color_property("_disabled_icon_color")
+    icon_color: ClassVar[Property] = create_color_property("_icon_color")
+
     def __init__(self, main_window: MainWindow) -> None:
         super().__init__(main_window)
+
+        self._disabled_icon_color: QColor = QColor()
+        self._icon_color: QColor = QColor()
 
         self.setMovable(False)
         self.setWindowTitle(self.tr("Tool bar"))
@@ -40,7 +47,7 @@ class ToolBar(QToolBar):
             action: action.icon() for action in self.actions() if not action.isSeparator()
         }
 
-    def tint_icons(self, color: QColor, disabled_color: QColor) -> None:
-        """Tint icons in `color`, or in `disabled_color` if disabled."""
+    def tint_icons(self) -> None:
+        """Tint icons in colors of current theme."""
         for action, icon in self._icons.items():
-            action.setIcon(create_tinted_icon(icon, color, disabled_color))
+            action.setIcon(create_tinted_icon(icon, self._icon_color, self._disabled_icon_color))

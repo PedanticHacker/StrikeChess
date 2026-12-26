@@ -124,7 +124,7 @@ QLabel:disabled {
   qproperty-alignment: AlignTop;
 }
 
-#engineName, #humanName, #notifications {
+NameLabel, #notifications {
   background-color: #a5b69c;
   border: 1px solid #506f46;
   border-radius: 4px;
@@ -161,8 +161,6 @@ QLineEdit[invalid="true"] {
 QMainWindow {
   background-color: #95a88c;
   border: 1px solid #506f46;
-  qproperty-disabled_icon_color: #48583c;
-  qproperty-icon_color: #1c2913;
 }
 
 QMenu {
@@ -277,6 +275,8 @@ QToolBar {
   background-color: #95a88c;
   border-bottom: 1px solid #506f46;
   padding: 4px;
+  qproperty-disabled_icon_color: #48583c;
+  qproperty-icon_color: #1c2913;
   spacing: 4px;
 }
 
