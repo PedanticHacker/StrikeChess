@@ -202,7 +202,7 @@ class EngineService(QObject):
         except CancelledError:
             return
 
-        except EngineError:
+        except (EngineError, TimeoutError):
             if engine is self._engine:
                 self.error_occurred.emit()
 
