@@ -7,7 +7,7 @@ from strikechess.ui.engine import EngineAnalysis
 from strikechess.ui.sounds import SoundPlayer
 from strikechess.ui.table import TableModel, TableView
 from strikechess.ui.widgets import ChessClock, EvaluationBar, FenEditor, NameLabel, SvgBoard
-from strikechess.utils import ask_question
+from strikechess.utils import ask_question, player_names
 
 
 class GameplayArea(QWidget):
@@ -178,12 +178,7 @@ class GameplayArea(QWidget):
     @Slot()
     def show_player_names(self) -> None:
         """Show each player's name, or color if name is missing."""
-        engine_name: str = self._engine.name
-        human_name: str = self._settings.value("human", "name")
-        is_engine_white: bool = self._settings.value("engine", "is_white")
-
-        black_name: str = human_name if is_engine_white else engine_name
-        white_name: str = engine_name if is_engine_white else human_name
+        white_name, black_name = player_names(self._engine, self._settings)
 
         self._black_name_label.show_name(black_name or self.tr("Black"))
         self._white_name_label.show_name(white_name or self.tr("White"))

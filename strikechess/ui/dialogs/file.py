@@ -5,6 +5,7 @@ from PySide6.QtCore import QObject, Signal
 from strikechess.services import PgnService
 from strikechess.utils import (
     ask_question,
+    player_names,
     show_info,
     show_open_file_manager,
     show_save_file_manager,
@@ -73,12 +74,7 @@ class PgnFileDialog(QObject):
 
     def save_game(self) -> None:
         """Save current game as PGN file."""
-        engine_name: str = self._engine.name
-        human_name: str = self._settings.value("human", "name")
-        is_engine_white: bool = self._settings.value("engine", "is_white")
-
-        black_name: str = human_name if is_engine_white else engine_name
-        white_name: str = engine_name if is_engine_white else human_name
+        white_name, black_name = player_names(self._engine, self._settings)
 
         file_path: str | None = show_save_file_manager(
             self.parent(),

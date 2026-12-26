@@ -103,6 +103,16 @@ def is_valid_position(position: Board) -> bool:
     return True
 
 
+def player_names(engine: EngineService, settings: SettingsService) -> tuple[str, str]:
+    """Get names of White and Black based on `engine` and `settings`."""
+    human_name: str = settings.value("human", "name")
+
+    if settings.value("engine", "is_white"):
+        return engine.name, human_name
+
+    return human_name, engine.name
+
+
 def root_path() -> Path:
     """Get path to app root directory."""
     return Path(__file__).parent
