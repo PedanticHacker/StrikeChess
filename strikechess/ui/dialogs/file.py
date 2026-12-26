@@ -12,8 +12,8 @@ from strikechess.utils import (
 )
 
 
-class PgnFiles(QObject):
-    """Loading and saving games as PGN files."""
+class PgnFileDialog(QObject):
+    """Dialog for loading and saving games as PGN files."""
 
     game_loaded: ClassVar[Signal] = Signal()
 

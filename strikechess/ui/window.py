@@ -4,11 +4,10 @@ from PySide6.QtWidgets import QDialog, QMainWindow, QMessageBox
 from strikechess import __version__
 from strikechess.services import EngineService, GameService
 from strikechess.ui.bars import MenuBar, StatusBar, ToolBar
-from strikechess.ui.dialogs import SettingsDialog
+from strikechess.ui.dialogs import PgnFileDialog, SettingsDialog
 from strikechess.ui.engine import EngineLoader
 from strikechess.ui.gameplay import GameplayArea
 from strikechess.ui.menus import LanguageMenu, ThemeMenu
-from strikechess.ui.pgn import PgnFiles
 from strikechess.utils import ask_question, create_action, create_svg_icon, theme_style_sheet
 
 
@@ -132,7 +131,7 @@ class MainWindow(QMainWindow):
         self._gameplay_area.position_shown.connect(self._status_bar.show_opening)
         self._gameplay_area.state_changed.connect(self.update_actions)
 
-        self._pgn_files.game_loaded.connect(self._gameplay_area.reset_ui_state)
+        self._pgn_file_dialog.game_loaded.connect(self._gameplay_area.reset_ui_state)
 
         self._theme_menu.theme_selected.connect(self.apply_theme)
 
@@ -160,7 +159,7 @@ class MainWindow(QMainWindow):
             status_tip=self.tr("Shows the file manager to select and load an engine."),
         )
         self.load_from_pgn_action: QAction = create_action(
-            handler=self._pgn_files.load_game,
+            handler=self._pgn_file_dialog.load_game,
             icon=create_svg_icon("load-from-pgn"),
             name=self.tr("Load from PGN file..."),
             shortcut="Ctrl+O",
@@ -188,7 +187,7 @@ class MainWindow(QMainWindow):
             status_tip=self.tr("Quits the app by closing the main window."),
         )
         self.save_as_pgn_action: QAction = create_action(
-            handler=self._pgn_files.save_game,
+            handler=self._pgn_file_dialog.save_game,
             icon=create_svg_icon("save-as-pgn"),
             name=self.tr("Save as PGN file..."),
             shortcut="Ctrl+S",
@@ -224,18 +223,18 @@ class MainWindow(QMainWindow):
         )
 
     def _create_handlers(self) -> None:
-        """Create PGN file and engine loading handlers."""
-        self._pgn_files: PgnFiles = PgnFiles(
-            self,
-            self._game,
-            self._engine,
-            self._settings,
-        )
-
+        """Create engine loader and PGN file dialog."""
         self._engine_loader: EngineLoader = EngineLoader(
             self,
             self._engine,
             self._gameplay_area.engine_analysis,
+        )
+
+        self._pgn_file_dialog: PgnFileDialog = PgnFileDialog(
+            self,
+            self._game,
+            self._engine,
+            self._settings,
         )
 
     def _create_menu_bar(self) -> None:

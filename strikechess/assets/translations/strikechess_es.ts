@@ -268,7 +268,7 @@ Apply the FEN anyway?</source>
   </message>
 </context>
 <context>
-  <name>PgnFiles</name>
+  <name>PgnFileDialog</name>
   <message>
     <source>Load Game</source>
     <translation>Cargar partida</translation>
