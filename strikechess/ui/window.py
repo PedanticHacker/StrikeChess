@@ -1,4 +1,4 @@
-from PySide6.QtCore import Slot
+from PySide6.QtCore import Qt, Slot
 from PySide6.QtWidgets import QDialog, QMainWindow, QMessageBox
 
 from strikechess import __version__
@@ -117,8 +117,9 @@ class MainWindow(QMainWindow):
             event.ignore()
 
     def wheelEvent(self, event: QWheelEvent) -> None:
-        """Select previous or next move on wheel scrolling."""
-        self._gameplay_area.select_move_by_scrolling(event.angleDelta().y())
+        """Select previous or next move while user is scrolling."""
+        if event.phase() != Qt.ScrollPhase.ScrollMomentum:
+            self._gameplay_area.select_move_by_scrolling(event)
 
     def _connect_signals_to_slots(self) -> None:
         """Connect engine, game, and theme signals to slots."""

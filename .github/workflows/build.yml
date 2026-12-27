@@ -65,6 +65,8 @@ jobs:
             libdbus-1-3 \
             libegl1 \
             libpulse0 \
+            libva-drm2 \
+            libva2 \
             libxcb-cursor0 \
             libxcb-icccm4 \
             libxcb-keysyms1 \

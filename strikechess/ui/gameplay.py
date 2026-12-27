@@ -95,9 +95,9 @@ class GameplayArea(QWidget):
         """Place human at bottom and engine at top."""
         self._orient_widgets(not self._settings.value("engine", "is_white"))
 
-    def select_move_by_scrolling(self, scrolling_step: int) -> None:
-        """Select previous or next move based on `scrolling_step`."""
-        self._table_view.select_move_by_scrolling(scrolling_step)
+    def select_move_by_scrolling(self, event: QWheelEvent) -> None:
+        """Select previous or next move based on `event`."""
+        self._table_view.select_move_by_scrolling(event)
 
     @Slot(str)
     def apply_validated_fen(self, fen: str) -> None:

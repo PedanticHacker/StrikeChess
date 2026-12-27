@@ -15,7 +15,7 @@ A chess app with Stockfish 19, 4 languages, 8 themes, 32 time controls, and 3500
 - **Real-time analysis** → evaluation bar, move arrows, and principal variation
 - **PGN support** → load and save games
 - **FEN editor** → type a FEN or double-click to paste one, then press `Enter`
-- **Move history** → navigate with arrow keys, mouse wheel, or click
+- **Move history** → navigate with left/right arrow keys, mouse wheel, or click
 - **Drag-and-drop** → smooth piece movement with slide-back animation
 - **Sound effects** → distinct sounds for moves, captures, checks, castling, promotion, and game over
 - **4 languages** → German, English, Spanish, and Italian

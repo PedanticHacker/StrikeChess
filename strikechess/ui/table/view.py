@@ -1,6 +1,7 @@
 from PySide6.QtCore import QModelIndex, Qt, QTimer, Signal, Slot
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableView
 
+ScrollingDistancePerMove: Final[int] = 40
 ScrollingThrottleIntervalInMilliseconds: Final[int] = 180
 
 
@@ -11,6 +12,8 @@ class TableView(QTableView):
 
     def __init__(self, table_model: TableModel) -> None:
         super().__init__()
+
+        self._scrolling_distance: int = 0
 
         self._scrolling_throttle_timer: QTimer = QTimer(self)
         self._scrolling_throttle_timer.setInterval(ScrollingThrottleIntervalInMilliseconds)
@@ -83,21 +86,26 @@ class TableView(QTableView):
         if next_model_index.isValid():
             self.setCurrentIndex(next_model_index)
 
-    def select_move_by_scrolling(self, scrolling_step: int) -> None:
-        """Select previous or next move based on `scrolling_step`."""
+    def select_move_by_scrolling(self, event: QWheelEvent) -> None:
+        """Select previous or next move based on `event`."""
+        if event.isBeginEvent():
+            self._scrolling_distance = 0
+
         if self._scrolling_throttle_timer.isActive():
             return
 
-        if scrolling_step > 0:
+        self._scrolling_distance += event.angleDelta().y()
+
+        if abs(self._scrolling_distance) < ScrollingDistancePerMove:
+            return
+
+        if self._scrolling_distance > 0:
             self.select_previous_move()
-        elif scrolling_step < 0:
+        else:
             self.select_next_move()
 
+        self._scrolling_distance = 0
         self._scrolling_throttle_timer.start()
-
-    def focusInEvent(self, event: QFocusEvent) -> None:
-        """Ignore focus-in event to prevent automatic move selection."""
-        event.ignore()
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         """Select move using left/right arrow keys."""
@@ -106,7 +114,11 @@ class TableView(QTableView):
         elif event.key() == Qt.Key.Key_Right:
             self.select_next_move()
         else:
-            super().keyPressEvent(event)
+            event.ignore()
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        """Ignore `event` to prevent scrolling without selection."""
+        event.ignore()
 
     @Slot()
     def send_selected_move(self) -> None:
