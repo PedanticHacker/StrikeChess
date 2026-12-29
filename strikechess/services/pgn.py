@@ -2,66 +2,64 @@ import re
 from datetime import datetime
 
 from chess.pgn import FileExporter, Game as PgnGame, read_game
-from PySide6.QtWidgets import QApplication
 
-from strikechess.utils import is_valid_position
+from strikechess.services.game import GameRecord, Position
 
 
-class PgnService:
-    """Portable Game Notation (PGN) file loading and saving."""
+class InvalidGameError(ValueError):
+    """PGN file has game that cannot be loaded."""
 
-    def load_game(self, file_path: str, game: GameService) -> None:
-        """Load game from PGN file at `file_path` into `game`."""
+
+class NoGameError(ValueError):
+    """PGN file has no game."""
+
+
+class PgnReader:
+    """Reading game from Portable Game Notation (PGN) file."""
+
+    def read(self, file_path: str) -> GameRecord:
+        """Read game from PGN file at `file_path`."""
         with open(file_path, encoding="utf-8", errors="replace") as game_file:
             pgn_game: PgnGame = read_game(game_file) or PgnGame()
 
         if not pgn_game.mainline_moves() and "FEN" not in pgn_game.headers:
-            raise ValueError(
-                QApplication.translate(
-                    "PgnService",
-                    "Cannot load the game.\n\n"
-                    "No valid PGN game was found.\n"
-                    "Try selecting a different PGN file.",
-                )
-            )
+            raise NoGameError
 
-        if pgn_game.errors or not is_valid_position(pgn_game.board()):
-            raise ValueError(
-                QApplication.translate(
-                    "PgnService",
-                    "Cannot load the game.\n\n"
-                    "The PGN content might be invalid.\n"
-                    "Check whether your PGN file is corrupted or incomplete.",
-                )
-            )
+        if pgn_game.errors or not self._is_supported(pgn_game.board()):
+            raise InvalidGameError
 
-        game.load(
+        result: str = pgn_game.headers.get("Result", "*")
+
+        return GameRecord(
             fen=pgn_game.board().fen(),
-            moves=list(pgn_game.mainline_moves()),
-            result=pgn_game.headers.get("Result", "*"),
+            moves=tuple(pgn_game.mainline_moves()),
+            result=result if result in ("0-1", "1-0", "1/2-1/2") else "*",
         )
 
-    def save_game(
-        self,
-        file_path: str,
-        game: GameService,
-        white_name: str,
-        black_name: str,
-    ) -> None:
-        """Save `game` to PGN file at `file_path` with player names."""
+    def _is_supported(self, board: Board) -> bool:
+        """Return True if `board` is for standard chess and valid."""
+        is_standard_chess: bool = board.uci_variant == "chess" and not board.chess960
+        return is_standard_chess and Position.from_fen(board.fen()) is not None
+
+
+class PgnWriter:
+    """Writing game to Portable Game Notation (PGN) file."""
+
+    def write(self, file_path: str, game_record: GameRecord) -> None:
+        """Write `game_record` to PGN file at `file_path`."""
         headers: dict[str, str] = {
             "Event": "StrikeChess Game",
             "Site": "?",
             "Date": datetime.now().strftime("%Y.%m.%d"),
             "Round": "1",
-            "White": white_name,
-            "Black": black_name,
-            "Result": game.result,
+            "White": game_record.white_name,
+            "Black": game_record.black_name,
+            "Result": game_record.result,
         }
 
         pgn_game: PgnGame = PgnGame(headers)
-        pgn_game.setup(game.root_fen)
-        pgn_game.add_line(game.move_stack)
+        pgn_game.setup(game_record.fen)
+        pgn_game.add_line(game_record.moves)
 
         with open(file_path, encoding="utf-8", mode="w", newline="\n") as game_file:
             pgn_game.accept(FileExporter(game_file))

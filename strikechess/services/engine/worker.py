@@ -1,0 +1,71 @@
+from concurrent.futures import CancelledError
+from dataclasses import dataclass
+from functools import partial
+
+from chess.engine import EngineError
+from PySide6.QtCore import QObject, QThreadPool, Signal, Slot
+
+
+@dataclass(frozen=True)
+class EngineTask:
+    """Position for engine to work on and game it belongs to."""
+
+    game_identity: object
+    position: Position
+    limit: Limit | None = None
+
+    @classmethod
+    def from_game(cls, game: Game, limit: Limit | None = None) -> Self:
+        """Create task from current position of `game` and `limit`."""
+        return cls(game.identity, game.position.copy(), limit)
+
+
+class EngineWorker(QObject):
+    """Engine work that is done in background."""
+
+    started: ClassVar[Signal] = Signal()
+    stopped: ClassVar[Signal] = Signal()
+
+    def __init__(self, engine: Engine) -> None:
+        super().__init__()
+
+        self._engine: Engine = engine
+
+        self.is_active: bool = False
+
+        self._engine.unloaded.connect(self.stop)
+
+    def start(self, engine_task: EngineTask) -> None:
+        """Start working on `engine_task` in background."""
+        self.is_active = True
+        QThreadPool.globalInstance().start(partial(self._run, engine_task))
+        self.started.emit()
+
+    @Slot()
+    def stop(self) -> None:
+        """Stop working if active."""
+        if not self.is_active:
+            return
+
+        self.is_active = False
+        self.stopped.emit()
+
+    def _run(self, engine_task: EngineTask) -> None:
+        """Run work on `engine_task` and report any engine error."""
+        uci_engine: SimpleEngine | None = self._engine.uci_engine
+
+        if uci_engine is None or not self.is_active:
+            return
+
+        try:
+            self._work(uci_engine, engine_task)
+
+        except CancelledError:
+            return
+
+        except (EngineError, TimeoutError):
+            self._engine.report_failure(uci_engine)
+
+    def _work(self, uci_engine: SimpleEngine, engine_task: EngineTask) -> None:
+        """Have `uci_engine` work on `engine_task`."""
+        raise NotImplementedError

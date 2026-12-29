@@ -1,73 +1,89 @@
-import json
-from functools import cache
-
 from PySide6.QtCore import Slot
 from PySide6.QtWidgets import QLabel, QStatusBar
 
-from strikechess.utils import root_path
+from strikechess.ui.themes import Themes
 
 
-class StatusBar(QStatusBar):
-    """Status bar for opening, theme, and engine ponder."""
+class EnginePonderLabel(QLabel):
+    """Label showing whether engine ponder is enabled."""
 
-    def __init__(self, game: GameService, engine: EngineService, settings: SettingsService) -> None:
+    def __init__(self, engine: Engine, settings: SettingsService) -> None:
         super().__init__()
 
-        self._engine: EngineService = engine
-        self._game: GameService = game
+        self._engine: Engine = engine
         self._settings: SettingsService = settings
 
-        self._engine_ponder_label: QLabel = QLabel()
-        self._opening_label: QLabel = QLabel()
-        self._theme_name_label: QLabel = QLabel()
+        self._engine.loaded.connect(self.show_state)
+        self._engine.unloaded.connect(self.show_state)
 
-        self.addWidget(self._opening_label)
-        self.addPermanentWidget(self._theme_name_label)
-        self.addPermanentWidget(self._engine_ponder_label)
+        self._settings.engine_changed.connect(self.show_state)
 
-        self.show_engine_ponder()
-
-    def show_theme_name(self, theme_name: str) -> None:
-        """Show `theme_name` as name of applied theme."""
-        theme_caption: str = self.tr("Theme")
-        self._theme_name_label.setText(f"{theme_caption}: {theme_name}")
+        self.show_state()
 
     @Slot()
-    def show_engine_ponder(self) -> None:
-        """Show engine ponder state, unavailable without engine."""
-        is_engine_loaded: bool = self._engine.is_loaded()
-        is_ponder_enabled: bool = self._settings.value("engine", "is_ponder_enabled")
-
-        if not is_engine_loaded:
+    def show_state(self) -> None:
+        """Show state of engine ponder, unavailable without engine."""
+        if not self._engine.is_loaded():
             ponder_state: str = self.tr("(unavailable)")
-        elif is_ponder_enabled:
+        elif self._settings.engine.is_ponder_enabled:
             ponder_state = self.tr("Enabled")
         else:
             ponder_state = self.tr("Disabled")
 
         ponder_caption: str = self.tr("Engine ponder")
-        self._engine_ponder_label.setEnabled(is_engine_loaded)
-        self._engine_ponder_label.setText(f"{ponder_caption}: {ponder_state}")
+        self.setEnabled(self._engine.is_loaded())
+        self.setText(f"{ponder_caption}: {ponder_state}")
+
+
+class OpeningLabel(QLabel):
+    """Label showing name of opening."""
+
+    def __init__(self, game: Game, opening_book: OpeningBook) -> None:
+        super().__init__()
+
+        self._game: Game = game
+        self._opening_book: OpeningBook = opening_book
+
+        self._game.position_changed.connect(self.show_opening)
 
     @Slot()
     def show_opening(self) -> None:
         """Show name of current opening, or nothing if none found."""
-        position: Board = self._game.board_copy()
-        position.ep_square = None
-        opening_name: str | None = _openings().get(position.epd())
-
-        while opening_name is None and position.move_stack:
-            position.pop()
-            position.ep_square = None
-            opening_name = _openings().get(position.epd())
-
-        self._opening_label.setText(opening_name or "")
+        self.setText(self._opening_book.find_name(self._game.position))
 
 
-@cache
-def _openings() -> dict[str, str]:
-    """Load openings from openings.json file."""
-    file_path: Path = root_path() / "assets" / "openings.json"
+class ThemeLabel(QLabel):
+    """Label showing name of applied theme."""
 
-    with open(file_path, encoding="utf-8") as openings_file:
-        return json.load(openings_file)
+    def __init__(self, settings: SettingsService) -> None:
+        super().__init__()
+
+        self._settings: SettingsService = settings
+
+        self._settings.theme_changed.connect(self.show_theme)
+
+        self.show_theme()
+
+    @Slot()
+    def show_theme(self) -> None:
+        """Show translated name of applied theme."""
+        theme: Theme = Themes[self._settings.ui.theme]
+        theme_caption: str = self.tr("Theme")
+        self.setText(f"{theme_caption}: {theme.translated_name}")
+
+
+class StatusBar(QStatusBar):
+    """Status bar for opening, theme, and engine ponder."""
+
+    def __init__(
+        self,
+        game: Game,
+        engine: Engine,
+        opening_book: OpeningBook,
+        settings: SettingsService,
+    ) -> None:
+        super().__init__()
+
+        self.addWidget(OpeningLabel(game, opening_book))
+        self.addPermanentWidget(ThemeLabel(settings))
+        self.addPermanentWidget(EnginePonderLabel(engine, settings))

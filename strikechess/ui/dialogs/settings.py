@@ -1,4 +1,4 @@
-from PySide6.QtCore import Slot
+from PySide6.QtCore import Signal, Slot
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -11,8 +11,178 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from strikechess.services.settings import ClockSettings, EngineSettings, HumanSettings
+
 Cancel: Final[QDialogButtonBox.StandardButton] = QDialogButtonBox.StandardButton.Cancel
 Save: Final[QDialogButtonBox.StandardButton] = QDialogButtonBox.StandardButton.Save
+
+
+class ValueComboBox(QComboBox):
+    """Drop-down list with value behind each item."""
+
+    def __init__(self, items: dict[str, float], value: float) -> None:
+        super().__init__()
+
+        self._initial_value: float = value
+
+        for text, item_value in items.items():
+            self.addItem(text, item_value)
+
+        self.setCurrentIndex(self.findData(value))
+
+    def value(self) -> float:
+        """Get value of selected item, or initial one if none is."""
+        return self._initial_value if self.currentIndex() == -1 else self.currentData()
+
+
+class SettingsGroup(QGroupBox):
+    """Group of related settings."""
+
+    edited: ClassVar[Signal] = Signal()
+
+    def settings(self) -> Any:
+        """Get settings as they are in widgets."""
+        raise NotImplementedError
+
+
+class EngineGroup(SettingsGroup):
+    """Group with color, ponder, and strength of engine."""
+
+    color_changed: ClassVar[Signal] = Signal(bool)
+
+    def __init__(self, engine_settings: EngineSettings) -> None:
+        super().__init__()
+
+        self._black: QRadioButton = QRadioButton(self.tr("Black"))
+        self._black.setChecked(not engine_settings.is_white)
+
+        self._white: QRadioButton = QRadioButton(self.tr("White"))
+        self._white.setChecked(engine_settings.is_white)
+
+        self._ponder: QCheckBox = QCheckBox(self.tr("Ponder"))
+        self._ponder.setChecked(engine_settings.is_ponder_enabled)
+
+        self._strength: QCheckBox = QCheckBox(self.tr("Limit strength"))
+        self._strength.setChecked(engine_settings.is_strength_limited)
+
+        self._elo: ValueComboBox = ValueComboBox(
+            {
+                self.tr("Novice"): 1400,
+                self.tr("Junior"): 1600,
+                self.tr("Club Player"): 1800,
+                self.tr("Expert"): 2000,
+                self.tr("Candidate Master"): 2200,
+                self.tr("FIDE Master"): 2300,
+                self.tr("International Master"): 2400,
+                self.tr("Grandmaster"): 2500,
+                self.tr("Super Grandmaster"): 2700,
+            },
+            engine_settings.elo,
+        )
+        self._elo.setEnabled(engine_settings.is_strength_limited)
+
+        self._elo.currentIndexChanged.connect(self.edited)
+        self._ponder.toggled.connect(self.edited)
+        self._strength.toggled.connect(self._elo.setEnabled)
+        self._strength.toggled.connect(self.edited)
+        self._white.toggled.connect(self.color_changed)
+        self._white.toggled.connect(self.edited)
+
+        self._set_vertical_layout()
+        self.setTitle(self.tr("Engine"))
+
+    def settings(self) -> EngineSettings:
+        """Get engine settings as they are in widgets."""
+        return EngineSettings(
+            elo=self._elo.value(),
+            is_ponder_enabled=self._ponder.isChecked(),
+            is_strength_limited=self._strength.isChecked(),
+            is_white=self._white.isChecked(),
+        )
+
+    def _set_vertical_layout(self) -> None:
+        """Set layout with spacing between unrelated widgets."""
+        vertical_layout: QVBoxLayout = QVBoxLayout()
+        vertical_layout.addWidget(self._white)
+        vertical_layout.addWidget(self._black)
+        vertical_layout.addSpacing(12)
+        vertical_layout.addWidget(self._ponder)
+        vertical_layout.addSpacing(12)
+        vertical_layout.addWidget(self._strength)
+        vertical_layout.addWidget(self._elo)
+        self.setLayout(vertical_layout)
+
+
+class HumanNameGroup(SettingsGroup):
+    """Group with name of human."""
+
+    def __init__(self, human_settings: HumanSettings, is_engine_white: bool) -> None:
+        super().__init__()
+
+        self._name: QLineEdit = QLineEdit(human_settings.name)
+        self._name.textChanged.connect(self.edited)
+
+        self.show_human_color(is_engine_white)
+
+        vertical_layout: QVBoxLayout = QVBoxLayout()
+        vertical_layout.addWidget(self._name)
+        self.setLayout(vertical_layout)
+
+        self.setTitle(self.tr("Human name"))
+
+    def settings(self) -> HumanSettings:
+        """Get human settings as they are in widgets."""
+        return HumanSettings(name=" ".join(self._name.text().split()))
+
+    @Slot(bool)
+    def show_human_color(self, is_engine_white: bool) -> None:
+        """Show color as name placeholder based on `is_engine_white`."""
+        human_color: str = self.tr("Black") if is_engine_white else self.tr("White")
+        self._name.setPlaceholderText(human_color)
+
+
+class TimeControlGroup(SettingsGroup):
+    """Group with time and increment of clocks."""
+
+    def __init__(self, clock_settings: ClockSettings) -> None:
+        super().__init__()
+
+        self._increment: ValueComboBox = ValueComboBox(
+            {
+                self.tr("0 seconds"): 0.0,
+                self.tr("6 seconds"): 6.0,
+                self.tr("12 seconds"): 12.0,
+                self.tr("30 seconds"): 30.0,
+            },
+            clock_settings.increment,
+        )
+        self._increment.currentIndexChanged.connect(self.edited)
+
+        self._time: ValueComboBox = ValueComboBox(
+            {
+                self.tr("1 minute"): 60.0,
+                self.tr("3 minutes"): 180.0,
+                self.tr("5 minutes"): 300.0,
+                self.tr("10 minutes"): 600.0,
+                self.tr("20 minutes"): 1200.0,
+                self.tr("30 minutes"): 1800.0,
+                self.tr("1 hour"): 3600.0,
+                self.tr("2 hours"): 7200.0,
+            },
+            clock_settings.time,
+        )
+        self._time.currentIndexChanged.connect(self.edited)
+
+        horizontal_layout: QHBoxLayout = QHBoxLayout()
+        horizontal_layout.addWidget(self._time)
+        horizontal_layout.addWidget(self._increment)
+        self.setLayout(horizontal_layout)
+
+        self.setTitle(self.tr("Time control"))
+
+    def settings(self) -> ClockSettings:
+        """Get clock settings as they are in widgets."""
+        return ClockSettings(increment=self._increment.value(), time=self._time.value())
 
 
 class SettingsDialog(QDialog):
@@ -23,169 +193,58 @@ class SettingsDialog(QDialog):
 
         self._settings: SettingsService = settings
 
-        self._create_groups()
-        self._create_widgets()
+        self.engine_group: EngineGroup = EngineGroup(self._settings.engine)
+        self.human_name_group: HumanNameGroup = HumanNameGroup(
+            self._settings.human,
+            self._settings.engine.is_white,
+        )
+        self.time_control_group: TimeControlGroup = TimeControlGroup(self._settings.clock)
 
         self._button_box: QDialogButtonBox = QDialogButtonBox(Save | Cancel)
         self._button_box.button(Save).setDisabled(True)
 
-        self._initial_settings: dict[tuple[str, str], Any] = self._current_settings()
+        self._initial_sections: dict[str, Any] = self._sections()
 
         self._set_vertical_layout()
         self._connect_signals_to_slots()
 
         self.setWindowTitle(self.tr("Settings"))
 
-    def disable_engine_group(self) -> None:
-        """Disable all settings in engine group."""
-        self._engine_group.setDisabled(True)
-
-    def disable_human_name_group(self) -> None:
-        """Disable setting in human name group."""
-        self._human_name_group.setDisabled(True)
-
-    def disable_time_control_group(self) -> None:
-        """Disable all settings in time control group."""
-        self._time_control_group.setDisabled(True)
-
     @Slot()
     def enable_saving(self) -> None:
         """Enable Save button only if any setting is edited."""
-        self._button_box.button(Save).setEnabled(self._is_edited())
+        self._button_box.button(Save).setEnabled(self._sections() != self._initial_sections)
 
     @Slot()
     def save(self) -> None:
         """Save edited settings."""
-        for (section, key), value in self._current_settings().items():
-            self._settings.set_value(section, key, value)
+        self._settings.update(**self._sections())
 
-    @Slot(bool)
-    def show_human_color(self, is_engine_white: bool) -> None:
-        """Show color as name placeholder based on `is_engine_white`."""
-        human_color: str = self.tr("Black") if is_engine_white else self.tr("White")
-        self._human_name.setPlaceholderText(human_color)
-
-    def _create_groups(self) -> None:
-        """Create group boxes for related settings."""
-        self._engine_group: QGroupBox = QGroupBox(self.tr("Engine"))
-        self._human_name_group: QGroupBox = QGroupBox(self.tr("Human name"))
-        self._time_control_group: QGroupBox = QGroupBox(self.tr("Time control"))
-
-    def _create_widgets(self) -> None:
-        """Create widgets for human name, engine, and time control."""
-        clock_increment_setting: float = self._settings.value("clock", "increment")
-        clock_time_setting: float = self._settings.value("clock", "time")
-        engine_elo_setting: int = self._settings.value("engine", "elo")
-        human_name_setting: str = self._settings.value("human", "name")
-        is_engine_white: bool = self._settings.value("engine", "is_white")
-        is_ponder_enabled: bool = self._settings.value("engine", "is_ponder_enabled")
-        is_strength_limited: bool = self._settings.value("engine", "is_strength_limited")
-
-        self._human_name: QLineEdit = QLineEdit(human_name_setting)
-        self.show_human_color(is_engine_white)
-
-        self._engine_black: QRadioButton = QRadioButton(self.tr("Black"))
-        self._engine_black.setChecked(not is_engine_white)
-
-        self._engine_white: QRadioButton = QRadioButton(self.tr("White"))
-        self._engine_white.setChecked(is_engine_white)
-
-        self._engine_ponder: QCheckBox = QCheckBox(self.tr("Ponder"))
-        self._engine_ponder.setChecked(is_ponder_enabled)
-
-        self._engine_strength: QCheckBox = QCheckBox(self.tr("Limit strength"))
-        self._engine_strength.setChecked(is_strength_limited)
-
-        self._engine_elo: QComboBox = QComboBox()
-        self._engine_elo.addItem(self.tr("Novice"), 1400)
-        self._engine_elo.addItem(self.tr("Junior"), 1600)
-        self._engine_elo.addItem(self.tr("Club Player"), 1800)
-        self._engine_elo.addItem(self.tr("Expert"), 2000)
-        self._engine_elo.addItem(self.tr("Candidate Master"), 2200)
-        self._engine_elo.addItem(self.tr("FIDE Master"), 2300)
-        self._engine_elo.addItem(self.tr("International Master"), 2400)
-        self._engine_elo.addItem(self.tr("Grandmaster"), 2500)
-        self._engine_elo.addItem(self.tr("Super Grandmaster"), 2700)
-        self._engine_elo.setEnabled(self._engine_strength.isChecked())
-        self._engine_elo.setCurrentIndex(self._engine_elo.findData(engine_elo_setting))
-
-        self._clock_time: QComboBox = QComboBox()
-        self._clock_time.addItem(self.tr("1 minute"), 60.0)
-        self._clock_time.addItem(self.tr("3 minutes"), 180.0)
-        self._clock_time.addItem(self.tr("5 minutes"), 300.0)
-        self._clock_time.addItem(self.tr("10 minutes"), 600.0)
-        self._clock_time.addItem(self.tr("20 minutes"), 1200.0)
-        self._clock_time.addItem(self.tr("30 minutes"), 1800.0)
-        self._clock_time.addItem(self.tr("1 hour"), 3600.0)
-        self._clock_time.addItem(self.tr("2 hours"), 7200.0)
-        self._clock_time.setCurrentIndex(self._clock_time.findData(clock_time_setting))
-
-        self._clock_increment: QComboBox = QComboBox()
-        self._clock_increment.addItem(self.tr("0 seconds"), 0.0)
-        self._clock_increment.addItem(self.tr("6 seconds"), 6.0)
-        self._clock_increment.addItem(self.tr("12 seconds"), 12.0)
-        self._clock_increment.addItem(self.tr("30 seconds"), 30.0)
-        self._clock_increment.setCurrentIndex(self._clock_increment.findData(clock_increment_setting))
-
-    def _current_settings(self) -> dict[tuple[str, str], Any]:
-        """Get current settings from widgets."""
+    def _sections(self) -> dict[str, Any]:
+        """Get sections of settings from their groups."""
         return {
-            ("clock", "increment"): self._clock_increment.currentData(),
-            ("clock", "time"): self._clock_time.currentData(),
-            ("engine", "elo"): self._engine_elo.currentData(),
-            ("engine", "is_ponder_enabled"): self._engine_ponder.isChecked(),
-            ("engine", "is_strength_limited"): self._engine_strength.isChecked(),
-            ("engine", "is_white"): self._engine_white.isChecked(),
-            ("human", "name"): " ".join(self._human_name.text().split()),
+            "clock": self.time_control_group.settings(),
+            "engine": self.engine_group.settings(),
+            "human": self.human_name_group.settings(),
         }
 
     def _set_vertical_layout(self) -> None:
         """Set dialog layout, stacking groups and buttons vertically."""
-        human_name_layout: QVBoxLayout = QVBoxLayout()
-        human_name_layout.addWidget(self._human_name)
-        self._human_name_group.setLayout(human_name_layout)
-
-        engine_layout: QVBoxLayout = QVBoxLayout()
-        engine_layout.addWidget(self._engine_white)
-        engine_layout.addWidget(self._engine_black)
-        engine_layout.addSpacing(12)
-        engine_layout.addWidget(self._engine_ponder)
-        engine_layout.addSpacing(12)
-        engine_layout.addWidget(self._engine_strength)
-        engine_layout.addWidget(self._engine_elo)
-        self._engine_group.setLayout(engine_layout)
-
-        time_control_layout: QHBoxLayout = QHBoxLayout()
-        time_control_layout.addWidget(self._clock_time)
-        time_control_layout.addWidget(self._clock_increment)
-        self._time_control_group.setLayout(time_control_layout)
-
         vertical_layout: QVBoxLayout = QVBoxLayout()
-        vertical_layout.addWidget(self._human_name_group)
-        vertical_layout.addWidget(self._engine_group)
-        vertical_layout.addWidget(self._time_control_group)
+        vertical_layout.addWidget(self.human_name_group)
+        vertical_layout.addWidget(self.engine_group)
+        vertical_layout.addWidget(self.time_control_group)
         vertical_layout.addWidget(self._button_box)
         self.setLayout(vertical_layout)
 
     def _connect_signals_to_slots(self) -> None:
-        """Connect dialog, button, and widget signals to slots."""
+        """Connect dialog, button, and group signals to slots."""
         self.accepted.connect(self.save)
 
         self._button_box.accepted.connect(self.accept)
         self._button_box.rejected.connect(self.reject)
 
-        self._clock_increment.currentIndexChanged.connect(self.enable_saving)
-        self._clock_time.currentIndexChanged.connect(self.enable_saving)
-
-        self._engine_elo.currentIndexChanged.connect(self.enable_saving)
-        self._engine_ponder.toggled.connect(self.enable_saving)
-        self._engine_strength.toggled.connect(self._engine_elo.setEnabled)
-        self._engine_strength.toggled.connect(self.enable_saving)
-        self._engine_white.toggled.connect(self.enable_saving)
-        self._engine_white.toggled.connect(self.show_human_color)
-
-        self._human_name.textChanged.connect(self.enable_saving)
-
-    def _is_edited(self) -> bool:
-        """Return True if any setting is edited."""
-        return self._current_settings() != self._initial_settings
+        self.engine_group.color_changed.connect(self.human_name_group.show_human_color)
+        self.engine_group.edited.connect(self.enable_saving)
+        self.human_name_group.edited.connect(self.enable_saving)
+        self.time_control_group.edited.connect(self.enable_saving)

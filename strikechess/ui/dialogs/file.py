@@ -1,115 +1,35 @@
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal
-
-from strikechess.services import PgnService
-from strikechess.utils import (
-    ask_question,
-    player_names,
-    show_info,
-    show_open_file_manager,
-    show_save_file_manager,
-    show_warning,
-)
+from PySide6.QtWidgets import QFileDialog
 
 
-class PgnFileDialog(QObject):
-    """Dialog for loading and saving games as PGN files."""
+class FileManager:
+    """File manager of operating system for selecting files."""
 
-    game_loaded: ClassVar[Signal] = Signal()
+    def __init__(self, parent: QWidget) -> None:
+        self._parent: QWidget = parent
 
-    def __init__(
+    def select_to_open(self, caption: str, file_filter: str) -> str | None:
+        """Show file manager to open file and return selected path."""
+        file_path, _ = QFileDialog.getOpenFileName(
+            parent=self._parent,
+            caption=caption,
+            dir=str(Path.home()),
+            filter=file_filter,
+        )
+        return file_path or None
+
+    def select_to_save(
         self,
-        parent: QWidget,
-        game: GameService,
-        engine: EngineService,
-        settings: SettingsService,
-    ) -> None:
-        super().__init__(parent)
-
-        self._engine: EngineService = engine
-        self._game: GameService = game
-        self._pgn: PgnService = PgnService()
-        self._settings: SettingsService = settings
-
-    def load_game(self) -> None:
-        """Load game from PGN file, prompt if game is in progress."""
-        if self._game.is_in_progress():
-            if not ask_question(
-                self.parent(),
-                self.tr("Load Game"),
-                self.tr("You will lose the current game.\nLoad a game from a PGN file anyway?"),
-            ):
-                return
-
-        file_path: str | None = show_open_file_manager(
-            self.parent(),
-            self.tr("Load Game"),
-            self.tr("PGN file (*.pgn)"),
+        caption: str,
+        file_filter: str,
+        suggested_name: str,
+    ) -> str | None:
+        """Show file manager to save file and return selected path."""
+        file_path, _ = QFileDialog.getSaveFileName(
+            parent=self._parent,
+            caption=caption,
+            dir=str(Path.home() / suggested_name),
+            filter=file_filter,
         )
-
-        if file_path is None:
-            return
-
-        try:
-            self._pgn.load_game(file_path, self._game)
-
-        except OSError:
-            show_warning(
-                self.parent(),
-                self.tr("File Error"),
-                self.tr(
-                    "Cannot read the PGN file.\n\n"
-                    "The file might be locked or corrupted.\n"
-                    "Check the file permissions and try again."
-                ),
-            )
-            return
-
-        except ValueError as error:
-            show_warning(self.parent(), self.tr("Load Error"), str(error))
-            return
-
-        self.game_loaded.emit()
-
-    def save_game(self) -> None:
-        """Save current game as PGN file."""
-        white_name, black_name = player_names(self._engine, self._settings)
-
-        file_path: str | None = show_save_file_manager(
-            self.parent(),
-            self.tr("Save Game"),
-            self.tr("PGN file (*.pgn)"),
-            self._pgn.suggest_file_name(white_name or "NN", black_name or "NN"),
-        )
-
-        if file_path is None:
-            return
-
-        if not file_path.lower().endswith(".pgn"):
-            file_path += ".pgn"
-
-            if Path(file_path).exists():
-                if not ask_question(
-                    self.parent(),
-                    self.tr("Save Game"),
-                    self.tr("A PGN file with this name already exists.\nReplace it anyway?"),
-                ):
-                    return
-
-        try:
-            self._pgn.save_game(file_path, self._game, white_name or "?", black_name or "?")
-
-        except OSError:
-            show_warning(
-                self.parent(),
-                self.tr("Save Error"),
-                self.tr(
-                    "Cannot save the game as a PGN file.\n\n"
-                    "The folder might be read-only or the disk might be full.\n"
-                    "Try saving to a different folder."
-                ),
-            )
-            return
-
-        show_info(self.parent(), self.tr("The game has been saved as a PGN file."))
+        return file_path or None

@@ -13,7 +13,6 @@ dependency_analysis = Analysis(
         ("strikechess/assets/openings.json", "strikechess/assets"),
         ("strikechess/assets/themes", "strikechess/assets/themes"),
         ("strikechess/assets/translations/*.qm", "strikechess/assets/translations"),
-        ("strikechess/settings.json", "strikechess"),
     ],
 )
 

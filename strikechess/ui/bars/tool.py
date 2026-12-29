@@ -1,7 +1,8 @@
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QToolBar
 
-from strikechess.utils import create_color_property, create_tinted_icon
+from strikechess.ui.icons import IconTint
+from strikechess.ui.themes import create_color_property
 
 
 class ToolBar(QToolBar):
@@ -10,8 +11,8 @@ class ToolBar(QToolBar):
     disabled_icon_color: ClassVar[Property] = create_color_property("_disabled_icon_color")
     icon_color: ClassVar[Property] = create_color_property("_icon_color")
 
-    def __init__(self, main_window: MainWindow) -> None:
-        super().__init__(main_window)
+    def __init__(self, parent: QWidget, actions: ActionCollection) -> None:
+        super().__init__(parent)
 
         self._disabled_icon_color: QColor = QColor()
         self._icon_color: QColor = QColor()
@@ -20,28 +21,28 @@ class ToolBar(QToolBar):
         self.setWindowTitle(self.tr("Tool bar"))
         self.toggleViewAction().setVisible(False)
 
-        self.addAction(main_window.quit_action)
+        self.addAction(actions.quit)
         self.addSeparator()
 
-        self.addAction(main_window.new_game_action)
-        self.addAction(main_window.load_from_pgn_action)
-        self.addAction(main_window.save_as_pgn_action)
+        self.addAction(actions.new_game)
+        self.addAction(actions.load_game)
+        self.addAction(actions.save_game)
         self.addSeparator()
 
-        self.addAction(main_window.flip_action)
-        self.addAction(main_window.play_move_now_action)
+        self.addAction(actions.flip)
+        self.addAction(actions.play_move_now)
         self.addSeparator()
 
-        self.addAction(main_window.start_analysis_action)
-        self.addAction(main_window.stop_analysis_action)
+        self.addAction(actions.start_analysis)
+        self.addAction(actions.stop_analysis)
         self.addSeparator()
 
-        self.addAction(main_window.load_engine_action)
-        self.addAction(main_window.unload_engine_action)
+        self.addAction(actions.load_engine)
+        self.addAction(actions.unload_engine)
         self.addSeparator()
 
-        self.addAction(main_window.show_settings_dialog_action)
-        self.addAction(main_window.about_action)
+        self.addAction(actions.settings)
+        self.addAction(actions.about)
 
         self._icons: dict[QAction, QIcon] = {
             action: action.icon() for action in self.actions() if not action.isSeparator()
@@ -49,5 +50,7 @@ class ToolBar(QToolBar):
 
     def tint_icons(self) -> None:
         """Tint icons in colors of current theme."""
+        icon_tint: IconTint = IconTint(self._icon_color, self._disabled_icon_color)
+
         for action, icon in self._icons.items():
-            action.setIcon(create_tinted_icon(icon, self._icon_color, self._disabled_icon_color))
+            action.setIcon(icon_tint.apply_to(icon))

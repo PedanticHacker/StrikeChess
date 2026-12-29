@@ -1,0 +1,30 @@
+from dataclasses import dataclass
+
+from chess import WHITE
+
+
+@dataclass
+class Arbiter:
+    """Arbiter deciding result of game."""
+
+    loaded_result: str = "*"
+    player_with_expired_clock: Color | None = None
+
+    def result(self, latest_position: Position) -> str:
+        """Get result in PGN format based on `latest_position`."""
+        if self.player_with_expired_clock is not None:
+            return self._result_by_clock(latest_position)
+
+        if latest_position.is_over():
+            return latest_position.result(claim_draw=True)
+
+        return self.loaded_result
+
+    def _result_by_clock(self, latest_position: Position) -> str:
+        """Get result by clock based on `latest_position`."""
+        opponent: Color = not self.player_with_expired_clock
+
+        if latest_position.has_insufficient_material(opponent):
+            return "1/2-1/2"
+
+        return "1-0" if opponent == WHITE else "0-1"

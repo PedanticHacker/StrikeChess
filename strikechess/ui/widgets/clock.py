@@ -1,11 +1,9 @@
 from enum import StrEnum
 
-from chess import WHITE, Color
-from PySide6.QtCore import QElapsedTimer, QSize, Qt, QTimer, Signal, Slot
+from chess import WHITE
+from PySide6.QtCore import QSize, Slot
 from PySide6.QtWidgets import QLCDNumber
 
-CountdownIntervalInMilliseconds: Final[int] = 30
-NanosecondsPerSecond: Final[int] = 1_000_000_000
 TenthsThresholdInSeconds: Final[float] = 10.0
 
 
@@ -17,95 +15,41 @@ class ClockStyleSheet(StrEnum):
 
 
 class ChessClock(QLCDNumber):
-    """Player's clock, counting down while player is on turn."""
+    """Player's clock showing time of countdown."""
 
-    expired: ClassVar[Signal] = Signal(Color)
-
-    def __init__(self, player_color: Color, game: GameService, settings: SettingsService) -> None:
+    def __init__(self, countdown: Countdown) -> None:
         super().__init__()
 
-        self._game: GameService = game
-        self._player_color: Color = player_color
-        self._settings: SettingsService = settings
+        self._countdown: Countdown = countdown
 
         self.setSegmentStyle(QLCDNumber.SegmentStyle.Flat)
         self.setStyleSheet(
-            ClockStyleSheet.White if player_color == WHITE else ClockStyleSheet.Black
+            ClockStyleSheet.White if countdown.player_color == WHITE else ClockStyleSheet.Black
         )
 
-        self._countdown_timer: QTimer = QTimer(self)
-        self._countdown_timer.setInterval(CountdownIntervalInMilliseconds)
-        self._countdown_timer.setTimerType(Qt.TimerType.PreciseTimer)
-        self._countdown_timer.timeout.connect(self.update_time)
+        self._countdown.time_changed.connect(self.show_time)
 
-        self._elapsed_timer: QElapsedTimer = QElapsedTimer()
-
-        self.reset()
+        self.show_time()
 
     def sizeHint(self) -> QSize:
         """Get preferred clock size."""
         return QSize(200, 50)
 
-    def reset(self) -> None:
-        """Reset clock to current time control."""
-        self._countdown_timer.stop()
-
-        self.increment: float = self._settings.value("clock", "increment")
-        self.time: float = self._settings.value("clock", "time") + self.increment
-        self._show_time()
-
-    def start_countdown(self) -> None:
-        """Start countdown unless already active."""
-        if self._countdown_timer.isActive():
-            return
-
-        self._countdown_timer.start()
-        self._elapsed_timer.start()
-
-    def stop_countdown(self) -> None:
-        """Stop countdown at remaining time and report if it expires."""
-        if not self._countdown_timer.isActive():
-            return
-
-        self._countdown_timer.stop()
-        self.update_time()
-
-    def add_increment(self) -> None:
-        """Add increment after player's move, skipping first move."""
-        if len(self._game.move_stack) == 1:
-            return
-
-        self.time += self.increment
-        self._show_time()
-
     @Slot()
-    def update_time(self) -> None:
-        """Update clock to remaining time and report if it expires."""
-        elapsed_time: float = self._elapsed_timer.nsecsElapsed() / NanosecondsPerSecond
-        self._elapsed_timer.start()
-        self.time -= elapsed_time
-
-        if self.time <= 0.0:
-            self.time = 0.0
-            self._countdown_timer.stop()
-            self.expired.emit(self._player_color)
-
-        self._show_time()
-
-    def _show_time(self) -> None:
-        """Show time on clock as hh:mm:ss, mm:ss, or mm:ss.s."""
-        time_as_text: str = self._format_time()
+    def show_time(self) -> None:
+        """Show time of countdown."""
+        time_as_text: str = self._format(self._countdown.time)
         self.setDigitCount(len(time_as_text))
         self.display(time_as_text)
 
-    def _format_time(self) -> str:
-        """Format time on clock as hh:mm:ss, mm:ss, or mm:ss.s."""
-        time_in_tenths_of_second: int = int(self.time * 10)
+    def _format(self, time: float) -> str:
+        """Format `time` as hh:mm:ss, mm:ss, or mm:ss.s."""
+        time_in_tenths_of_second: int = int(time * 10)
         time_in_seconds, tenths_of_second = divmod(time_in_tenths_of_second, 10)
         hours, remaining_time = divmod(time_in_seconds, 3600)
         minutes, seconds = divmod(remaining_time, 60)
 
-        if self.time < TenthsThresholdInSeconds:
+        if time < TenthsThresholdInSeconds:
             return f"{minutes:02}:{seconds:02}.{tenths_of_second}"
 
         return f"{hours:02}:{minutes:02}:{seconds:02}" if hours else f"{minutes:02}:{seconds:02}"

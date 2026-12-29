@@ -116,21 +116,6 @@ QLabel:disabled {
   color: #788178;
 }
 
-#engineAnalysis {
-  background-color: #2d382d;
-  border: 1px solid #3d4f3d;
-  border-radius: 4px;
-  margin: 18px 0px;
-  qproperty-alignment: AlignTop;
-}
-
-NameLabel, #notifications {
-  background-color: #2d382d;
-  border: 1px solid #3d4f3d;
-  border-radius: 4px;
-  qproperty-alignment: AlignCenter;
-}
-
 QLineEdit {
   background-color: #2d382d;
   border: 1px solid #3d4f3d;
@@ -307,9 +292,24 @@ FenEditor {
   qproperty-alignment: AlignCenter;
 }
 
+NameLabel, NotificationsLabel {
+  background-color: #2d382d;
+  border: 1px solid #3d4f3d;
+  border-radius: 4px;
+  qproperty-alignment: AlignCenter;
+}
+
 SvgBoard {
   qproperty-coord: #dde5dd;
   qproperty-margin: #2d382d;
   qproperty-square_dark: #4d4d3f;
   qproperty-square_light: #5f735f;
+}
+
+VariationLabel {
+  background-color: #2d382d;
+  border: 1px solid #3d4f3d;
+  border-radius: 4px;
+  margin: 18px 0px;
+  qproperty-alignment: AlignTop;
 }

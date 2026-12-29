@@ -1,106 +1,39 @@
-from enum import StrEnum
-from functools import partial
+from dataclasses import replace
 
-from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QMenu
 
-from strikechess.utils import create_action, create_filled_icon
+from strikechess.ui.actions import Action
+from strikechess.ui.icons import create_filled_icon
+from strikechess.ui.themes import Themes
 
 
-class ThemeName(StrEnum):
-    """Available dark and light themes."""
+class ThemeAction(Action):
+    """Action for applying theme."""
 
-    DarkForest = "dark-forest"
-    DarkMint = "dark-mint"
-    DarkNebula = "dark-nebula"
-    DarkOcean = "dark-ocean"
-    LightForest = "light-forest"
-    LightMint = "light-mint"
-    LightNebula = "light-nebula"
-    LightOcean = "light-ocean"
+    def __init__(self, theme: Theme, shortcut: str, settings: SettingsService) -> None:
+        super().__init__(create_filled_icon(theme.color), shortcut)
 
-    @property
-    def text(self) -> str:
-        """Theme name in title-cased format."""
-        return self.value.replace("-", " ").title()
+        self._settings: SettingsService = settings
+        self._theme: Theme = theme
+
+        self.setStatusTip(self.tr("Applies the {} theme.").format(theme.translated_name))
+        self.setText(theme.translated_name)
+
+    def execute(self) -> None:
+        """Save theme in settings."""
+        self._settings.update(ui=replace(self._settings.ui, theme=self._theme.file_name))
 
 
 class ThemeMenu(QMenu):
     """Menu with available dark and light themes."""
 
-    theme_selected: ClassVar[Signal] = Signal(str)
-
-    def __init__(self, parent: QWidget) -> None:
+    def __init__(self, parent: QWidget, settings: SettingsService) -> None:
         super().__init__(parent)
 
-        self._dark_forest_action: QAction = create_action(
-            handler=partial(self.theme_selected.emit, ThemeName.DarkForest),
-            icon=create_filled_icon("#1f291f"),
-            name=self.tr("Dark Forest"),
-            shortcut="Alt+1",
-            status_tip=self.tr("Applies the Dark Forest theme."),
-        )
-        self._dark_mint_action: QAction = create_action(
-            handler=partial(self.theme_selected.emit, ThemeName.DarkMint),
-            icon=create_filled_icon("#1a2e2e"),
-            name=self.tr("Dark Mint"),
-            shortcut="Alt+2",
-            status_tip=self.tr("Applies the Dark Mint theme."),
-        )
-        self._dark_nebula_action: QAction = create_action(
-            handler=partial(self.theme_selected.emit, ThemeName.DarkNebula),
-            icon=create_filled_icon("#351d4d"),
-            name=self.tr("Dark Nebula"),
-            shortcut="Alt+3",
-            status_tip=self.tr("Applies the Dark Nebula theme."),
-        )
-        self._dark_ocean_action: QAction = create_action(
-            handler=partial(self.theme_selected.emit, ThemeName.DarkOcean),
-            icon=create_filled_icon("#2e455e"),
-            name=self.tr("Dark Ocean"),
-            shortcut="Alt+4",
-            status_tip=self.tr("Applies the Dark Ocean theme."),
-        )
-        self._light_forest_action: QAction = create_action(
-            handler=partial(self.theme_selected.emit, ThemeName.LightForest),
-            icon=create_filled_icon("#95a88c"),
-            name=self.tr("Light Forest"),
-            shortcut="Alt+5",
-            status_tip=self.tr("Applies the Light Forest theme."),
-        )
-        self._light_mint_action: QAction = create_action(
-            handler=partial(self.theme_selected.emit, ThemeName.LightMint),
-            icon=create_filled_icon("#97cbc5"),
-            name=self.tr("Light Mint"),
-            shortcut="Alt+6",
-            status_tip=self.tr("Applies the Light Mint theme."),
-        )
-        self._light_nebula_action: QAction = create_action(
-            handler=partial(self.theme_selected.emit, ThemeName.LightNebula),
-            icon=create_filled_icon("#c385f7"),
-            name=self.tr("Light Nebula"),
-            shortcut="Alt+7",
-            status_tip=self.tr("Applies the Light Nebula theme."),
-        )
-        self._light_ocean_action: QAction = create_action(
-            handler=partial(self.theme_selected.emit, ThemeName.LightOcean),
-            icon=create_filled_icon("#87a6c3"),
-            name=self.tr("Light Ocean"),
-            shortcut="Alt+8",
-            status_tip=self.tr("Applies the Light Ocean theme."),
-        )
+        self._theme_actions: list[ThemeAction] = [
+            ThemeAction(theme, f"Alt+{number}", settings)
+            for number, theme in enumerate(Themes.values(), start=1)
+        ]
 
-        self.addAction(self._dark_forest_action)
-        self.addAction(self._dark_mint_action)
-        self.addAction(self._dark_nebula_action)
-        self.addAction(self._dark_ocean_action)
-        self.addAction(self._light_forest_action)
-        self.addAction(self._light_mint_action)
-        self.addAction(self._light_nebula_action)
-        self.addAction(self._light_ocean_action)
-
+        self.addActions(self._theme_actions)
         self.setTitle(self.tr("Theme"))
-
-    def theme_name(self, file_name: str) -> str:
-        """Get translated theme name based on `file_name`."""
-        return self.tr(ThemeName(file_name).text)

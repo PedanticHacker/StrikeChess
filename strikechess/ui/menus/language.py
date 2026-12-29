@@ -1,79 +1,86 @@
-from functools import partial
+from dataclasses import dataclass, replace
 
-from PySide6.QtWidgets import QMenu, QMessageBox
+from PySide6.QtWidgets import QMenu
 
-from strikechess.utils import create_action, create_svg_icon
+from strikechess.ui.actions import Action
+from strikechess.ui.icons import create_svg_icon
+
+
+@dataclass(frozen=True)
+class Language:
+    """Language that app can be used in."""
+
+    code: str
+    description: str
+    icon_name: str
+    name: str
+
+
+Languages: Final[dict[str, Language]] = {
+    language.code: language
+    for language in (
+        Language("de", "Applies the German language.", "german-flag", "Deutsch"),
+        Language("en", "Applies the American English language.", "american-flag", "English"),
+        Language("es", "Applies the Spanish language.", "spanish-flag", "Español"),
+        Language("it", "Applies the Italian language.", "italian-flag", "Italiano"),
+    )
+}
+
+
+class LanguageAction(Action):
+    """Action for changing language."""
+
+    def __init__(
+        self,
+        language: Language,
+        message_dialog: MessageDialog,
+        settings: SettingsService,
+    ) -> None:
+        super().__init__(create_svg_icon(language.icon_name))
+
+        self._language: Language = language
+        self._message_dialog: MessageDialog = message_dialog
+        self._settings: SettingsService = settings
+
+        self.setStatusTip(self.tr(language.description))
+        self.setText(language.name)
+
+    def execute(self) -> None:
+        """Save language for next launch unless already applied."""
+        if self._language.code == self._settings.ui.language:
+            return
+
+        self._settings.update(ui=replace(self._settings.ui, language=self._language.code))
+
+        self._message_dialog.inform(
+            self.tr("Relaunch Required"),
+            self.tr("Please relaunch StrikeChess to apply the new language."),
+        )
 
 
 class LanguageMenu(QMenu):
     """Menu with available languages, applied language at top."""
 
-    def __init__(self, parent: QWidget, settings: SettingsService) -> None:
+    def __init__(
+        self,
+        parent: QWidget,
+        message_dialog: MessageDialog,
+        settings: SettingsService,
+    ) -> None:
         super().__init__(parent)
 
-        self._settings: SettingsService = settings
+        applied_code: str = settings.ui.language if settings.ui.language in Languages else "en"
 
-        self._english_action: QAction = create_action(
-            handler=partial(self.change, "en"),
-            icon=create_svg_icon("american-flag"),
-            name="English",
-            shortcut="",
-            status_tip=self.tr("Applies the American English language."),
-        )
-        self._german_action: QAction = create_action(
-            handler=partial(self.change, "de"),
-            icon=create_svg_icon("german-flag"),
-            name="Deutsch",
-            shortcut="",
-            status_tip=self.tr("Applies the German language."),
-        )
-        self._italian_action: QAction = create_action(
-            handler=partial(self.change, "it"),
-            icon=create_svg_icon("italian-flag"),
-            name="Italiano",
-            shortcut="",
-            status_tip=self.tr("Applies the Italian language."),
-        )
-        self._spanish_action: QAction = create_action(
-            handler=partial(self.change, "es"),
-            icon=create_svg_icon("spanish-flag"),
-            name="Español",
-            shortcut="",
-            status_tip=self.tr("Applies the Spanish language."),
-        )
-
-        self._add_actions()
-
-        self.setTitle(self.tr("Language"))
-
-    def change(self, language_code: str) -> None:
-        """Change language based on `language_code` after relaunch."""
-        if language_code == self._settings.value("ui", "language"):
-            return
-
-        self._settings.set_value("ui", "language", language_code)
-
-        QMessageBox.information(
-            self.parent(),
-            self.tr("Relaunch Required"),
-            self.tr("Please relaunch StrikeChess to apply the new language."),
-        )
-
-    def _add_actions(self) -> None:
-        """Add language actions with applied language at top."""
-        language_actions: dict[str, QAction] = {
-            "de": self._german_action,
-            "en": self._english_action,
-            "es": self._spanish_action,
-            "it": self._italian_action,
+        self._language_actions: dict[str, LanguageAction] = {
+            code: LanguageAction(language, message_dialog, settings)
+            for code, language in Languages.items()
         }
-        language_code: str = self._settings.value("ui", "language")
 
-        if language_code not in language_actions:
-            language_code = "en"
-
-        self.addAction(language_actions.pop(language_code))
+        self.addAction(self._language_actions[applied_code])
         self.addSeparator()
 
-        for language_action in language_actions.values():
-            self.addAction(language_action)
+        for code, language_action in self._language_actions.items():
+            if code != applied_code:
+                self.addAction(language_action)
+
+        self.setTitle(self.tr("Language"))

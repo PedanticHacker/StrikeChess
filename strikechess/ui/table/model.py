@@ -1,13 +1,15 @@
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Slot
 
 
 class TableModel(QAbstractTableModel):
     """Model providing moves in Standard Algebraic Notation (SAN)."""
 
-    def __init__(self, game: GameService) -> None:
+    def __init__(self, game: Game) -> None:
         super().__init__()
 
-        self._game: GameService = game
+        self._game: Game = game
+
+        self._game.moves_changed.connect(self.notify_views)
 
     def data(
         self,
@@ -18,8 +20,8 @@ class TableModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.DisplayRole:
             move_index: int = 2 * index.row() + index.column()
 
-            if 0 <= move_index < len(self._game.moves):
-                return self._game.moves[move_index]
+            if 0 <= move_index < len(self._game.history.moves):
+                return self._game.history.moves[move_index]
 
         return None
 
@@ -32,7 +34,7 @@ class TableModel(QAbstractTableModel):
 
     def rowCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:
         """Get calculated row count needed for White/Black moves."""
-        return (len(self._game.moves) + 1) // 2
+        return (len(self._game.history.moves) + 1) // 2
 
     def columnCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:
         """Get fixed two column count needed for White/Black moves."""
@@ -49,10 +51,11 @@ class TableModel(QAbstractTableModel):
             if orientation == Qt.Orientation.Horizontal:
                 return [self.tr("White"), self.tr("Black")][section]
 
-            return section + self._game.first_move_number
+            return section + self._game.history.first_move_number
 
         return None
 
+    @Slot()
     def notify_views(self) -> None:
         """Notify views of model changes."""
         self.layoutAboutToBeChanged.emit()

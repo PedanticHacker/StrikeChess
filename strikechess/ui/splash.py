@@ -2,7 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QSplashScreen
 
 from strikechess import __version__
-from strikechess.utils import create_svg_icon
+from strikechess.ui.icons import create_svg_icon
 
 
 class SplashScreen(QSplashScreen):

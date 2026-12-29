@@ -6,11 +6,12 @@ class MenuBar(QMenuBar):
 
     def __init__(
         self,
-        main_window: MainWindow,
+        parent: QWidget,
+        actions: ActionCollection,
         theme_menu: ThemeMenu,
         language_menu: LanguageMenu,
     ) -> None:
-        super().__init__(main_window)
+        super().__init__(parent)
 
         general_menu: QMenu = self.addMenu(self.tr("General"))
         self.addMenu(theme_menu)
@@ -18,14 +19,14 @@ class MenuBar(QMenuBar):
         edit_menu: QMenu = self.addMenu(self.tr("Edit"))
         help_menu: QMenu = self.addMenu(self.tr("Help"))
 
-        general_menu.addAction(main_window.load_from_pgn_action)
-        general_menu.addAction(main_window.save_as_pgn_action)
+        general_menu.addAction(actions.load_game)
+        general_menu.addAction(actions.save_game)
         general_menu.addSeparator()
-        general_menu.addAction(main_window.load_engine_action)
-        general_menu.addAction(main_window.unload_engine_action)
+        general_menu.addAction(actions.load_engine)
+        general_menu.addAction(actions.unload_engine)
         general_menu.addSeparator()
-        general_menu.addAction(main_window.quit_action)
+        general_menu.addAction(actions.quit)
 
-        edit_menu.addAction(main_window.show_settings_dialog_action)
+        edit_menu.addAction(actions.settings)
 
-        help_menu.addAction(main_window.about_action)
+        help_menu.addAction(actions.about)

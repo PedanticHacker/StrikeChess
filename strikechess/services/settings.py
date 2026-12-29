@@ -1,72 +1,153 @@
 import json
-import shutil
+from dataclasses import asdict, dataclass, fields, is_dataclass, replace
 
-from strikechess.utils import root_path, user_path
+from PySide6.QtCore import QObject, Signal
+
+from strikechess.paths import user_path
 
 
-class SettingsService:
-    """App settings retrieval and storage, falling back to defaults."""
+@dataclass(frozen=True)
+class ClockSettings:
+    """Time control settings in seconds."""
+
+    increment: float = 0.0
+    time: float = 300.0
+
+
+@dataclass(frozen=True)
+class EngineSettings:
+    """Color, ponder, and strength settings of engine."""
+
+    elo: int = 1400
+    is_ponder_enabled: bool = False
+    is_strength_limited: bool = False
+    is_white: bool = False
+
+
+@dataclass(frozen=True)
+class HumanSettings:
+    """Name setting of human."""
+
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class UiSettings:
+    """Language and theme settings of app."""
+
+    language: str = "en"
+    theme: str = "dark-mint"
+
+
+@dataclass(frozen=True)
+class Settings:
+    """All settings, grouped into sections with default values."""
+
+    clock: ClockSettings = ClockSettings()
+    engine: EngineSettings = EngineSettings()
+    human: HumanSettings = HumanSettings()
+    ui: UiSettings = UiSettings()
+
+
+class SettingsStorage:
+    """Storage of settings in user's settings.json file."""
 
     def __init__(self) -> None:
-        self._default_file_path: Path = root_path() / "settings.json"
-        self._user_file_path: Path = user_path() / "settings.json"
+        self._file_path: Path = user_path() / "settings.json"
 
-        self._default_settings: dict[str, dict[str, Any]] = self._load(self._default_file_path)
-        self._user_settings: dict[str, dict[str, Any]] = self._load_user_settings()
-
-    def value(self, section: str, key: str) -> Any:
-        """Get value of `key` from `section` in settings."""
-        default_value: Any = self._default_settings[section][key]
-
+    def load(self) -> Settings:
+        """Load settings, restoring defaults if file is unreadable."""
         try:
-            stored_value: Any = self._user_settings[section][key]
-        except (KeyError, TypeError):
-            return default_value
-
-        if not isinstance(stored_value, type(default_value)):
-            self._user_settings[section][key] = default_value
-            self._save()
-            return default_value
-
-        return stored_value
-
-    def set_value(self, section: str, key: str, value: Any) -> None:
-        """Set `key` in `section` to `value` and save if changed."""
-        if value == self.value(section, key):
-            return
-
-        try:
-            self._user_settings[section][key] = value
-        except (KeyError, TypeError):
-            self._user_settings[section] = {key: value}
-
-        self._save()
-
-    def _load_user_settings(self) -> dict[str, dict[str, Any]]:
-        """Load user's settings, restoring defaults if unreadable."""
-        try:
-            return self._load(self._user_file_path)
+            with open(self._file_path, encoding="utf-8") as settings_file:
+                return _merge(Settings(), json.load(settings_file))
         except (OSError, ValueError):
-            return self._restore_default_settings()
+            self.save(Settings())
+            return Settings()
 
-    def _restore_default_settings(self) -> dict[str, dict[str, Any]]:
-        """Restore default settings to user's settings.json file."""
-        shutil.copy(self._default_file_path, self._user_file_path)
-        return self._load(self._default_file_path)
+    def save(self, settings: Settings) -> None:
+        """Save `settings` to file."""
+        self._file_path.parent.mkdir(exist_ok=True)
 
-    def _load(self, file_path: Path) -> dict[str, dict[str, Any]]:
-        """Load settings from file at `file_path`."""
-        with open(file_path, encoding="utf-8") as settings_file:
-            return json.load(settings_file)
-
-    def _save(self) -> None:
-        """Save settings to user's settings.json file."""
-        self._user_file_path.parent.mkdir(exist_ok=True)
-
-        temporary_file_path: Path = self._user_file_path.with_suffix(".tmp")
+        temporary_file_path: Path = self._file_path.with_suffix(".tmp")
 
         with open(temporary_file_path, encoding="utf-8", mode="w", newline="\n") as temporary_file:
-            json.dump(self._user_settings, temporary_file, indent=2)
+            json.dump(asdict(settings), temporary_file, indent=2)
             temporary_file.write("\n")
 
-        temporary_file_path.replace(self._user_file_path)
+        temporary_file_path.replace(self._file_path)
+
+
+class SettingsService(QObject):
+    """Current settings with signals for changes in them."""
+
+    clock_changed: ClassVar[Signal] = Signal()
+    colors_swapped: ClassVar[Signal] = Signal()
+    engine_changed: ClassVar[Signal] = Signal()
+    human_changed: ClassVar[Signal] = Signal()
+    theme_changed: ClassVar[Signal] = Signal()
+
+    def __init__(self, storage: SettingsStorage) -> None:
+        super().__init__()
+
+        self._storage: SettingsStorage = storage
+
+        self._settings: Settings = self._storage.load()
+
+    @property
+    def clock(self) -> ClockSettings:
+        """Current time control settings."""
+        return self._settings.clock
+
+    @property
+    def engine(self) -> EngineSettings:
+        """Current settings of engine."""
+        return self._settings.engine
+
+    @property
+    def human(self) -> HumanSettings:
+        """Current settings of human."""
+        return self._settings.human
+
+    @property
+    def ui(self) -> UiSettings:
+        """Current language and theme settings."""
+        return self._settings.ui
+
+    def update(self, **sections: Any) -> None:
+        """Update `sections` of settings and save them if changed."""
+        previous: Settings = self._settings
+        self._settings = replace(previous, **sections)
+
+        if self._settings == previous:
+            return
+
+        self._storage.save(self._settings)
+
+        if self.clock != previous.clock:
+            self.clock_changed.emit()
+
+        if self.engine != previous.engine:
+            self.engine_changed.emit()
+
+        if self.engine.is_white != previous.engine.is_white:
+            self.colors_swapped.emit()
+
+        if self.human != previous.human:
+            self.human_changed.emit()
+
+        if self.ui.theme != previous.ui.theme:
+            self.theme_changed.emit()
+
+
+def _merge(default: Any, stored: Any) -> Any:
+    """Get `stored` value, or `default` if types do not match."""
+    if is_dataclass(default) and isinstance(stored, dict):
+        return replace(
+            default,
+            **{
+                field.name: _merge(getattr(default, field.name), stored.get(field.name))
+                for field in fields(default)
+            },
+        )
+
+    return stored if isinstance(stored, type(default)) else default
