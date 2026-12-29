@@ -22,11 +22,11 @@ class Game(QObject):
     """Chess game with signals for changes in it."""
 
     ended: ClassVar[Signal] = Signal()
+    move_awaited: ClassVar[Signal] = Signal()
     move_pushed: ClassVar[Signal] = Signal(str)
     moves_changed: ClassVar[Signal] = Signal()
     position_changed: ClassVar[Signal] = Signal()
     started: ClassVar[Signal] = Signal()
-    turn_started: ClassVar[Signal] = Signal()
 
     def __init__(self) -> None:
         super().__init__()
@@ -97,7 +97,7 @@ class Game(QObject):
         self.position_changed.emit()
 
         if self.is_awaiting_move():
-            self.turn_started.emit()
+            self.move_awaited.emit()
 
     def is_awaiting_move(self) -> bool:
         """Return True if player on turn can continue game."""
@@ -124,10 +124,10 @@ class Game(QObject):
         return self.history.index != len(self.history.moves) - 1
 
     def _send_position(self) -> None:
-        """Send signals for new position and next turn or end."""
+        """Send signals for new position and awaited move or end."""
         self.position_changed.emit()
 
         if self.is_over_by_result():
             self.ended.emit()
         else:
-            self.turn_started.emit()
+            self.move_awaited.emit()

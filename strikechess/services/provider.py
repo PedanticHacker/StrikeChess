@@ -19,7 +19,7 @@ from strikechess.services.players import EnginePlayer, PlayerNames
 class ServiceProvider:
     """Provider of services that parts of UI share."""
 
-    def __init__(self, settings: SettingsService) -> None:
+    def __init__(self, app: App, settings: SettingsService) -> None:
         self.settings: SettingsService = settings
 
         engine_options: EngineOptions = EngineOptions(self.settings)
@@ -46,10 +46,13 @@ class ServiceProvider:
             self.settings,
         )
 
-        self._connect_signals_to_slots()
+        self._connect_signals_to_slots(app)
 
-    def _connect_signals_to_slots(self) -> None:
-        """Connect services that do not know each other."""
+    def _connect_signals_to_slots(self, app: App) -> None:
+        """Connect `app` and services that do not know each other."""
+        app.aboutToQuit.connect(self.engine.unload)
+        app.launched.connect(self.engine_player.request_move)
+
         self.game.position_changed.connect(self.position_analyzer.stop)
 
         self.position_analyzer.started.connect(self.timekeeper.stop)

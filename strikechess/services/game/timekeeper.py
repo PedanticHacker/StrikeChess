@@ -84,9 +84,9 @@ class Timekeeper(QObject):
         for countdown in self.countdowns.values():
             countdown.expired.connect(self._game.end_by_clock)
 
+        self._game.move_awaited.connect(self.start)
         self._game.position_changed.connect(self.stop)
         self._game.started.connect(self.reset)
-        self._game.turn_started.connect(self.start)
 
         self._settings.clock_changed.connect(self.apply_time_control)
 
@@ -118,13 +118,10 @@ class Timekeeper(QObject):
         for countdown in self.countdowns.values():
             countdown.stop()
 
-    def end_turn(self) -> None:
-        """Stop countdown of player on turn and add increment to it."""
-        countdown: Countdown = self.countdowns[self._game.position.turn]
-        countdown.stop()
-
-        if self._game.position.move_stack and not self._game.is_over_by_result():
-            countdown.add(self._time_control.increment)
+    def add_increment(self) -> None:
+        """Add increment for player on turn, skipping first move."""
+        if self._game.position.move_stack:
+            self.countdowns[self._game.position.turn].add(self._time_control.increment)
 
     def limit(self) -> Limit:
         """Get limit for engine based on both countdowns."""

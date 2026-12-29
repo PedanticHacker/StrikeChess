@@ -19,9 +19,10 @@ class Player(QObject):
         if not self._game.position.is_legal(move):
             return
 
-        self._timekeeper.end_turn()
+        self._timekeeper.stop()
 
         if not self._game.is_over_by_result():
+            self._timekeeper.add_increment()
             self._game.push(move)
 
 
@@ -49,9 +50,9 @@ class EnginePlayer(Player):
         self._engine.loaded.connect(self.request_move)
 
         self._game.ended.connect(self.stop_ponder)
+        self._game.move_awaited.connect(self.request_move)
         self._game.moves_changed.connect(self._move_calculator.stop)
         self._game.started.connect(self.stop_ponder)
-        self._game.turn_started.connect(self.request_move)
 
         self._move_calculator.move_calculated.connect(self.play_calculated_move)
 
