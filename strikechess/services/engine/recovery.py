@@ -10,11 +10,11 @@ class EngineRecovery(QObject):
     failed: ClassVar[Signal] = Signal()
     succeeded: ClassVar[Signal] = Signal()
 
-    def __init__(self, engine: LoadedEngine, engine_loader: EngineLoader) -> None:
+    def __init__(self, engine: LoadedEngine, loader: EngineLoader) -> None:
         super().__init__()
 
         self._engine: LoadedEngine = engine
-        self._engine_loader: EngineLoader = engine_loader
+        self._loader: EngineLoader = loader
 
         self._engine.failed.connect(self.recover)
 
@@ -27,7 +27,7 @@ class EngineRecovery(QObject):
         self._engine.unload()
 
         try:
-            stockfish: SimpleEngine = self._engine_loader.load(EngineExecutable.stockfish())
+            stockfish: SimpleEngine = self._loader.load(EngineExecutable.stockfish())
         except EngineError:
             self.failed.emit()
             return

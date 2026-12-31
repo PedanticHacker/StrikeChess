@@ -28,7 +28,7 @@ SoundEffectNamesBySanSymbol: Final[dict[str, SoundEffectName]] = {
 class SoundEffectPlayer(QObject):
     """Player of sound effects for game events."""
 
-    def __init__(self, game: CurrentGame, game_timer: GameTimer) -> None:
+    def __init__(self, game: CurrentGame, timer: GameTimer) -> None:
         super().__init__()
 
         self._game: CurrentGame = game
@@ -37,7 +37,7 @@ class SoundEffectPlayer(QObject):
 
         self._game.move_pushed.connect(self.play)
 
-        for countdown in game_timer.countdowns.values():
+        for countdown in timer.countdowns.values():
             countdown.expired.connect(self.play_game_over)
 
     @Slot(str)
@@ -68,8 +68,8 @@ class SoundEffectPlayer(QObject):
         if self._game.is_over_by_rules():
             return SoundEffectName.GameOver
 
-        for san_symbol, sound_effect_name in SoundEffectNamesBySanSymbol.items():
+        for san_symbol, name in SoundEffectNamesBySanSymbol.items():
             if san_symbol in san_move:
-                return sound_effect_name
+                return name
 
         return SoundEffectName.Move

@@ -59,14 +59,14 @@ class EngineExecutable:
 class EngineLoader:
     """Loader for executable files of UCI engines."""
 
-    def __init__(self, engine_options: EngineOptions) -> None:
-        self._engine_options: EngineOptions = engine_options
+    def __init__(self, options: EngineOptions) -> None:
+        self._options: EngineOptions = options
 
-    def load(self, engine_executable: EngineExecutable) -> SimpleEngine:
-        """Load UCI engine from `engine_executable`."""
+    def load(self, executable: EngineExecutable) -> SimpleEngine:
+        """Load UCI engine from `executable`."""
         try:
-            with engine_executable.allowed_to_run():
-                return self._start(engine_executable.file_path)
+            with executable.allowed_to_run():
+                return self._start(executable.file_path)
         except Exception as error:
             raise EngineError from error
 
@@ -75,7 +75,7 @@ class EngineLoader:
         uci_engine: SimpleEngine = SimpleEngine.popen_uci(file_path)
 
         try:
-            self._engine_options.apply_to(uci_engine)
+            self._options.apply_to(uci_engine)
 
             if "name" not in uci_engine.id:
                 raise EngineError
@@ -94,10 +94,10 @@ class LoadedEngine(QObject):
     loaded: ClassVar[Signal] = Signal()
     unloaded: ClassVar[Signal] = Signal()
 
-    def __init__(self, engine_options: EngineOptions) -> None:
+    def __init__(self, options: EngineOptions) -> None:
         super().__init__()
 
-        self._engine_options: EngineOptions = engine_options
+        self._options: EngineOptions = options
 
         self.name: str = ""
         self.uci_engine: SimpleEngine | None = None
@@ -134,7 +134,7 @@ class LoadedEngine(QObject):
             return
 
         try:
-            self._engine_options.apply_to(self.uci_engine)
+            self._options.apply_to(self.uci_engine)
         except (EngineError, TimeoutError):
             self.failed.emit()
 

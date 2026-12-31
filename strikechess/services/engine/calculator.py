@@ -26,12 +26,12 @@ class MoveCalculator(EngineWorker):
 
         self.move_calculated.connect(self.stop)
 
-    def _work(self, uci_engine: SimpleEngine, engine_task: EngineTask) -> None:
-        """Have `uci_engine` calculate move for `engine_task`."""
+    def _work(self, uci_engine: SimpleEngine, task: EngineTask) -> None:
+        """Have `uci_engine` calculate move for `task`."""
         play_result: PlayResult = uci_engine.play(
-            board=engine_task.position,
-            game=engine_task.game_identity,
-            limit=engine_task.limit,
+            board=task.position,
+            game=task.game_identity,
+            limit=task.limit,
             ponder=self._settings.engine.is_ponder_enabled,
         )
 
@@ -42,4 +42,4 @@ class MoveCalculator(EngineWorker):
             self.stop()
             return
 
-        self.move_calculated.emit(CalculatedMove(engine_task.position.fen(), play_result.move))
+        self.move_calculated.emit(CalculatedMove(task.position.fen(), play_result.move))

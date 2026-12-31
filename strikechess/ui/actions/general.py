@@ -67,17 +67,17 @@ class SettingsAction(Action):
         main_window: MainWindow,
         game: CurrentGame,
         engine: LoadedEngine,
-        move_calculator: MoveCalculator,
-        position_analyzer: PositionAnalyzer,
+        calculator: MoveCalculator,
+        analyzer: PositionAnalyzer,
         settings: SettingsManager,
     ) -> None:
         super().__init__(create_svg_icon("settings"), "F2")
 
+        self._analyzer: PositionAnalyzer = analyzer
+        self._calculator: MoveCalculator = calculator
         self._engine: LoadedEngine = engine
         self._game: CurrentGame = game
         self._main_window: MainWindow = main_window
-        self._move_calculator: MoveCalculator = move_calculator
-        self._position_analyzer: PositionAnalyzer = position_analyzer
         self._settings: SettingsManager = settings
 
         self.setStatusTip(self.tr("Shows a dialog to edit the settings."))
@@ -85,9 +85,9 @@ class SettingsAction(Action):
 
     def execute(self) -> None:
         """Show dialog to edit settings that can be changed now."""
-        is_engine_analyzing: bool = self._position_analyzer.is_active
+        is_engine_analyzing: bool = self._analyzer.is_active
         is_engine_not_loaded: bool = not self._engine.is_loaded()
-        is_engine_thinking: bool = self._move_calculator.is_active
+        is_engine_thinking: bool = self._calculator.is_active
         is_game_empty: bool = self._game.is_empty()
 
         settings_dialog: SettingsDialog = SettingsDialog(self._main_window, self._settings)

@@ -54,15 +54,15 @@ class PositionAnalyzer(EngineWorker):
         if self.is_active:
             self.position_analyzed.emit(analysis)
 
-    def _work(self, uci_engine: SimpleEngine, engine_task: EngineTask) -> None:
-        """Have `uci_engine` analyze position of `engine_task`."""
+    def _work(self, uci_engine: SimpleEngine, task: EngineTask) -> None:
+        """Have `uci_engine` analyze position of `task`."""
         options: dict[str, bool] = (
             {"UCI_LimitStrength": False} if "UCI_LimitStrength" in uci_engine.options else {}
         )
 
         with uci_engine.analysis(
-            engine_task.position,
-            game=engine_task.game_identity,
+            task.position,
+            game=task.game_identity,
             options=options,
         ) as self._analysis_result:
             for info in self._analysis_result:
@@ -73,4 +73,4 @@ class PositionAnalyzer(EngineWorker):
                     continue
 
                 if "pv" in info and "score" in info:
-                    self._analysis_received.emit(Analysis.from_info(info, engine_task.position))
+                    self._analysis_received.emit(Analysis.from_info(info, task.position))

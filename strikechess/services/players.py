@@ -8,21 +8,21 @@ from strikechess.services.engine import CalculatedMove, EngineTask
 class Player(QObject):
     """Player for playing moves in current game."""
 
-    def __init__(self, game: CurrentGame, game_timer: GameTimer) -> None:
+    def __init__(self, game: CurrentGame, timer: GameTimer) -> None:
         super().__init__()
 
         self._game: CurrentGame = game
-        self._game_timer: GameTimer = game_timer
+        self._timer: GameTimer = timer
 
     def play(self, move: Move) -> None:
         """Play `move` if legal and time has not expired."""
         if not self._game.position.is_legal(move):
             return
 
-        self._game_timer.stop()
+        self._timer.stop()
 
         if not self._game.is_over():
-            self._game_timer.add_increment()
+            self._timer.add_increment()
             self._game.push(move)
 
 
@@ -32,33 +32,33 @@ class EnginePlayer(Player):
     def __init__(
         self,
         game: CurrentGame,
-        game_timer: GameTimer,
+        timer: GameTimer,
         engine: LoadedEngine,
-        move_calculator: MoveCalculator,
-        position_analyzer: PositionAnalyzer,
+        calculator: MoveCalculator,
+        analyzer: PositionAnalyzer,
         settings: SettingsManager,
     ) -> None:
-        super().__init__(game, game_timer)
+        super().__init__(game, timer)
 
+        self._analyzer: PositionAnalyzer = analyzer
+        self._calculator: MoveCalculator = calculator
         self._engine: LoadedEngine = engine
-        self._move_calculator: MoveCalculator = move_calculator
-        self._position_analyzer: PositionAnalyzer = position_analyzer
         self._settings: SettingsManager = settings
+
+        self._calculator.move_calculated.connect(self.play_calculated_move)
 
         self._engine.loaded.connect(self.request_move)
 
         self._game.ended.connect(self.stop_ponder)
         self._game.move_requested.connect(self.request_move)
-        self._game.moves_changed.connect(self._move_calculator.stop)
+        self._game.moves_changed.connect(self._calculator.stop)
         self._game.started.connect(self.stop_ponder)
-
-        self._move_calculator.move_calculated.connect(self.play_calculated_move)
 
         self._settings.colors_swapped.connect(self.request_move)
 
     def force_move(self) -> None:
         """Force engine to play move on current turn."""
-        self._position_analyzer.stop()
+        self._analyzer.stop()
         self._calculate_move()
 
     @Slot()
@@ -84,7 +84,7 @@ class EnginePlayer(Player):
     @Slot()
     def stop_ponder(self) -> None:
         """Stop engine from pondering unless it has other work."""
-        if not self._move_calculator.is_active and not self._position_analyzer.is_active:
+        if not self._analyzer.is_active and not self._calculator.is_active:
             self._engine.stop_ponder()
 
     def _calculate_move(self) -> None:
@@ -92,8 +92,8 @@ class EnginePlayer(Player):
         if not self._engine.is_loaded() or self._game.is_over():
             return
 
-        if not self._move_calculator.is_active:
-            self._move_calculator.start(EngineTask.from_game(self._game, self._game_timer.limit()))
+        if not self._calculator.is_active:
+            self._calculator.start(EngineTask.from_game(self._game, self._timer.limit()))
 
 
 class HumanPlayer(Player):
@@ -102,12 +102,12 @@ class HumanPlayer(Player):
     def __init__(
         self,
         game: CurrentGame,
-        game_timer: GameTimer,
+        timer: GameTimer,
         engine: LoadedEngine,
         settings: SettingsManager,
         select_promotion: Callable[[Color], PieceType | None],
     ) -> None:
-        super().__init__(game, game_timer)
+        super().__init__(game, timer)
 
         self._engine: LoadedEngine = engine
         self._select_promotion: Callable[[Color], PieceType | None] = select_promotion

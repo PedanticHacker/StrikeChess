@@ -31,13 +31,13 @@ class MessageDialog:
 class EngineFailureWarning(QObject):
     """Warning for failed engine, replaced by Stockfish or not."""
 
-    def __init__(self, engine_recovery: EngineRecovery, message_dialog: MessageDialog) -> None:
+    def __init__(self, recovery: EngineRecovery, message_dialog: MessageDialog) -> None:
         super().__init__()
 
         self._message_dialog: MessageDialog = message_dialog
 
-        engine_recovery.failed.connect(self.show_failed_recovery)
-        engine_recovery.succeeded.connect(self.show_successful_recovery)
+        recovery.failed.connect(self.show_failed_recovery)
+        recovery.succeeded.connect(self.show_successful_recovery)
 
     @Slot()
     def show_failed_recovery(self) -> None:

@@ -38,18 +38,18 @@ class EnginePonderLabel(QLabel):
 class OpeningLabel(QLabel):
     """Label for name of opening."""
 
-    def __init__(self, game: CurrentGame, opening_book: OpeningBook) -> None:
+    def __init__(self, game: CurrentGame, book: OpeningBook) -> None:
         super().__init__()
 
+        self._book: OpeningBook = book
         self._game: CurrentGame = game
-        self._opening_book: OpeningBook = opening_book
 
         self._game.position_changed.connect(self.show_opening)
 
     @Slot()
     def show_opening(self) -> None:
         """Show name of current opening, or nothing if none found."""
-        self.setText(self._opening_book.find_name(self._game.position))
+        self.setText(self._book.find_name(self._game.position))
 
 
 class ThemeLabel(QLabel):
@@ -79,11 +79,11 @@ class StatusBar(QStatusBar):
         self,
         game: CurrentGame,
         engine: LoadedEngine,
-        opening_book: OpeningBook,
+        book: OpeningBook,
         settings: SettingsManager,
     ) -> None:
         super().__init__()
 
-        self.addWidget(OpeningLabel(game, opening_book))
+        self.addWidget(OpeningLabel(game, book))
         self.addPermanentWidget(ThemeLabel(settings))
         self.addPermanentWidget(EnginePonderLabel(engine, settings))

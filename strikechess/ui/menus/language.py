@@ -79,8 +79,8 @@ class LanguageMenu(QMenu):
         self.addAction(self._language_actions[applied_code])
         self.addSeparator()
 
-        for code, language_action in self._language_actions.items():
+        for code, action in self._language_actions.items():
             if code != applied_code:
-                self.addAction(language_action)
+                self.addAction(action)
 
         self.setTitle(self.tr("Language"))

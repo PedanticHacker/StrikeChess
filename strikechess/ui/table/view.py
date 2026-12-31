@@ -7,10 +7,10 @@ class TableView(QTableView):
 
     move_selected: ClassVar[Signal] = Signal(int)
 
-    def __init__(self, table_model: TableModel) -> None:
+    def __init__(self, model: TableModel) -> None:
         super().__init__()
 
-        self.setModel(table_model)
+        self.setModel(model)
 
         self.model().layoutChanged.connect(self.scrollToBottom)
         self.model().layoutChanged.connect(self.select_last_move)

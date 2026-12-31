@@ -8,17 +8,17 @@ class MoveArrow(QObject):
 
     changed: ClassVar[Signal] = Signal()
 
-    def __init__(self, game: CurrentGame, position_analyzer: PositionAnalyzer) -> None:
+    def __init__(self, game: CurrentGame, analyzer: PositionAnalyzer) -> None:
         super().__init__()
 
         self._game: CurrentGame = game
 
         self.squares: list[tuple[Square, Square]] = []
 
-        self._game.position_changed.connect(self.point_to_last_move)
+        analyzer.position_analyzed.connect(self.point_to_analyzed_move)
+        analyzer.stopped.connect(self.point_to_last_move)
 
-        position_analyzer.position_analyzed.connect(self.point_to_analyzed_move)
-        position_analyzer.stopped.connect(self.point_to_last_move)
+        self._game.position_changed.connect(self.point_to_last_move)
 
     @Slot(Analysis)
     def point_to_analyzed_move(self, analysis: Analysis) -> None:

@@ -33,11 +33,7 @@ class Evaluation:
 class EvaluationBar(QProgressBar):
     """Vertical bar with animated chunk for evaluation score."""
 
-    def __init__(
-        self,
-        board_orientation: BoardOrientation,
-        position_analyzer: PositionAnalyzer,
-    ) -> None:
+    def __init__(self, board_orientation: BoardOrientation, analyzer: PositionAnalyzer) -> None:
         super().__init__()
 
         self._animation: QPropertyAnimation = QPropertyAnimation(self, b"value")
@@ -52,12 +48,12 @@ class EvaluationBar(QProgressBar):
         size_policy.setRetainSizeWhenHidden(True)
         self.setSizePolicy(size_policy)
 
-        board_orientation.changed.connect(self.set_chunk_direction)
+        analyzer.position_analyzed.connect(self.show_evaluation)
+        analyzer.started.connect(self.show)
+        analyzer.stopped.connect(self.hide)
+        analyzer.stopped.connect(self.reset_appearance)
 
-        position_analyzer.position_analyzed.connect(self.show_evaluation)
-        position_analyzer.started.connect(self.show)
-        position_analyzer.stopped.connect(self.hide)
-        position_analyzer.stopped.connect(self.reset_appearance)
+        board_orientation.changed.connect(self.set_chunk_direction)
 
         self.hide()
         self.set_chunk_direction(board_orientation.is_white_at_bottom)

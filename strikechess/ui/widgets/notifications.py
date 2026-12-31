@@ -8,8 +8,8 @@ class NotificationsLabel(QLabel):
     def __init__(
         self,
         game: CurrentGame,
-        move_calculator: MoveCalculator,
-        position_analyzer: PositionAnalyzer,
+        calculator: MoveCalculator,
+        analyzer: PositionAnalyzer,
     ) -> None:
         super().__init__()
 
@@ -17,14 +17,14 @@ class NotificationsLabel(QLabel):
 
         self.setFixedHeight(24)
 
+        analyzer.started.connect(self.show_analyzing_message)
+        analyzer.stopped.connect(self.show_result)
+
+        calculator.started.connect(self.show_thinking_message)
+        calculator.stopped.connect(self.show_result)
+
         self._game.ended.connect(self.show_result)
         self._game.moves_changed.connect(self.show_result)
-
-        move_calculator.started.connect(self.show_thinking_message)
-        move_calculator.stopped.connect(self.show_result)
-
-        position_analyzer.started.connect(self.show_analyzing_message)
-        position_analyzer.stopped.connect(self.show_result)
 
     @Slot()
     def show_analyzing_message(self) -> None:

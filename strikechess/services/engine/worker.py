@@ -35,10 +35,10 @@ class EngineWorker(QObject):
 
         self._engine.unloaded.connect(self.stop)
 
-    def start(self, engine_task: EngineTask) -> None:
-        """Start working on `engine_task` in background."""
+    def start(self, task: EngineTask) -> None:
+        """Start working on `task` in background."""
         self.is_active = True
-        QThreadPool.globalInstance().start(partial(self._run, engine_task))
+        QThreadPool.globalInstance().start(partial(self._run, task))
         self.started.emit()
 
     @Slot()
@@ -50,15 +50,15 @@ class EngineWorker(QObject):
         self.is_active = False
         self.stopped.emit()
 
-    def _run(self, engine_task: EngineTask) -> None:
-        """Run work on `engine_task` and report any engine error."""
+    def _run(self, task: EngineTask) -> None:
+        """Run work on `task` and report any engine error."""
         uci_engine: SimpleEngine | None = self._engine.uci_engine
 
         if uci_engine is None or not self.is_active:
             return
 
         try:
-            self._work(uci_engine, engine_task)
+            self._work(uci_engine, task)
 
         except CancelledError:
             return
@@ -66,6 +66,6 @@ class EngineWorker(QObject):
         except (EngineError, TimeoutError):
             self._engine.report_failure(uci_engine)
 
-    def _work(self, uci_engine: SimpleEngine, engine_task: EngineTask) -> None:
-        """Have `uci_engine` work on `engine_task`."""
+    def _work(self, uci_engine: SimpleEngine, task: EngineTask) -> None:
+        """Have `uci_engine` work on `task`."""
         raise NotImplementedError

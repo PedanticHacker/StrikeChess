@@ -3,7 +3,13 @@ from pathlib import Path
 
 from chess import BLACK, WHITE
 
-from strikechess.services.pgn import InvalidGameError, NoGameError, PgnReader, PgnWriter
+from strikechess.services.pgn import (
+    InvalidGameError,
+    NoGameError,
+    read_pgn_file,
+    suggest_pgn_file_name,
+    write_pgn_file,
+)
 from strikechess.ui.action import Action
 from strikechess.ui.icons import create_svg_icon
 
@@ -24,8 +30,6 @@ class LoadGameAction(Action):
         self._game: CurrentGame = game
         self._message_dialog: MessageDialog = message_dialog
         self._new_game_dialog: NewGameDialog = new_game_dialog
-
-        self._pgn_reader: PgnReader = PgnReader()
 
         self.setStatusTip(
             self.tr("Loads a game from a PGN file, prompts if a game is in progress.")
@@ -49,7 +53,7 @@ class LoadGameAction(Action):
             return
 
         try:
-            game_notation: GameNotation = self._pgn_reader.read(file_path)
+            notation: GameNotation = read_pgn_file(file_path)
 
         except InvalidGameError:
             self._message_dialog.warn(
@@ -82,7 +86,7 @@ class LoadGameAction(Action):
             )
 
         else:
-            self._game.load(game_notation)
+            self._game.load(notation)
 
 
 class NewGameAction(Action):
@@ -130,8 +134,6 @@ class SaveGameAction(Action):
         self._message_dialog: MessageDialog = message_dialog
         self._player_names: PlayerNames = player_names
 
-        self._pgn_writer: PgnWriter = PgnWriter()
-
         self.setStatusTip(self.tr("Saves the current game as a PGN file."))
         self.setText(self.tr("Save as PGN file..."))
 
@@ -144,14 +146,14 @@ class SaveGameAction(Action):
         if file_path is None:
             return
 
-        game_notation: GameNotation = replace(
+        notation: GameNotation = replace(
             self._game.notation,
             black_name=self._player_names.name(BLACK) or "?",
             white_name=self._player_names.name(WHITE) or "?",
         )
 
         try:
-            self._pgn_writer.write(file_path, game_notation)
+            write_pgn_file(file_path, notation)
         except OSError:
             self._message_dialog.warn(
                 self.tr("Save Error"),
@@ -177,7 +179,7 @@ class SaveGameAction(Action):
         file_path: str | None = self._file_dialog.select_to_save(
             self.tr("Save Game"),
             self.tr("PGN file (*.pgn)"),
-            self._pgn_writer.suggest_file_name(
+            suggest_pgn_file_name(
                 self._player_names.name(WHITE) or "NN",
                 self._player_names.name(BLACK) or "NN",
             ),
