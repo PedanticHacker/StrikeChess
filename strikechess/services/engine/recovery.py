@@ -5,15 +5,15 @@ from strikechess.services.engine.loader import EngineExecutable
 
 
 class EngineRecovery(QObject):
-    """Recovery from engine failure by loading Stockfish."""
+    """Recovery for failed engine by replacing it with Stockfish."""
 
     failed: ClassVar[Signal] = Signal()
     succeeded: ClassVar[Signal] = Signal()
 
-    def __init__(self, engine: Engine, engine_loader: EngineLoader) -> None:
+    def __init__(self, engine: LoadedEngine, engine_loader: EngineLoader) -> None:
         super().__init__()
 
-        self._engine: Engine = engine
+        self._engine: LoadedEngine = engine
         self._engine_loader: EngineLoader = engine_loader
 
         self._engine.failed.connect(self.recover)

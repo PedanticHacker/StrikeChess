@@ -1,5 +1,5 @@
 from strikechess.services.engine import EngineTask
-from strikechess.ui.actions.action import Action
+from strikechess.ui.action import Action
 from strikechess.ui.icons import create_svg_icon
 
 
@@ -8,15 +8,15 @@ class StartAnalysisAction(Action):
 
     def __init__(
         self,
-        game: Game,
-        engine: Engine,
+        game: CurrentGame,
+        engine: LoadedEngine,
         move_calculator: MoveCalculator,
         position_analyzer: PositionAnalyzer,
     ) -> None:
         super().__init__(create_svg_icon("start-analysis"), "F3")
 
-        self._engine: Engine = engine
-        self._game: Game = game
+        self._engine: LoadedEngine = engine
+        self._game: CurrentGame = game
         self._move_calculator: MoveCalculator = move_calculator
         self._position_analyzer: PositionAnalyzer = position_analyzer
 

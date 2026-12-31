@@ -10,18 +10,18 @@ from strikechess.ui.board import BoardOrientation
 from strikechess.ui.dialogs import (
     EngineFailureWarning,
     FileManager,
-    GameLossPrompt,
     MessageDialog,
+    NewGameDialog,
     PromotionDialog,
 )
 from strikechess.ui.gameplay import GameplayArea
 from strikechess.ui.menus import LanguageMenu, ThemeMenu
-from strikechess.ui.sounds import SoundPlayer
+from strikechess.ui.sounds import SoundEffectPlayer
 from strikechess.ui.themes import Themes
 
 
 class MainWindow(QMainWindow):
-    """Main window with menus, bars, and gameplay area."""
+    """Main window for menus, bars, and gameplay area."""
 
     def __init__(self, services: ServiceProvider) -> None:
         super().__init__()
@@ -35,13 +35,13 @@ class MainWindow(QMainWindow):
             self._services.engine_recovery,
             self._message_dialog,
         )
-        self._game_loss_prompt: GameLossPrompt = GameLossPrompt(
-            self._services.game,
+        self._new_game_dialog: NewGameDialog = NewGameDialog(
+            self._services.current_game,
             self._message_dialog,
         )
-        self._sound_player: SoundPlayer = SoundPlayer(
-            self._services.game,
-            self._services.timekeeper,
+        self._sound_effect_player: SoundEffectPlayer = SoundEffectPlayer(
+            self._services.current_game,
+            self._services.game_timer,
         )
 
         self._create_actions()
@@ -60,7 +60,7 @@ class MainWindow(QMainWindow):
         self.setStyleSheet(Themes[self._services.settings.ui.theme].style_sheet())
         self.ensurePolished()
 
-        self._tool_bar.tint_icons()
+        self._tool_bar.colorize_icons()
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Prompt whether to quit app."""
@@ -76,23 +76,23 @@ class MainWindow(QMainWindow):
             self._services,
             self._board_orientation,
             FileManager(self),
-            self._game_loss_prompt,
+            self._new_game_dialog,
             self._message_dialog,
         )
 
     def _create_gameplay_area(self) -> None:
         """Create gameplay area where human moves pieces."""
         human_player: HumanPlayer = HumanPlayer(
-            self._services.game,
-            self._services.timekeeper,
-            self._services.engine,
+            self._services.current_game,
+            self._services.game_timer,
+            self._services.loaded_engine,
             self._services.settings,
-            partial(PromotionDialog.get_piece_type, self),
+            partial(PromotionDialog.select_piece_type, self),
         )
         gameplay_area: GameplayArea = GameplayArea(
             self._services,
             self._board_orientation,
-            self._game_loss_prompt,
+            self._new_game_dialog,
             human_player,
         )
         self.setCentralWidget(gameplay_area)
@@ -110,8 +110,8 @@ class MainWindow(QMainWindow):
     def _create_status_bar(self) -> None:
         """Create status bar for opening, theme, and engine ponder."""
         status_bar: StatusBar = StatusBar(
-            self._services.game,
-            self._services.engine,
+            self._services.current_game,
+            self._services.loaded_engine,
             self._services.opening_book,
             self._services.settings,
         )

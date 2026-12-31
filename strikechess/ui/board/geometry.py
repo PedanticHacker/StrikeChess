@@ -10,7 +10,7 @@ SquaresPerRow: Final[int] = 8
 
 @dataclass(frozen=True)
 class BoardGeometry:
-    """Sizes and points on board that is centered in its widget."""
+    """Sizes and points for board centered in its widget."""
 
     widget_width: int
     widget_height: int

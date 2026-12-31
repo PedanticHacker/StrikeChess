@@ -18,43 +18,42 @@ ScrollingThrottleIntervalInMilliseconds: Final[int] = 180
 
 
 class GameplayArea(QWidget):
-    """Area with board and other widgets for gameplay."""
+    """Area for gameplay with board and other widgets."""
 
     def __init__(
         self,
         services: ServiceProvider,
         board_orientation: BoardOrientation,
-        game_loss_prompt: GameLossPrompt,
+        new_game_dialog: NewGameDialog,
         human_player: HumanPlayer,
     ) -> None:
         super().__init__()
 
         self._board: SvgBoard = SvgBoard(
-            services.game,
+            services.current_game,
             board_orientation,
-            MoveArrow(services.game, services.position_analyzer),
-            PieceDragger(services.game, human_player),
+            MoveArrow(services.current_game, services.position_analyzer),
+            PieceDragger(services.current_game, human_player),
         )
         self._clocks: dict[Color, ChessClock] = {
             color: ChessClock(countdown)
-            for color, countdown in services.timekeeper.countdowns.items()
+            for color, countdown in services.game_timer.countdowns.items()
         }
         self._evaluation_bar: EvaluationBar = EvaluationBar(
             board_orientation,
             services.position_analyzer,
         )
-        self._fen_applier: FenApplier = FenApplier(services.game, game_loss_prompt)
-        self._fen_editor: FenEditor = FenEditor(services.game)
+        self._fen_applier: FenApplier = FenApplier(services.current_game, new_game_dialog)
+        self._fen_editor: FenEditor = FenEditor(services.current_game)
         self._name_labels: dict[Color, NameLabel] = {
             color: NameLabel(color, services.player_names) for color in (BLACK, WHITE)
         }
         self._notifications_label: NotificationsLabel = NotificationsLabel(
-            services.game,
-            services.engine_player,
+            services.current_game,
             services.move_calculator,
             services.position_analyzer,
         )
-        self._table_view: TableView = TableView(TableModel(services.game))
+        self._table_view: TableView = TableView(TableModel(services.current_game))
         self._variation_label: VariationLabel = VariationLabel(services.position_analyzer)
 
         self._scrolling_throttle_timer: QTimer = QTimer(self)
@@ -68,11 +67,11 @@ class GameplayArea(QWidget):
 
         self._fen_applier.declined.connect(self._fen_editor.show_fen)
         self._fen_applier.declined.connect(self._table_view.setFocus)
-        self._fen_editor.fen_validated.connect(self._fen_applier.apply)
+        self._fen_editor.fen_entered.connect(self._fen_applier.apply)
 
-        services.game.position_changed.connect(self._table_view.setFocus)
+        services.current_game.position_changed.connect(self._table_view.setFocus)
 
-        self._table_view.move_selected.connect(services.game.set_position_after)
+        self._table_view.move_selected.connect(services.current_game.go_to_move)
 
     @Slot(bool)
     def place_player_widgets(self, is_white_at_bottom: bool) -> None:

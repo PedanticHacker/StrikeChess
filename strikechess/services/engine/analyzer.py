@@ -12,7 +12,7 @@ MaximumVariationLength: Final[int] = 30
 
 @dataclass(frozen=True)
 class Analysis:
-    """Engine's view of analyzed position."""
+    """Engine's analysis for one position."""
 
     move: Move
     score: Score
@@ -26,13 +26,13 @@ class Analysis:
 
 
 class PositionAnalyzer(EngineWorker):
-    """Analysis of position in background until stopped."""
+    """Analyzer for positions, working in background until stopped."""
 
     position_analyzed: ClassVar[Signal] = Signal(Analysis)
 
     _analysis_received: ClassVar[Signal] = Signal(Analysis)
 
-    def __init__(self, engine: Engine) -> None:
+    def __init__(self, engine: LoadedEngine) -> None:
         super().__init__(engine)
 
         self._analysis_result: SimpleAnalysisResult | None = None

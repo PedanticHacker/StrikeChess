@@ -5,13 +5,13 @@ from strikechess.ui.themes import Themes
 
 
 class EnginePonderLabel(QLabel):
-    """Label showing whether engine ponder is enabled."""
+    """Label for state of engine ponder."""
 
-    def __init__(self, engine: Engine, settings: SettingsService) -> None:
+    def __init__(self, engine: LoadedEngine, settings: SettingsManager) -> None:
         super().__init__()
 
-        self._engine: Engine = engine
-        self._settings: SettingsService = settings
+        self._engine: LoadedEngine = engine
+        self._settings: SettingsManager = settings
 
         self._engine.loaded.connect(self.show_state)
         self._engine.unloaded.connect(self.show_state)
@@ -36,12 +36,12 @@ class EnginePonderLabel(QLabel):
 
 
 class OpeningLabel(QLabel):
-    """Label showing name of opening."""
+    """Label for name of opening."""
 
-    def __init__(self, game: Game, opening_book: OpeningBook) -> None:
+    def __init__(self, game: CurrentGame, opening_book: OpeningBook) -> None:
         super().__init__()
 
-        self._game: Game = game
+        self._game: CurrentGame = game
         self._opening_book: OpeningBook = opening_book
 
         self._game.position_changed.connect(self.show_opening)
@@ -53,12 +53,12 @@ class OpeningLabel(QLabel):
 
 
 class ThemeLabel(QLabel):
-    """Label showing name of applied theme."""
+    """Label for name of applied theme."""
 
-    def __init__(self, settings: SettingsService) -> None:
+    def __init__(self, settings: SettingsManager) -> None:
         super().__init__()
 
-        self._settings: SettingsService = settings
+        self._settings: SettingsManager = settings
 
         self._settings.theme_changed.connect(self.show_theme)
 
@@ -77,10 +77,10 @@ class StatusBar(QStatusBar):
 
     def __init__(
         self,
-        game: Game,
-        engine: Engine,
+        game: CurrentGame,
+        engine: LoadedEngine,
         opening_book: OpeningBook,
-        settings: SettingsService,
+        settings: SettingsManager,
     ) -> None:
         super().__init__()
 

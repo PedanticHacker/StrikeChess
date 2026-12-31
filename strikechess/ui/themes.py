@@ -10,10 +10,10 @@ from strikechess.paths import assets_path
 
 @dataclass(frozen=True)
 class Theme:
-    """Dark or light theme with color of its menu icon."""
+    """Dark or light theme with colored menu icon for app."""
 
     name: str
-    color: str
+    icon_color: str
 
     @property
     def file_name(self) -> str:

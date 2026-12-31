@@ -15,21 +15,21 @@ class EngineTask:
     limit: Limit | None = None
 
     @classmethod
-    def from_game(cls, game: Game, limit: Limit | None = None) -> Self:
+    def from_game(cls, game: CurrentGame, limit: Limit | None = None) -> Self:
         """Create task from current position of `game` and `limit`."""
         return cls(game.identity, game.position.copy(), limit)
 
 
 class EngineWorker(QObject):
-    """Engine work that is done in background."""
+    """Worker for engine tasks in background."""
 
     started: ClassVar[Signal] = Signal()
     stopped: ClassVar[Signal] = Signal()
 
-    def __init__(self, engine: Engine) -> None:
+    def __init__(self, engine: LoadedEngine) -> None:
         super().__init__()
 
-        self._engine: Engine = engine
+        self._engine: LoadedEngine = engine
 
         self.is_active: bool = False
 

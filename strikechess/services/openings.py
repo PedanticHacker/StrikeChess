@@ -4,7 +4,7 @@ from strikechess.paths import assets_path
 
 
 class OpeningBook:
-    """Opening names by position from openings.json file."""
+    """Book for finding name of opening at position."""
 
     def __init__(self) -> None:
         with open(assets_path() / "openings.json", encoding="utf-8") as openings_file:

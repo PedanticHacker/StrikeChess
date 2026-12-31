@@ -10,7 +10,7 @@ from strikechess.ui.themes import create_color_property
 
 
 class SvgBoard(QSvgWidget):
-    """Scalable Vector Graphics (SVG) board with drag-and-drop."""
+    """Scalable Vector Graphics (SVG) board for dragging pieces."""
 
     coord: ClassVar[Property] = create_color_property("_coord")
     margin: ClassVar[Property] = create_color_property("_margin")
@@ -19,7 +19,7 @@ class SvgBoard(QSvgWidget):
 
     def __init__(
         self,
-        game: Game,
+        game: CurrentGame,
         board_orientation: BoardOrientation,
         move_arrow: MoveArrow,
         piece_dragger: PieceDragger,
@@ -27,7 +27,7 @@ class SvgBoard(QSvgWidget):
         super().__init__()
 
         self._board_orientation: BoardOrientation = board_orientation
-        self._game: Game = game
+        self._game: CurrentGame = game
         self._move_arrow: MoveArrow = move_arrow
         self._piece_dragger: PieceDragger = piece_dragger
 
@@ -122,7 +122,7 @@ class SvgBoard(QSvgWidget):
 
         return BoardImage(
             arrows=self._move_arrow.squares,
-            check_square=self._game.position.check_square,
+            checked_king_square=self._game.position.checked_king_square,
             colors=self._color_names(),
             is_white_at_bottom=self._board_orientation.is_white_at_bottom,
             position=position,

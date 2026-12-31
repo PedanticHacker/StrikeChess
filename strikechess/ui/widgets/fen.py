@@ -1,23 +1,23 @@
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtWidgets import QLineEdit
 
-from strikechess.services.game import Position
+from strikechess.services.position import Position
 
 
 class FenEditor(QLineEdit):
     """Editor for Forsyth-Edwards Notation (FEN)."""
 
-    fen_validated: ClassVar[Signal] = Signal(str)
+    fen_entered: ClassVar[Signal] = Signal(str)
 
-    def __init__(self, game: Game) -> None:
+    def __init__(self, game: CurrentGame) -> None:
         super().__init__()
 
-        self._game: Game = game
+        self._game: CurrentGame = game
 
         self.setFixedHeight(24)
         self.setText(self._game.position.fen())
 
-        self.returnPressed.connect(self.apply)
+        self.returnPressed.connect(self.send_fen)
         self.textEdited.connect(self.validate)
 
         self._game.position_changed.connect(self.show_fen)
@@ -34,12 +34,12 @@ class FenEditor(QLineEdit):
         self.paste()
 
     @Slot()
-    def apply(self) -> None:
+    def send_fen(self) -> None:
         """Send edited FEN if valid and different from current one."""
         position: Position | None = Position.from_fen(self.text())
 
         if position is not None and position.fen() != self._game.position.fen():
-            self.fen_validated.emit(self.text())
+            self.fen_entered.emit(self.text())
 
     @Slot(str)
     def validate(self, fen: str) -> None:
@@ -61,22 +61,22 @@ class FenEditor(QLineEdit):
 
 
 class FenApplier(QObject):
-    """Starting game from validated FEN, unless declined."""
+    """Applier for FEN that user has entered."""
 
     declined: ClassVar[Signal] = Signal()
 
-    def __init__(self, game: Game, game_loss_prompt: GameLossPrompt) -> None:
+    def __init__(self, game: CurrentGame, new_game_dialog: NewGameDialog) -> None:
         super().__init__()
 
-        self._game: Game = game
-        self._game_loss_prompt: GameLossPrompt = game_loss_prompt
+        self._game: CurrentGame = game
+        self._new_game_dialog: NewGameDialog = new_game_dialog
 
     @Slot(str)
     def apply(self, fen: str) -> None:
-        """Apply position from `fen`, prompt if game is in progress."""
-        if self._game_loss_prompt.is_accepted(
+        """Apply position from `fen`, prompt unless game is empty."""
+        if self._new_game_dialog.is_accepted(
             self.tr("Apply FEN"),
-            self.tr("You will lose the current game.\nApply the FEN anyway?"),
+            self.tr("The current game will be discarded.\nApply the FEN anyway?"),
         ):
             self._game.reset(fen)
         else:

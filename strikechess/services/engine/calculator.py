@@ -8,21 +8,21 @@ from strikechess.services.engine.worker import EngineWorker
 
 @dataclass(frozen=True)
 class CalculatedMove:
-    """Move that engine calculated for position in `fen`."""
+    """Calculated move for position in `fen`."""
 
     fen: str
     move: Move
 
 
 class MoveCalculator(EngineWorker):
-    """Calculation of engine's next move in background."""
+    """Calculator for engine's next move, working in background."""
 
     move_calculated: ClassVar[Signal] = Signal(CalculatedMove)
 
-    def __init__(self, engine: Engine, settings: SettingsService) -> None:
+    def __init__(self, engine: LoadedEngine, settings: SettingsManager) -> None:
         super().__init__(engine)
 
-        self._settings: SettingsService = settings
+        self._settings: SettingsManager = settings
 
         self.move_calculated.connect(self.stop)
 

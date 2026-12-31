@@ -15,7 +15,7 @@ class ClockStyleSheet(StrEnum):
 
 
 class ChessClock(QLCDNumber):
-    """Player's clock showing time of countdown."""
+    """Clock for player's remaining time."""
 
     def __init__(self, countdown: Countdown) -> None:
         super().__init__()

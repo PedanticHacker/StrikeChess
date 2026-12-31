@@ -2,27 +2,27 @@ from dataclasses import dataclass, replace
 
 from PySide6.QtWidgets import QMenu
 
-from strikechess.ui.actions import Action
+from strikechess.ui.action import Action
 from strikechess.ui.icons import create_svg_icon
 
 
 @dataclass(frozen=True)
 class Language:
-    """Language that app can be used in."""
+    """Language for texts of app."""
 
     code: str
-    description: str
     icon_name: str
     name: str
+    status_tip: str
 
 
 Languages: Final[dict[str, Language]] = {
     language.code: language
     for language in (
-        Language("de", "Applies the German language.", "german-flag", "Deutsch"),
-        Language("en", "Applies the American English language.", "american-flag", "English"),
-        Language("es", "Applies the Spanish language.", "spanish-flag", "Español"),
-        Language("it", "Applies the Italian language.", "italian-flag", "Italiano"),
+        Language("de", "german-flag", "Deutsch", "Applies the German language."),
+        Language("en", "american-flag", "English", "Applies the American English language."),
+        Language("es", "spanish-flag", "Español", "Applies the Spanish language."),
+        Language("it", "italian-flag", "Italiano", "Applies the Italian language."),
     )
 }
 
@@ -34,15 +34,15 @@ class LanguageAction(Action):
         self,
         language: Language,
         message_dialog: MessageDialog,
-        settings: SettingsService,
+        settings: SettingsManager,
     ) -> None:
         super().__init__(create_svg_icon(language.icon_name))
 
         self._language: Language = language
         self._message_dialog: MessageDialog = message_dialog
-        self._settings: SettingsService = settings
+        self._settings: SettingsManager = settings
 
-        self.setStatusTip(self.tr(language.description))
+        self.setStatusTip(self.tr(language.status_tip))
         self.setText(language.name)
 
     def execute(self) -> None:
@@ -59,13 +59,13 @@ class LanguageAction(Action):
 
 
 class LanguageMenu(QMenu):
-    """Menu with available languages, applied language at top."""
+    """Menu for available languages, applied language at top."""
 
     def __init__(
         self,
         parent: QWidget,
         message_dialog: MessageDialog,
-        settings: SettingsService,
+        settings: SettingsManager,
     ) -> None:
         super().__init__(parent)
 

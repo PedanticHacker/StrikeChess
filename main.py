@@ -3,14 +3,14 @@ import sys
 from PySide6.QtCore import QLockFile
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from strikechess.app import App
+from strikechess.app import AppManager
 from strikechess.paths import user_path
-from strikechess.services import ServiceProvider, SettingsService, SettingsStorage
+from strikechess.services import ServiceProvider, SettingsManager, SettingsStorage
 from strikechess.ui import MainWindow, SplashScreen
 from strikechess.ui.themes import Themes
 
 
-def _show_duplicate_launch_warning(settings: SettingsService) -> None:
+def _show_duplicate_launch_warning(settings: SettingsManager) -> None:
     """Show warning that StrikeChess has already been launched."""
     message_box: QMessageBox = QMessageBox(
         QMessageBox.Icon.Warning,
@@ -24,9 +24,9 @@ def _show_duplicate_launch_warning(settings: SettingsService) -> None:
 
 def main() -> None:
     """Launch app with splash screen, or warn if already launched."""
-    app: App = App()
+    app: AppManager = AppManager()
 
-    settings: SettingsService = SettingsService(SettingsStorage())
+    settings: SettingsManager = SettingsManager(SettingsStorage())
     app.install_translators(settings.ui.language)
 
     lock_file: QLockFile = QLockFile(str(user_path() / "StrikeChess.lock"))

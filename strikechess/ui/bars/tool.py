@@ -1,12 +1,12 @@
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QToolBar
 
-from strikechess.ui.icons import IconTint
+from strikechess.ui.icons import IconColors
 from strikechess.ui.themes import create_color_property
 
 
 class ToolBar(QToolBar):
-    """Immovable tool bar with visually separated buttons."""
+    """Immovable tool bar for visually separated buttons."""
 
     disabled_icon_color: ClassVar[Property] = create_color_property("_disabled_icon_color")
     icon_color: ClassVar[Property] = create_color_property("_icon_color")
@@ -29,7 +29,7 @@ class ToolBar(QToolBar):
         self.addAction(actions.save_game)
         self.addSeparator()
 
-        self.addAction(actions.flip)
+        self.addAction(actions.flip_board)
         self.addAction(actions.play_move_now)
         self.addSeparator()
 
@@ -48,9 +48,9 @@ class ToolBar(QToolBar):
             action: action.icon() for action in self.actions() if not action.isSeparator()
         }
 
-    def tint_icons(self) -> None:
-        """Tint icons in colors of current theme."""
-        icon_tint: IconTint = IconTint(self._icon_color, self._disabled_icon_color)
+    def colorize_icons(self) -> None:
+        """Colorize icons to match applied theme."""
+        icon_colors: IconColors = IconColors(self._icon_color, self._disabled_icon_color)
 
         for action, icon in self._icons.items():
-            action.setIcon(icon_tint.apply_to(icon))
+            action.setIcon(icon_colors.apply_to(icon))

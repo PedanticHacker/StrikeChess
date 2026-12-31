@@ -18,15 +18,15 @@ Save: Final[QDialogButtonBox.StandardButton] = QDialogButtonBox.StandardButton.S
 
 
 class ValueComboBox(QComboBox):
-    """Drop-down list with value behind each item."""
+    """Drop-down list for numbers, each shown as text."""
 
-    def __init__(self, items: dict[str, float], value: float) -> None:
+    def __init__(self, numbers: dict[str, float], value: float) -> None:
         super().__init__()
 
         self._initial_value: float = value
 
-        for text, item_value in items.items():
-            self.addItem(text, item_value)
+        for text, number in numbers.items():
+            self.addItem(text, number)
 
         self.setCurrentIndex(self.findData(value))
 
@@ -36,7 +36,7 @@ class ValueComboBox(QComboBox):
 
 
 class SettingsGroup(QGroupBox):
-    """Group of related settings."""
+    """Group for related settings."""
 
     edited: ClassVar[Signal] = Signal()
 
@@ -46,7 +46,7 @@ class SettingsGroup(QGroupBox):
 
 
 class EngineGroup(SettingsGroup):
-    """Group with color, ponder, and strength of engine."""
+    """Group for color, ponder, and strength of engine."""
 
     color_changed: ClassVar[Signal] = Signal(bool)
 
@@ -114,7 +114,7 @@ class EngineGroup(SettingsGroup):
 
 
 class HumanNameGroup(SettingsGroup):
-    """Group with name of human."""
+    """Group for name of human."""
 
     def __init__(self, human_settings: HumanSettings, is_engine_white: bool) -> None:
         super().__init__()
@@ -142,21 +142,10 @@ class HumanNameGroup(SettingsGroup):
 
 
 class TimeControlGroup(SettingsGroup):
-    """Group with time and increment of clocks."""
+    """Group for time and increment of clocks."""
 
     def __init__(self, clock_settings: ClockSettings) -> None:
         super().__init__()
-
-        self._increment: ValueComboBox = ValueComboBox(
-            {
-                self.tr("0 seconds"): 0.0,
-                self.tr("6 seconds"): 6.0,
-                self.tr("12 seconds"): 12.0,
-                self.tr("30 seconds"): 30.0,
-            },
-            clock_settings.increment,
-        )
-        self._increment.currentIndexChanged.connect(self.edited)
 
         self._time: ValueComboBox = ValueComboBox(
             {
@@ -173,6 +162,17 @@ class TimeControlGroup(SettingsGroup):
         )
         self._time.currentIndexChanged.connect(self.edited)
 
+        self._increment: ValueComboBox = ValueComboBox(
+            {
+                self.tr("0 seconds"): 0.0,
+                self.tr("6 seconds"): 6.0,
+                self.tr("12 seconds"): 12.0,
+                self.tr("30 seconds"): 30.0,
+            },
+            clock_settings.increment,
+        )
+        self._increment.currentIndexChanged.connect(self.edited)
+
         horizontal_layout: QHBoxLayout = QHBoxLayout()
         horizontal_layout.addWidget(self._time)
         horizontal_layout.addWidget(self._increment)
@@ -182,16 +182,16 @@ class TimeControlGroup(SettingsGroup):
 
     def settings(self) -> ClockSettings:
         """Get clock settings as they are in widgets."""
-        return ClockSettings(increment=self._increment.value(), time=self._time.value())
+        return ClockSettings(time=self._time.value(), increment=self._increment.value())
 
 
 class SettingsDialog(QDialog):
     """Dialog for editing and saving settings."""
 
-    def __init__(self, parent: QWidget | None, settings: SettingsService) -> None:
+    def __init__(self, parent: QWidget | None, settings: SettingsManager) -> None:
         super().__init__(parent)
 
-        self._settings: SettingsService = settings
+        self._settings: SettingsManager = settings
 
         self.engine_group: EngineGroup = EngineGroup(self._settings.engine)
         self.human_name_group: HumanNameGroup = HumanNameGroup(

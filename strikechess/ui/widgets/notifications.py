@@ -3,33 +3,32 @@ from PySide6.QtWidgets import QLabel
 
 
 class NotificationsLabel(QLabel):
-    """Label showing game result or what engine is doing."""
+    """Label for game result or what engine is doing."""
 
     def __init__(
         self,
-        game: Game,
-        engine_player: EnginePlayer,
+        game: CurrentGame,
         move_calculator: MoveCalculator,
         position_analyzer: PositionAnalyzer,
     ) -> None:
         super().__init__()
 
-        self._game: Game = game
+        self._game: CurrentGame = game
 
         self.setFixedHeight(24)
 
         self._game.ended.connect(self.show_result)
-        self._game.position_changed.connect(self.show_result)
+        self._game.moves_changed.connect(self.show_result)
 
-        engine_player.move_requested.connect(self.show_thinking)
+        move_calculator.started.connect(self.show_thinking_message)
         move_calculator.stopped.connect(self.show_result)
 
-        position_analyzer.started.connect(self.show_analyzing)
+        position_analyzer.started.connect(self.show_analyzing_message)
         position_analyzer.stopped.connect(self.show_result)
 
     @Slot()
-    def show_analyzing(self) -> None:
-        """Show that engine is analyzing."""
+    def show_analyzing_message(self) -> None:
+        """Show message that engine is analyzing."""
         self.setText(self.tr("Analyzing..."))
 
     @Slot()
@@ -45,6 +44,6 @@ class NotificationsLabel(QLabel):
         self.setText(messages.get(self._game.result, ""))
 
     @Slot()
-    def show_thinking(self) -> None:
-        """Show that engine is thinking."""
+    def show_thinking_message(self) -> None:
+        """Show message that engine is thinking."""
         self.setText(self.tr("Thinking..."))

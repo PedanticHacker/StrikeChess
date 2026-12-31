@@ -1,4 +1,4 @@
-__all__: list[str] = ["ServiceProvider", "SettingsService", "SettingsStorage"]
+__all__: list[str] = ["ServiceProvider", "SettingsManager", "SettingsStorage"]
 
 from strikechess.services.provider import ServiceProvider
-from strikechess.services.settings import SettingsService, SettingsStorage
+from strikechess.services.settings import SettingsManager, SettingsStorage

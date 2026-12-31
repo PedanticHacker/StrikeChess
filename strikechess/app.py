@@ -10,8 +10,8 @@ from strikechess.ui.icons import create_svg_icon
 SplashScreenDurationInMilliseconds: Final[int] = 3000
 
 
-class App(QApplication):
-    """StrikeChess app with signal for its finished launch."""
+class AppManager(QApplication):
+    """Manager for setting up and launching app."""
 
     launched: ClassVar[Signal] = Signal()
 

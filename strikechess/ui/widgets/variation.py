@@ -7,7 +7,7 @@ from strikechess.services.engine import Analysis
 
 
 class VariationLabel(QLabel):
-    """Label showing variation that engine suggests."""
+    """Label for variation suggested by engine."""
 
     def __init__(self, position_analyzer: PositionAnalyzer) -> None:
         super().__init__()

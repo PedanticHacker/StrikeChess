@@ -6,7 +6,7 @@ from strikechess.ui.icons import create_svg_icon
 
 
 class SplashScreen(QSplashScreen):
-    """Big logo icon with app name and version."""
+    """Big logo icon with app name and version for app launch."""
 
     def __init__(self) -> None:
         super().__init__()

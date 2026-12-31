@@ -2,12 +2,12 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Slot
 
 
 class TableModel(QAbstractTableModel):
-    """Model providing moves in Standard Algebraic Notation (SAN)."""
+    """Model for moves in Standard Algebraic Notation (SAN)."""
 
-    def __init__(self, game: Game) -> None:
+    def __init__(self, game: CurrentGame) -> None:
         super().__init__()
 
-        self._game: Game = game
+        self._game: CurrentGame = game
 
         self._game.moves_changed.connect(self.notify_views)
 
@@ -20,8 +20,8 @@ class TableModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.DisplayRole:
             move_index: int = 2 * index.row() + index.column()
 
-            if 0 <= move_index < len(self._game.history.moves):
-                return self._game.history.moves[move_index]
+            if 0 <= move_index < len(self._game.history.san_moves):
+                return self._game.history.san_moves[move_index]
 
         return None
 
@@ -34,7 +34,7 @@ class TableModel(QAbstractTableModel):
 
     def rowCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:
         """Get calculated row count needed for White/Black moves."""
-        return (len(self._game.history.moves) + 1) // 2
+        return (len(self._game.history.san_moves) + 1) // 2
 
     def columnCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:
         """Get fixed two column count needed for White/Black moves."""

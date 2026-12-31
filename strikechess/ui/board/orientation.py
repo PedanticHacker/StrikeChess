@@ -2,14 +2,14 @@ from PySide6.QtCore import QObject, Signal, Slot
 
 
 class BoardOrientation(QObject):
-    """Orientation of board and board-related widgets."""
+    """Orientation for board and board-related widgets."""
 
     changed: ClassVar[Signal] = Signal(bool)
 
-    def __init__(self, settings: SettingsService) -> None:
+    def __init__(self, settings: SettingsManager) -> None:
         super().__init__()
 
-        self._settings: SettingsService = settings
+        self._settings: SettingsManager = settings
 
         self.is_white_at_bottom: bool = not self._settings.engine.is_white
 

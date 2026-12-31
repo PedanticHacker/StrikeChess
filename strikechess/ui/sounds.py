@@ -25,19 +25,19 @@ SoundEffectNamesBySanSymbol: Final[dict[str, SoundEffectName]] = {
 }
 
 
-class SoundPlayer(QObject):
-    """Sound effect playback for game events."""
+class SoundEffectPlayer(QObject):
+    """Player of sound effects for game events."""
 
-    def __init__(self, game: Game, timekeeper: Timekeeper) -> None:
+    def __init__(self, game: CurrentGame, game_timer: GameTimer) -> None:
         super().__init__()
 
-        self._game: Game = game
+        self._game: CurrentGame = game
 
         self._sound_effects: dict[SoundEffectName, QSoundEffect] = self._preload_sound_effects()
 
         self._game.move_pushed.connect(self.play)
 
-        for countdown in timekeeper.countdowns.values():
+        for countdown in game_timer.countdowns.values():
             countdown.expired.connect(self.play_game_over)
 
     @Slot(str)

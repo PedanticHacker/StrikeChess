@@ -6,7 +6,7 @@ LabelBordersInPixels: Final[int] = 2
 
 
 class NameLabel(QLabel):
-    """Label showing player's name, shortened if too wide."""
+    """Label for player's name, shortened if too wide."""
 
     def __init__(self, player_color: Color, player_names: PlayerNames) -> None:
         super().__init__()

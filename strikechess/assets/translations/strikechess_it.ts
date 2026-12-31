@@ -136,14 +136,14 @@ Stockfish è stato caricato.</translation>
     <translation>Applica FEN</translation>
   </message>
   <message>
-    <source>You will lose the current game.
+    <source>The current game will be discarded.
 Apply the FEN anyway?</source>
-    <translation>Perderai la partita corrente.
+    <translation>La partita corrente verrà scartata.
 Applicare il FEN comunque?</translation>
   </message>
 </context>
 <context>
-  <name>FlipAction</name>
+  <name>FlipBoardAction</name>
   <message>
     <source>Flips the orientation of the board and board-related widgets.</source>
     <translation>Capovolge l'orientamento della scacchiera e dei widget correlati.</translation>
@@ -250,9 +250,9 @@ Assicurati che il motore corrisponda alla tua piattaforma e architettura della C
     <translation>Carica partita</translation>
   </message>
   <message>
-    <source>You will lose the current game.
+    <source>The current game will be discarded.
 Load a game from a PGN file anyway?</source>
-    <translation>Perderai la partita corrente.
+    <translation>La partita corrente verrà scartata.
 Caricare una partita da un file PGN comunque?</translation>
   </message>
   <message>
@@ -350,9 +350,9 @@ Verifica i permessi del file e riprova.</translation>
     <translation>Nuova partita</translation>
   </message>
   <message>
-    <source>You will lose the current game.
+    <source>The current game will be discarded.
 Start a new game anyway?</source>
-    <translation>Perderai la partita corrente.
+    <translation>La partita corrente verrà scartata.
 Avviare una nuova partita comunque?</translation>
   </message>
 </context>
@@ -584,22 +584,6 @@ Sostituirlo comunque?</translation>
 <context>
   <name>TimeControlGroup</name>
   <message>
-    <source>0 seconds</source>
-    <translation>0 secondi</translation>
-  </message>
-  <message>
-    <source>6 seconds</source>
-    <translation>6 secondi</translation>
-  </message>
-  <message>
-    <source>12 seconds</source>
-    <translation>12 secondi</translation>
-  </message>
-  <message>
-    <source>30 seconds</source>
-    <translation>30 secondi</translation>
-  </message>
-  <message>
     <source>1 minute</source>
     <translation>1 minuto</translation>
   </message>
@@ -630,6 +614,22 @@ Sostituirlo comunque?</translation>
   <message>
     <source>2 hours</source>
     <translation>2 ore</translation>
+  </message>
+  <message>
+    <source>0 seconds</source>
+    <translation>0 secondi</translation>
+  </message>
+  <message>
+    <source>6 seconds</source>
+    <translation>6 secondi</translation>
+  </message>
+  <message>
+    <source>12 seconds</source>
+    <translation>12 secondi</translation>
+  </message>
+  <message>
+    <source>30 seconds</source>
+    <translation>30 secondi</translation>
   </message>
   <message>
     <source>Time control</source>

@@ -8,15 +8,15 @@ from strikechess.paths import user_path
 
 @dataclass(frozen=True)
 class ClockSettings:
-    """Time control settings in seconds."""
+    """Settings for time control in seconds."""
 
-    increment: float = 0.0
     time: float = 300.0
+    increment: float = 0.0
 
 
 @dataclass(frozen=True)
 class EngineSettings:
-    """Color, ponder, and strength settings of engine."""
+    """Settings for color, ponder, and strength of engine."""
 
     elo: int = 1400
     is_ponder_enabled: bool = False
@@ -26,22 +26,22 @@ class EngineSettings:
 
 @dataclass(frozen=True)
 class HumanSettings:
-    """Name setting of human."""
+    """Settings for name of human."""
 
     name: str = ""
 
 
 @dataclass(frozen=True)
 class UiSettings:
-    """Language and theme settings of app."""
+    """Settings for language and theme of UI."""
 
     language: str = "en"
     theme: str = "dark-mint"
 
 
 @dataclass(frozen=True)
-class Settings:
-    """All settings, grouped into sections with default values."""
+class AppSettings:
+    """Settings for whole app, in sections with default values."""
 
     clock: ClockSettings = ClockSettings()
     engine: EngineSettings = EngineSettings()
@@ -50,21 +50,21 @@ class Settings:
 
 
 class SettingsStorage:
-    """Storage of settings in user's settings.json file."""
+    """Storage for settings in user's settings.json file."""
 
     def __init__(self) -> None:
         self._file_path: Path = user_path() / "settings.json"
 
-    def load(self) -> Settings:
+    def load(self) -> AppSettings:
         """Load settings, restoring defaults if file is unreadable."""
         try:
             with open(self._file_path, encoding="utf-8") as settings_file:
-                return _merge(Settings(), json.load(settings_file))
+                return _merge(AppSettings(), json.load(settings_file))
         except (OSError, ValueError):
-            self.save(Settings())
-            return Settings()
+            self.save(AppSettings())
+            return AppSettings()
 
-    def save(self, settings: Settings) -> None:
+    def save(self, settings: AppSettings) -> None:
         """Save `settings` to file."""
         self._file_path.parent.mkdir(exist_ok=True)
 
@@ -77,8 +77,8 @@ class SettingsStorage:
         temporary_file_path.replace(self._file_path)
 
 
-class SettingsService(QObject):
-    """Current settings with signals for changes in them."""
+class SettingsManager(QObject):
+    """Manager for reading and changing settings."""
 
     clock_changed: ClassVar[Signal] = Signal()
     colors_swapped: ClassVar[Signal] = Signal()
@@ -91,7 +91,7 @@ class SettingsService(QObject):
 
         self._storage: SettingsStorage = storage
 
-        self._settings: Settings = self._storage.load()
+        self._settings: AppSettings = self._storage.load()
 
     @property
     def clock(self) -> ClockSettings:
@@ -115,7 +115,7 @@ class SettingsService(QObject):
 
     def update(self, **sections: Any) -> None:
         """Update `sections` of settings and save them if changed."""
-        previous: Settings = self._settings
+        previous: AppSettings = self._settings
         self._settings = replace(previous, **sections)
 
         if self._settings == previous:
@@ -140,7 +140,7 @@ class SettingsService(QObject):
 
 
 def _merge(default: Any, stored: Any) -> Any:
-    """Get `stored` value, or `default` if types do not match."""
+    """Merge `stored` into `default`, skipping values of wrong type."""
     if is_dataclass(default) and isinstance(stored, dict):
         return replace(
             default,

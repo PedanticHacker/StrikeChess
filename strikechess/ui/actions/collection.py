@@ -1,11 +1,11 @@
 from strikechess.ui.actions.analysis import StartAnalysisAction, StopAnalysisAction
 from strikechess.ui.actions.engines import LoadEngineAction, PlayMoveNowAction, UnloadEngineAction
 from strikechess.ui.actions.games import LoadGameAction, NewGameAction, SaveGameAction
-from strikechess.ui.actions.general import AboutAction, FlipAction, QuitAction, SettingsAction
+from strikechess.ui.actions.general import AboutAction, FlipBoardAction, QuitAction, SettingsAction
 
 
 class ActionCollection:
-    """Actions that menu bar and tool bar show."""
+    """Actions for menu bar and tool bar."""
 
     def __init__(
         self,
@@ -13,58 +13,58 @@ class ActionCollection:
         services: ServiceProvider,
         board_orientation: BoardOrientation,
         file_manager: FileManager,
-        game_loss_prompt: GameLossPrompt,
+        new_game_dialog: NewGameDialog,
         message_dialog: MessageDialog,
     ) -> None:
         self.about: AboutAction = AboutAction(message_dialog)
-        self.flip: FlipAction = FlipAction(board_orientation)
+        self.flip_board: FlipBoardAction = FlipBoardAction(board_orientation)
         self.load_engine: LoadEngineAction = LoadEngineAction(
-            services.engine,
+            services.loaded_engine,
             services.engine_loader,
             services.position_analyzer,
             file_manager,
             message_dialog,
         )
         self.load_game: LoadGameAction = LoadGameAction(
-            services.game,
+            services.current_game,
             file_manager,
-            game_loss_prompt,
+            new_game_dialog,
             message_dialog,
         )
         self.new_game: NewGameAction = NewGameAction(
-            services.game,
+            services.current_game,
             board_orientation,
-            game_loss_prompt,
+            new_game_dialog,
         )
         self.play_move_now: PlayMoveNowAction = PlayMoveNowAction(
-            services.game,
-            services.engine,
+            services.current_game,
+            services.loaded_engine,
             services.move_calculator,
             services.engine_player,
         )
         self.quit: QuitAction = QuitAction(main_window)
         self.save_game: SaveGameAction = SaveGameAction(
-            services.game,
+            services.current_game,
             services.player_names,
             file_manager,
             message_dialog,
         )
         self.settings: SettingsAction = SettingsAction(
             main_window,
-            services.game,
-            services.engine,
+            services.current_game,
+            services.loaded_engine,
             services.move_calculator,
             services.position_analyzer,
             services.settings,
         )
         self.start_analysis: StartAnalysisAction = StartAnalysisAction(
-            services.game,
-            services.engine,
+            services.current_game,
+            services.loaded_engine,
             services.move_calculator,
             services.position_analyzer,
         )
         self.stop_analysis: StopAnalysisAction = StopAnalysisAction(services.position_analyzer)
         self.unload_engine: UnloadEngineAction = UnloadEngineAction(
-            services.engine,
+            services.loaded_engine,
             message_dialog,
         )

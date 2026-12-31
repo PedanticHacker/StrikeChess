@@ -8,10 +8,10 @@ class MoveArrow(QObject):
 
     changed: ClassVar[Signal] = Signal()
 
-    def __init__(self, game: Game, position_analyzer: PositionAnalyzer) -> None:
+    def __init__(self, game: CurrentGame, position_analyzer: PositionAnalyzer) -> None:
         super().__init__()
 
-        self._game: Game = game
+        self._game: CurrentGame = game
 
         self.squares: list[tuple[Square, Square]] = []
 

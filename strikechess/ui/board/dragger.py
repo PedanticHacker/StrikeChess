@@ -7,21 +7,21 @@ AnimationDurationInMilliseconds: Final[int] = 350
 
 @dataclass(frozen=True)
 class DraggedPiece:
-    """Piece with square that it is dragged from."""
+    """Piece and origin square for drag-and-drop gesture."""
 
     origin_square: Square
     piece: Piece
 
 
 class PieceDragger(QObject):
-    """Dragging piece until dropped, or until slid back."""
+    """Dragger for piece until it is dropped or slid back."""
 
     changed: ClassVar[Signal] = Signal()
 
-    def __init__(self, game: Game, human_player: HumanPlayer) -> None:
+    def __init__(self, game: CurrentGame, human_player: HumanPlayer) -> None:
         super().__init__()
 
-        self._game: Game = game
+        self._game: CurrentGame = game
         self._human_player: HumanPlayer = human_player
 
         self.dragged_piece: DraggedPiece | None = None

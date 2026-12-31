@@ -7,7 +7,7 @@ NanosecondsPerSecond: Final[int] = 1_000_000_000
 
 
 class Countdown(QObject):
-    """Countdown of player's remaining time."""
+    """Countdown for player's remaining time."""
 
     expired: ClassVar[Signal] = Signal(Color)
     time_changed: ClassVar[Signal] = Signal()
@@ -67,14 +67,14 @@ class Countdown(QObject):
         self.time_changed.emit()
 
 
-class Timekeeper(QObject):
-    """Timekeeper that starts and stops countdowns of both players."""
+class GameTimer(QObject):
+    """Timer for countdowns of both players."""
 
-    def __init__(self, game: Game, settings: SettingsService) -> None:
+    def __init__(self, game: CurrentGame, settings: SettingsManager) -> None:
         super().__init__()
 
-        self._game: Game = game
-        self._settings: SettingsService = settings
+        self._game: CurrentGame = game
+        self._settings: SettingsManager = settings
 
         self.countdowns: dict[Color, Countdown] = {
             BLACK: Countdown(BLACK),
@@ -84,7 +84,7 @@ class Timekeeper(QObject):
         for countdown in self.countdowns.values():
             countdown.expired.connect(self._game.end_by_clock)
 
-        self._game.move_awaited.connect(self.start)
+        self._game.move_requested.connect(self.start)
         self._game.position_changed.connect(self.stop)
         self._game.started.connect(self.reset)
 
@@ -94,8 +94,8 @@ class Timekeeper(QObject):
 
     @Slot()
     def apply_time_control(self) -> None:
-        """Apply changed time control unless game is in progress."""
-        if not self._game.is_in_progress():
+        """Apply changed time control if game is empty."""
+        if self._game.is_empty():
             self.reset()
 
     @Slot()
@@ -109,7 +109,7 @@ class Timekeeper(QObject):
     @Slot()
     def start(self) -> None:
         """Start countdown of player on turn after first move."""
-        if self._game.position.move_stack and self._game.is_awaiting_move():
+        if self._game.position.move_stack and self._game.can_continue():
             self.countdowns[self._game.position.turn].start()
 
     @Slot()

@@ -8,7 +8,7 @@ from strikechess.ui.icons import create_svg_icon
 
 
 class PieceButton(QPushButton):
-    """Button with piece icon in 50 by 50 pixels."""
+    """Button with icon for promotion piece type."""
 
     def __init__(self, piece_type: PieceType, player_color: Color) -> None:
         super().__init__()
@@ -18,7 +18,7 @@ class PieceButton(QPushButton):
 
 
 class PromotionDialog(QDialog):
-    """Dialog with buttons for selecting promotion piece type."""
+    """Dialog for selecting promotion piece type."""
 
     def __init__(self, parent: QWidget | None, player_color: Color) -> None:
         super().__init__(parent)
@@ -30,15 +30,15 @@ class PromotionDialog(QDialog):
         self.setWindowTitle(self.tr("Promotion"))
 
     @classmethod
-    def get_piece_type(cls, parent: QWidget | None, player_color: Color) -> PieceType | None:
-        """Show dialog for `player_color` and get selected type."""
+    def select_piece_type(cls, parent: QWidget | None, player_color: Color) -> PieceType | None:
+        """Show dialog for `player_color` and return selected type."""
         promotion_dialog: Self = cls(parent, player_color)
         promotion_dialog.exec()
         promotion_dialog.deleteLater()
         return promotion_dialog.piece_type
 
-    def select_piece_type(self, piece_type: PieceType) -> None:
-        """Set promotion piece type to `piece_type` and close dialog."""
+    def accept_piece_type(self, piece_type: PieceType) -> None:
+        """Accept `piece_type` and close dialog."""
         self.piece_type = piece_type
         self.accept()
 
@@ -48,7 +48,7 @@ class PromotionDialog(QDialog):
 
         for piece_type in (QUEEN, ROOK, BISHOP, KNIGHT):
             button: PieceButton = PieceButton(piece_type, player_color)
-            button.clicked.connect(partial(self.select_piece_type, piece_type))
+            button.clicked.connect(partial(self.accept_piece_type, piece_type))
             horizontal_layout.addWidget(button)
 
         self.setLayout(horizontal_layout)

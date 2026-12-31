@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableView
 
 
 class TableView(QTableView):
-    """View showing moves and allowing move selection."""
+    """View for showing and selecting moves."""
 
     move_selected: ClassVar[Signal] = Signal(int)
 
@@ -27,7 +27,7 @@ class TableView(QTableView):
         self.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
 
     @property
-    def current_move(self) -> int:
+    def current_move_index(self) -> int:
         """Index of currently selected move, or -1 if none."""
         current_model_index: QModelIndex = self.currentIndex()
 
@@ -39,13 +39,13 @@ class TableView(QTableView):
     @property
     def previous_model_index(self) -> QModelIndex:
         """Model index of previous move, if any."""
-        previous_row, previous_column = divmod(self.current_move - 1, 2)
+        previous_row, previous_column = divmod(self.current_move_index - 1, 2)
         return self.model().index(previous_row, previous_column)
 
     @property
     def next_model_index(self) -> QModelIndex:
         """Model index of next move, if any."""
-        next_row, next_column = divmod(self.current_move + 1, 2)
+        next_row, next_column = divmod(self.current_move_index + 1, 2)
         next_model_index: QModelIndex = self.model().index(next_row, next_column)
 
         if next_model_index.data() is not None:
@@ -62,7 +62,7 @@ class TableView(QTableView):
 
     def select_previous_move(self) -> None:
         """Select previous move, if any."""
-        if self.current_move == 0 and self.model().index(0, 0).data() == "...":
+        if self.current_move_index == 0 and self.model().index(0, 0).data() == "...":
             return
 
         self.setCurrentIndex(self.previous_model_index)
@@ -86,4 +86,4 @@ class TableView(QTableView):
     @Slot()
     def send_selected_move(self) -> None:
         """Send index of currently selected move."""
-        self.move_selected.emit(self.current_move)
+        self.move_selected.emit(self.current_move_index)

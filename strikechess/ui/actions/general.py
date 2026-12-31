@@ -1,5 +1,5 @@
 from strikechess import __version__
-from strikechess.ui.actions.action import Action
+from strikechess.ui.action import Action
 from strikechess.ui.dialogs import SettingsDialog
 from strikechess.ui.icons import create_svg_icon
 
@@ -27,7 +27,7 @@ class AboutAction(Action):
         self._message_dialog.show_about(self.text(), f"StrikeChess {__version__}\n\n{message}")
 
 
-class FlipAction(Action):
+class FlipBoardAction(Action):
     """Action for flipping board."""
 
     def __init__(self, board_orientation: BoardOrientation) -> None:
@@ -65,20 +65,20 @@ class SettingsAction(Action):
     def __init__(
         self,
         main_window: MainWindow,
-        game: Game,
-        engine: Engine,
+        game: CurrentGame,
+        engine: LoadedEngine,
         move_calculator: MoveCalculator,
         position_analyzer: PositionAnalyzer,
-        settings: SettingsService,
+        settings: SettingsManager,
     ) -> None:
         super().__init__(create_svg_icon("settings"), "F2")
 
-        self._engine: Engine = engine
-        self._game: Game = game
+        self._engine: LoadedEngine = engine
+        self._game: CurrentGame = game
         self._main_window: MainWindow = main_window
         self._move_calculator: MoveCalculator = move_calculator
         self._position_analyzer: PositionAnalyzer = position_analyzer
-        self._settings: SettingsService = settings
+        self._settings: SettingsManager = settings
 
         self.setStatusTip(self.tr("Shows a dialog to edit the settings."))
         self.setText(self.tr("Settings..."))
@@ -88,13 +88,13 @@ class SettingsAction(Action):
         is_engine_analyzing: bool = self._position_analyzer.is_active
         is_engine_not_loaded: bool = not self._engine.is_loaded()
         is_engine_thinking: bool = self._move_calculator.is_active
-        is_game_in_progress: bool = self._game.is_in_progress()
+        is_game_empty: bool = self._game.is_empty()
 
         settings_dialog: SettingsDialog = SettingsDialog(self._main_window, self._settings)
         settings_dialog.engine_group.setDisabled(
             is_engine_analyzing or is_engine_not_loaded or is_engine_thinking
         )
-        settings_dialog.human_name_group.setDisabled(is_game_in_progress)
-        settings_dialog.time_control_group.setDisabled(is_game_in_progress)
+        settings_dialog.human_name_group.setEnabled(is_game_empty)
+        settings_dialog.time_control_group.setEnabled(is_game_empty)
         settings_dialog.exec()
         settings_dialog.deleteLater()

@@ -4,7 +4,7 @@ from pathlib import Path
 from chess import BLACK, WHITE
 
 from strikechess.services.pgn import InvalidGameError, NoGameError, PgnReader, PgnWriter
-from strikechess.ui.actions.action import Action
+from strikechess.ui.action import Action
 from strikechess.ui.icons import create_svg_icon
 
 
@@ -13,17 +13,17 @@ class LoadGameAction(Action):
 
     def __init__(
         self,
-        game: Game,
+        game: CurrentGame,
         file_manager: FileManager,
-        game_loss_prompt: GameLossPrompt,
+        new_game_dialog: NewGameDialog,
         message_dialog: MessageDialog,
     ) -> None:
         super().__init__(create_svg_icon("load-from-pgn"), "Ctrl+O")
 
         self._file_manager: FileManager = file_manager
-        self._game: Game = game
-        self._game_loss_prompt: GameLossPrompt = game_loss_prompt
+        self._game: CurrentGame = game
         self._message_dialog: MessageDialog = message_dialog
+        self._new_game_dialog: NewGameDialog = new_game_dialog
 
         self._pgn_reader: PgnReader = PgnReader()
 
@@ -33,10 +33,10 @@ class LoadGameAction(Action):
         self.setText(self.tr("Load from PGN file..."))
 
     def execute(self) -> None:
-        """Load game from PGN file, prompt if game is in progress."""
-        if not self._game_loss_prompt.is_accepted(
+        """Load game from PGN file, prompt unless game is empty."""
+        if not self._new_game_dialog.is_accepted(
             self.tr("Load Game"),
-            self.tr("You will lose the current game.\nLoad a game from a PGN file anyway?"),
+            self.tr("The current game will be discarded.\nLoad a game from a PGN file anyway?"),
         ):
             return
 
@@ -49,7 +49,7 @@ class LoadGameAction(Action):
             return
 
         try:
-            game_record: GameRecord = self._pgn_reader.read(file_path)
+            game_notation: GameNotation = self._pgn_reader.read(file_path)
 
         except InvalidGameError:
             self._message_dialog.warn(
@@ -82,7 +82,7 @@ class LoadGameAction(Action):
             )
 
         else:
-            self._game.load(game_record)
+            self._game.load(game_notation)
 
 
 class NewGameAction(Action):
@@ -90,24 +90,24 @@ class NewGameAction(Action):
 
     def __init__(
         self,
-        game: Game,
+        game: CurrentGame,
         board_orientation: BoardOrientation,
-        game_loss_prompt: GameLossPrompt,
+        new_game_dialog: NewGameDialog,
     ) -> None:
         super().__init__(create_svg_icon("new-game"), "Ctrl+N")
 
         self._board_orientation: BoardOrientation = board_orientation
-        self._game: Game = game
-        self._game_loss_prompt: GameLossPrompt = game_loss_prompt
+        self._game: CurrentGame = game
+        self._new_game_dialog: NewGameDialog = new_game_dialog
 
         self.setStatusTip(self.tr("Starts a new game, prompts if a game is in progress."))
         self.setText(self.tr("New game"))
 
     def execute(self) -> None:
-        """Start new game, prompt if game is in progress."""
-        if self._game_loss_prompt.is_accepted(
+        """Start new game, prompt unless current game is empty."""
+        if self._new_game_dialog.is_accepted(
             self.tr("New Game"),
-            self.tr("You will lose the current game.\nStart a new game anyway?"),
+            self.tr("The current game will be discarded.\nStart a new game anyway?"),
         ):
             self._game.reset()
             self._board_orientation.orient_for_human()
@@ -118,7 +118,7 @@ class SaveGameAction(Action):
 
     def __init__(
         self,
-        game: Game,
+        game: CurrentGame,
         player_names: PlayerNames,
         file_manager: FileManager,
         message_dialog: MessageDialog,
@@ -126,7 +126,7 @@ class SaveGameAction(Action):
         super().__init__(create_svg_icon("save-as-pgn"), "Ctrl+S")
 
         self._file_manager: FileManager = file_manager
-        self._game: Game = game
+        self._game: CurrentGame = game
         self._message_dialog: MessageDialog = message_dialog
         self._player_names: PlayerNames = player_names
 
@@ -144,14 +144,14 @@ class SaveGameAction(Action):
         if file_path is None:
             return
 
-        game_record: GameRecord = replace(
-            self._game.record,
+        game_notation: GameNotation = replace(
+            self._game.notation,
             black_name=self._player_names.name(BLACK) or "?",
             white_name=self._player_names.name(WHITE) or "?",
         )
 
         try:
-            self._pgn_writer.write(file_path, game_record)
+            self._pgn_writer.write(file_path, game_notation)
         except OSError:
             self._message_dialog.warn(
                 self.tr("Save Error"),
@@ -169,8 +169,8 @@ class SaveGameAction(Action):
         )
 
     def is_available(self) -> bool:
-        """Return True if game is in progress."""
-        return self._game.is_in_progress()
+        """Return True if game is not empty."""
+        return not self._game.is_empty()
 
     def _select_file_path(self) -> str | None:
         """Get path to selected PGN file, None if canceled."""

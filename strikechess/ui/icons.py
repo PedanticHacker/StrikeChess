@@ -8,26 +8,26 @@ IconSizesInPixels: Final[tuple[int, ...]] = (16, 24, 32)
 
 
 @dataclass(frozen=True)
-class IconTint:
-    """Colors for tinting icon, one for its disabled state."""
+class IconColors:
+    """Colors for icon, one for its disabled state."""
 
     color: QColor
     disabled_color: QColor
 
     def apply_to(self, icon: QIcon) -> QIcon:
         """Apply colors to copy of `icon`."""
-        tinted_icon: QIcon = QIcon()
+        colorized_icon: QIcon = QIcon()
 
         for size in IconSizesInPixels:
             for device_pixel_ratio in IconDevicePixelRatios:
                 pixmap: QPixmap = icon.pixmap(QSize(size, size), device_pixel_ratio)
-                tinted_icon.addPixmap(_tinted_pixmap(pixmap, self.color), QIcon.Mode.Normal)
-                tinted_icon.addPixmap(
-                    _tinted_pixmap(pixmap, self.disabled_color),
+                colorized_icon.addPixmap(_colorized_pixmap(pixmap, self.color), QIcon.Mode.Normal)
+                colorized_icon.addPixmap(
+                    _colorized_pixmap(pixmap, self.disabled_color),
                     QIcon.Mode.Disabled,
                 )
 
-        return tinted_icon
+        return colorized_icon
 
 
 def create_filled_icon(color: str) -> QIcon:
@@ -42,11 +42,11 @@ def create_svg_icon(file_name: str) -> QIcon:
     return QIcon(f":/icons/{file_name}.svg")
 
 
-def _tinted_pixmap(pixmap: QPixmap, color: QColor) -> QPixmap:
+def _colorized_pixmap(pixmap: QPixmap, color: QColor) -> QPixmap:
     """Get copy of `pixmap` with its shape painted in `color`."""
-    tinted_pixmap: QPixmap = QPixmap(pixmap)
-    painter: QPainter = QPainter(tinted_pixmap)
+    colorized_pixmap: QPixmap = QPixmap(pixmap)
+    painter: QPainter = QPainter(colorized_pixmap)
     painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
-    painter.fillRect(tinted_pixmap.rect(), color)
+    painter.fillRect(colorized_pixmap.rect(), color)
     painter.end()
-    return tinted_pixmap
+    return colorized_pixmap

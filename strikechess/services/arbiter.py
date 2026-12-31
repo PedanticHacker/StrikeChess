@@ -5,9 +5,9 @@ from chess import WHITE
 
 @dataclass
 class Arbiter:
-    """Arbiter deciding result of game."""
+    """Arbiter for getting result of current game."""
 
-    loaded_result: str = "*"
+    pgn_result: str = "*"
     player_with_expired_clock: Color | None = None
 
     def result(self, latest_position: Position) -> str:
@@ -15,10 +15,10 @@ class Arbiter:
         if self.player_with_expired_clock is not None:
             return self._result_by_clock(latest_position)
 
-        if latest_position.is_over():
+        if latest_position.is_game_over_by_rules():
             return latest_position.result(claim_draw=True)
 
-        return self.loaded_result
+        return self.pgn_result
 
     def _result_by_clock(self, latest_position: Position) -> str:
         """Get result by clock based on `latest_position`."""

@@ -2,7 +2,7 @@ from dataclasses import replace
 
 from PySide6.QtWidgets import QMenu
 
-from strikechess.ui.actions import Action
+from strikechess.ui.action import Action
 from strikechess.ui.icons import create_filled_icon
 from strikechess.ui.themes import Themes
 
@@ -10,10 +10,10 @@ from strikechess.ui.themes import Themes
 class ThemeAction(Action):
     """Action for applying theme."""
 
-    def __init__(self, theme: Theme, shortcut: str, settings: SettingsService) -> None:
-        super().__init__(create_filled_icon(theme.color), shortcut)
+    def __init__(self, theme: Theme, shortcut: str, settings: SettingsManager) -> None:
+        super().__init__(create_filled_icon(theme.icon_color), shortcut)
 
-        self._settings: SettingsService = settings
+        self._settings: SettingsManager = settings
         self._theme: Theme = theme
 
         self.setStatusTip(self.tr("Applies the {} theme.").format(theme.translated_name))
@@ -25,9 +25,9 @@ class ThemeAction(Action):
 
 
 class ThemeMenu(QMenu):
-    """Menu with available dark and light themes."""
+    """Menu for available dark and light themes."""
 
-    def __init__(self, parent: QWidget, settings: SettingsService) -> None:
+    def __init__(self, parent: QWidget, settings: SettingsManager) -> None:
         super().__init__(parent)
 
         self._theme_actions: list[ThemeAction] = [

@@ -5,7 +5,7 @@ MaximumHalfmoveClock: Final[int] = 32767
 
 
 class Position(Board):
-    """Position on board, knowing what app needs about it."""
+    """Position for showing, playing, and analyzing."""
 
     @classmethod
     def from_fen(cls, fen: str) -> Self | None:
@@ -18,7 +18,7 @@ class Position(Board):
         return position if position._is_supported() else None
 
     @property
-    def check_square(self) -> Square | None:
+    def checked_king_square(self) -> Square | None:
         """Square of king in check, if any."""
         return self.king(self.turn) if self.is_check() else None
 
@@ -27,8 +27,8 @@ class Position(Board):
         """Move that led to position, if any."""
         return self.move_stack[-1] if self.move_stack else None
 
-    def is_over(self) -> bool:
-        """Return True if game is over by rules in position."""
+    def is_game_over_by_rules(self) -> bool:
+        """Return True if position or past moves end game by rules."""
         return self.is_game_over() or self.is_repetition() or self.is_fifty_moves()
 
     def legal_target_squares(self, origin_square: Square) -> list[Square]:

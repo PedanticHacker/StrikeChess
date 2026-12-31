@@ -2,16 +2,16 @@ from dataclasses import dataclass, field
 
 from chess import BLACK
 
-from strikechess.services.game.position import Position
+from strikechess.services.position import Position
 
 
 @dataclass
 class MoveHistory:
-    """Moves of game with position before and after each move."""
+    """Moves and positions for browsing game."""
 
     positions: list[Position]
-    index: int = -1
-    moves: list[str] = field(default_factory=list)
+    current_move_index: int = -1
+    san_moves: list[str] = field(default_factory=list)
 
     @classmethod
     def from_fen(cls, fen: str) -> Self:
@@ -26,8 +26,8 @@ class MoveHistory:
 
     @property
     def current_position(self) -> Position:
-        """Position after move at index, initial if index is -1."""
-        return self.positions[self.index + 1]
+        """Position after current move, initial if its index is -1."""
+        return self.positions[self.current_move_index + 1]
 
     @property
     def first_move_number(self) -> int:
@@ -36,17 +36,17 @@ class MoveHistory:
 
     @property
     def latest_position(self) -> Position:
-        """Position after last move, unaffected by index."""
+        """Position after last move, even if current move is earlier."""
         return self.positions[-1]
 
     def push(self, move: Move) -> None:
-        """Push `move` after index, replacing any later moves."""
+        """Push `move` after current move, replacing any later moves."""
         position: Position = self.current_position.copy()
         san_move: str = position.san_and_push(move)
         self._add(san_move, position)
 
     def _add(self, san_move: str, position: Position) -> None:
         """Add `san_move` and `position` after it at next index."""
-        self.index += 1
-        self.moves[self.index :] = [san_move]
-        self.positions[self.index + 1 :] = [position]
+        self.current_move_index += 1
+        self.san_moves[self.current_move_index :] = [san_move]
+        self.positions[self.current_move_index + 1 :] = [position]

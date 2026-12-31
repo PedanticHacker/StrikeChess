@@ -5,33 +5,33 @@ from PySide6.QtWidgets import QProgressBar
 
 from strikechess.services.engine import Analysis
 
-MaximumFillValue: Final[int] = 1000
-MiddleFillValue: Final[int] = MaximumFillValue // 2
+MaximumChunkSize: Final[int] = 1000
+MiddleChunkSize: Final[int] = MaximumChunkSize // 2
 
 
 @dataclass(frozen=True)
 class Evaluation:
-    """Evaluation score as text and as fill value of bar."""
+    """Chunk size and text for evaluation bar."""
 
-    fill_value: int
+    chunk_size: int
     text: str
 
     @classmethod
-    def from_score(cls, score: Score) -> Self:
-        """Create evaluation from `score` of engine."""
-        if score.is_mate():
-            moves_to_mate: int = score.mate() or 0
-            return cls(0 if moves_to_mate > 0 else MaximumFillValue, f"#{moves_to_mate:+}")
+    def from_score(cls, engine_score: Score) -> Self:
+        """Create evaluation from `engine_score`."""
+        if engine_score.is_mate():
+            moves_to_mate: int = engine_score.mate() or 0
+            return cls(0 if moves_to_mate > 0 else MaximumChunkSize, f"#{moves_to_mate:+}")
 
-        centipawns: int = score.score() or 0
+        centipawns: int = engine_score.score() or 0
         return cls(
-            fill_value=max(0, min(MaximumFillValue, MiddleFillValue - centipawns)),
+            chunk_size=max(0, min(MaximumChunkSize, MiddleChunkSize - centipawns)),
             text=f"{centipawns / 100:+.2f}" if centipawns else "0.00",
         )
 
 
 class EvaluationBar(QProgressBar):
-    """Vertical bar with animatable chunk showing evaluation score."""
+    """Vertical bar with animated chunk for evaluation score."""
 
     def __init__(
         self,
@@ -46,13 +46,13 @@ class EvaluationBar(QProgressBar):
 
         self.setFixedWidth(50)
         self.setOrientation(Qt.Orientation.Vertical)
-        self.setRange(0, MaximumFillValue)
+        self.setRange(0, MaximumChunkSize)
 
         size_policy: QSizePolicy = self.sizePolicy()
         size_policy.setRetainSizeWhenHidden(True)
         self.setSizePolicy(size_policy)
 
-        board_orientation.changed.connect(self.invert_fill)
+        board_orientation.changed.connect(self.set_chunk_direction)
 
         position_analyzer.position_analyzed.connect(self.show_evaluation)
         position_analyzer.started.connect(self.show)
@@ -60,10 +60,10 @@ class EvaluationBar(QProgressBar):
         position_analyzer.stopped.connect(self.reset_appearance)
 
         self.hide()
-        self.invert_fill(board_orientation.is_white_at_bottom)
+        self.set_chunk_direction(board_orientation.is_white_at_bottom)
 
     @Slot(bool)
-    def invert_fill(self, is_white_at_bottom: bool) -> None:
+    def set_chunk_direction(self, is_white_at_bottom: bool) -> None:
         """Set chunk direction based on `is_white_at_bottom`."""
         self.setInvertedAppearance(is_white_at_bottom)
 
@@ -78,5 +78,5 @@ class EvaluationBar(QProgressBar):
         """Show evaluation of `analysis` as text and animated chunk."""
         evaluation: Evaluation = Evaluation.from_score(analysis.score)
         self.setFormat(evaluation.text)
-        self._animation.setEndValue(evaluation.fill_value)
+        self._animation.setEndValue(evaluation.chunk_size)
         self._animation.start()

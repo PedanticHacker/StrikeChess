@@ -2,7 +2,7 @@ from PySide6.QtWidgets import QMenuBar
 
 
 class MenuBar(QMenuBar):
-    """Menu bar with actions in separate menus."""
+    """Menu bar for actions in separate menus."""
 
     def __init__(
         self,

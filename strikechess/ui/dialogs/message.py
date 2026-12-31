@@ -29,7 +29,7 @@ class MessageDialog:
 
 
 class EngineFailureWarning(QObject):
-    """Warning after engine failure, based on its recovery."""
+    """Warning for engine failure, based on its recovery."""
 
     def __init__(self, engine_recovery: EngineRecovery, message_dialog: MessageDialog) -> None:
         super().__init__()
@@ -64,13 +64,13 @@ class EngineFailureWarning(QObject):
         )
 
 
-class GameLossPrompt:
-    """Prompt before current game is lost."""
+class NewGameDialog:
+    """Dialog for asking whether to start new game."""
 
-    def __init__(self, game: Game, message_dialog: MessageDialog) -> None:
-        self._game: Game = game
+    def __init__(self, game: CurrentGame, message_dialog: MessageDialog) -> None:
+        self._game: CurrentGame = game
         self._message_dialog: MessageDialog = message_dialog
 
     def is_accepted(self, title: str, question: str) -> bool:
-        """Return True if `question` is accepted or unnecessary."""
-        return not self._game.is_in_progress() or self._message_dialog.ask(title, question)
+        """Return True if `question` is answered yes or not needed."""
+        return self._game.is_empty() or self._message_dialog.ask(title, question)
