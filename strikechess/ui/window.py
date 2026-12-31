@@ -4,12 +4,12 @@ from PySide6.QtCore import Slot
 from PySide6.QtWidgets import QMainWindow
 
 from strikechess.services.players import HumanPlayer
-from strikechess.ui.actions import ActionCollection
+from strikechess.ui.actions import ActionProvider
 from strikechess.ui.bars import MenuBar, StatusBar, ToolBar
 from strikechess.ui.board import BoardOrientation
 from strikechess.ui.dialogs import (
     EngineFailureWarning,
-    FileManager,
+    FileDialog,
     MessageDialog,
     NewGameDialog,
     PromotionDialog,
@@ -70,12 +70,12 @@ class MainWindow(QMainWindow):
             event.ignore()
 
     def _create_actions(self) -> None:
-        """Create menu item and tool bar button actions."""
-        self._actions: ActionCollection = ActionCollection(
+        """Create actions for menu items and tool bar buttons."""
+        self._actions: ActionProvider = ActionProvider(
             self,
             self._services,
             self._board_orientation,
-            FileManager(self),
+            FileDialog(self),
             self._new_game_dialog,
             self._message_dialog,
         )

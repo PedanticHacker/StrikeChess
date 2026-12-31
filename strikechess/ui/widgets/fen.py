@@ -74,7 +74,7 @@ class FenApplier(QObject):
     @Slot(str)
     def apply(self, fen: str) -> None:
         """Apply position from `fen`, prompt unless game is empty."""
-        if self._new_game_dialog.is_accepted(
+        if self._new_game_dialog.ask(
             self.tr("Apply FEN"),
             self.tr("The current game will be discarded.\nApply the FEN anyway?"),
         ):

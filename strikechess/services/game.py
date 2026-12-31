@@ -61,7 +61,7 @@ class CurrentGame(QObject):
 
     def load(self, notation: GameNotation) -> None:
         """Load game from `notation`."""
-        self._arbiter = Arbiter(notation.result)
+        self._arbiter = Arbiter(pgn_result=notation.result)
 
         self.history = MoveHistory.from_fen(notation.fen)
         self.identity = object()
@@ -84,12 +84,12 @@ class CurrentGame(QObject):
     @Slot(Color)
     def end_by_clock(self, player_color: Color) -> None:
         """End game because clock of `player_color` expired."""
-        self._arbiter.player_with_expired_clock = player_color
+        self._arbiter.color_with_expired_clock = player_color
         self.ended.emit()
 
     @Slot(int)
     def go_to_move(self, move_index: int) -> None:
-        """Go to position after move at `move_index`, initial if -1."""
+        """Go to move at `move_index`, or to initial position if -1."""
         if move_index == self.history.current_move_index:
             return
 
@@ -100,7 +100,7 @@ class CurrentGame(QObject):
             self.move_requested.emit()
 
     def can_continue(self) -> bool:
-        """Return True if next move can be played."""
+        """Return True if ongoing game is at its latest position."""
         return not self.is_viewing_history() and not self.is_over()
 
     def is_empty(self) -> bool:
@@ -113,7 +113,7 @@ class CurrentGame(QObject):
 
     def is_over_by_clock(self) -> bool:
         """Return True if game is over because clock expired."""
-        return self._arbiter.player_with_expired_clock is not None
+        return self._arbiter.color_with_expired_clock is not None
 
     def is_over_by_rules(self) -> bool:
         """Return True if game is over by rules alone."""

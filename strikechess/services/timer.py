@@ -124,7 +124,7 @@ class GameTimer(QObject):
             self.countdowns[self._game.position.turn].add(self._time_control.increment)
 
     def limit(self) -> Limit:
-        """Get limit for engine based on both countdowns."""
+        """Get time limit for engine based on both countdowns."""
         return Limit(
             black_clock=self.countdowns[BLACK].time,
             black_inc=self._time_control.increment,

@@ -4,15 +4,15 @@ from strikechess.ui.actions.games import LoadGameAction, NewGameAction, SaveGame
 from strikechess.ui.actions.general import AboutAction, FlipBoardAction, QuitAction, SettingsAction
 
 
-class ActionCollection:
-    """Actions for menu bar and tool bar."""
+class ActionProvider:
+    """Provider for actions of menu bar and tool bar."""
 
     def __init__(
         self,
         main_window: MainWindow,
         services: ServiceProvider,
         board_orientation: BoardOrientation,
-        file_manager: FileManager,
+        file_dialog: FileDialog,
         new_game_dialog: NewGameDialog,
         message_dialog: MessageDialog,
     ) -> None:
@@ -22,12 +22,12 @@ class ActionCollection:
             services.loaded_engine,
             services.engine_loader,
             services.position_analyzer,
-            file_manager,
+            file_dialog,
             message_dialog,
         )
         self.load_game: LoadGameAction = LoadGameAction(
             services.current_game,
-            file_manager,
+            file_dialog,
             new_game_dialog,
             message_dialog,
         )
@@ -46,7 +46,7 @@ class ActionCollection:
         self.save_game: SaveGameAction = SaveGameAction(
             services.current_game,
             services.player_names,
-            file_manager,
+            file_dialog,
             message_dialog,
         )
         self.settings: SettingsAction = SettingsAction(

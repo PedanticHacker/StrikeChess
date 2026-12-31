@@ -12,11 +12,11 @@ class MessageDialog:
         self._parent: QWidget = parent
 
     def ask(self, title: str, question: str) -> bool:
-        """Return True if `question` is answered yes."""
+        """Ask `question` in dialog with `title`, return True if yes."""
         return QMessageBox.question(self._parent, title, question, defaultButton=No) == Yes
 
     def inform(self, title: str, message: str) -> None:
-        """Inform about `message` in dialog with `title`."""
+        """Inform by showing `message` in dialog with `title`."""
         QMessageBox.information(self._parent, title, message)
 
     def show_about(self, title: str, message: str) -> None:
@@ -24,12 +24,12 @@ class MessageDialog:
         QMessageBox.about(self._parent, title, message)
 
     def warn(self, title: str, warning: str) -> None:
-        """Warn about `warning` in dialog with `title`."""
+        """Warn by showing `warning` in dialog with `title`."""
         QMessageBox.warning(self._parent, title, warning)
 
 
 class EngineFailureWarning(QObject):
-    """Warning for engine failure, based on its recovery."""
+    """Warning for failed engine, replaced by Stockfish or not."""
 
     def __init__(self, engine_recovery: EngineRecovery, message_dialog: MessageDialog) -> None:
         super().__init__()
@@ -71,6 +71,6 @@ class NewGameDialog:
         self._game: CurrentGame = game
         self._message_dialog: MessageDialog = message_dialog
 
-    def is_accepted(self, title: str, question: str) -> bool:
-        """Return True if `question` is answered yes or not needed."""
+    def ask(self, title: str, question: str) -> bool:
+        """Ask `question` with `title`, or say yes if game is empty."""
         return self._game.is_empty() or self._message_dialog.ask(title, question)

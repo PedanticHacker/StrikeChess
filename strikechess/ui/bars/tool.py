@@ -11,7 +11,7 @@ class ToolBar(QToolBar):
     disabled_icon_color: ClassVar[Property] = create_color_property("_disabled_icon_color")
     icon_color: ClassVar[Property] = create_color_property("_icon_color")
 
-    def __init__(self, parent: QWidget, actions: ActionCollection) -> None:
+    def __init__(self, parent: QWidget, actions: ActionProvider) -> None:
         super().__init__(parent)
 
         self._disabled_icon_color: QColor = QColor()

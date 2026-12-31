@@ -33,11 +33,11 @@ class TableModel(QAbstractTableModel):
         return Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
 
     def rowCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:
-        """Get calculated row count needed for White/Black moves."""
+        """Get number of rows for moves, two in each row."""
         return (len(self._game.history.san_moves) + 1) // 2
 
     def columnCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:
-        """Get fixed two column count needed for White/Black moves."""
+        """Get number of columns, one for White and one for Black."""
         return 2
 
     def headerData(

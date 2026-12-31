@@ -10,7 +10,7 @@ class EngineOptions:
         self._settings: SettingsManager = settings
 
     def apply_to(self, uci_engine: SimpleEngine) -> None:
-        """Apply options to `uci_engine` as far as it has them."""
+        """Apply options that `uci_engine` has, within its limits."""
         uci_engine.configure(
             {
                 name: max(
@@ -23,7 +23,7 @@ class EngineOptions:
         )
 
     def _values(self) -> dict[str, int]:
-        """Get option values, not yet limited by any engine."""
+        """Get option values based on settings and CPU."""
         detected_threads: int = os.cpu_count() or 1
 
         return {

@@ -26,7 +26,7 @@ class MoveHistory:
 
     @property
     def current_position(self) -> Position:
-        """Position after current move, initial if its index is -1."""
+        """Position after current move, initial one if index is -1."""
         return self.positions[self.current_move_index + 1]
 
     @property

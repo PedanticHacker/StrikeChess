@@ -6,7 +6,7 @@ from strikechess.services.engine import CalculatedMove, EngineTask
 
 
 class Player(QObject):
-    """Player for human or engine, playing moves in game."""
+    """Player for playing moves in current game."""
 
     def __init__(self, game: CurrentGame, game_timer: GameTimer) -> None:
         super().__init__()
@@ -27,7 +27,7 @@ class Player(QObject):
 
 
 class EnginePlayer(Player):
-    """Player for engine, asked for move when it is on turn."""
+    """Player for requesting and playing engine's moves."""
 
     def __init__(
         self,
@@ -97,7 +97,7 @@ class EnginePlayer(Player):
 
 
 class HumanPlayer(Player):
-    """Player for human, moving own pieces."""
+    """Player for playing human's moves."""
 
     def __init__(
         self,

@@ -14,13 +14,13 @@ class LoadGameAction(Action):
     def __init__(
         self,
         game: CurrentGame,
-        file_manager: FileManager,
+        file_dialog: FileDialog,
         new_game_dialog: NewGameDialog,
         message_dialog: MessageDialog,
     ) -> None:
         super().__init__(create_svg_icon("load-from-pgn"), "Ctrl+O")
 
-        self._file_manager: FileManager = file_manager
+        self._file_dialog: FileDialog = file_dialog
         self._game: CurrentGame = game
         self._message_dialog: MessageDialog = message_dialog
         self._new_game_dialog: NewGameDialog = new_game_dialog
@@ -34,13 +34,13 @@ class LoadGameAction(Action):
 
     def execute(self) -> None:
         """Load game from PGN file, prompt unless game is empty."""
-        if not self._new_game_dialog.is_accepted(
+        if not self._new_game_dialog.ask(
             self.tr("Load Game"),
             self.tr("The current game will be discarded.\nLoad a game from a PGN file anyway?"),
         ):
             return
 
-        file_path: str | None = self._file_manager.select_to_open(
+        file_path: str | None = self._file_dialog.select_to_open(
             self.tr("Load Game"),
             self.tr("PGN file (*.pgn)"),
         )
@@ -105,7 +105,7 @@ class NewGameAction(Action):
 
     def execute(self) -> None:
         """Start new game, prompt unless current game is empty."""
-        if self._new_game_dialog.is_accepted(
+        if self._new_game_dialog.ask(
             self.tr("New Game"),
             self.tr("The current game will be discarded.\nStart a new game anyway?"),
         ):
@@ -120,12 +120,12 @@ class SaveGameAction(Action):
         self,
         game: CurrentGame,
         player_names: PlayerNames,
-        file_manager: FileManager,
+        file_dialog: FileDialog,
         message_dialog: MessageDialog,
     ) -> None:
         super().__init__(create_svg_icon("save-as-pgn"), "Ctrl+S")
 
-        self._file_manager: FileManager = file_manager
+        self._file_dialog: FileDialog = file_dialog
         self._game: CurrentGame = game
         self._message_dialog: MessageDialog = message_dialog
         self._player_names: PlayerNames = player_names
@@ -174,7 +174,7 @@ class SaveGameAction(Action):
 
     def _select_file_path(self) -> str | None:
         """Get path to selected PGN file, None if canceled."""
-        file_path: str | None = self._file_manager.select_to_save(
+        file_path: str | None = self._file_dialog.select_to_save(
             self.tr("Save Game"),
             self.tr("PGN file (*.pgn)"),
             self._pgn_writer.suggest_file_name(

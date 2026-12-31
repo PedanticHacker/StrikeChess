@@ -38,7 +38,7 @@ class StartAnalysisAction(Action):
         self._position_analyzer.start(EngineTask.from_game(self._game))
 
     def is_available(self) -> bool:
-        """Return True if engine is idle and position is not final."""
+        """Return True if engine is idle and can analyze position."""
         is_engine_analyzing: bool = self._position_analyzer.is_active
         is_engine_loaded: bool = self._engine.is_loaded()
         is_engine_thinking: bool = self._move_calculator.is_active

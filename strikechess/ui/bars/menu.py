@@ -7,7 +7,7 @@ class MenuBar(QMenuBar):
     def __init__(
         self,
         parent: QWidget,
-        actions: ActionCollection,
+        actions: ActionProvider,
         theme_menu: ThemeMenu,
         language_menu: LanguageMenu,
     ) -> None:

@@ -17,7 +17,7 @@ Cancel: Final[QDialogButtonBox.StandardButton] = QDialogButtonBox.StandardButton
 Save: Final[QDialogButtonBox.StandardButton] = QDialogButtonBox.StandardButton.Save
 
 
-class ValueComboBox(QComboBox):
+class NumberComboBox(QComboBox):
     """Drop-down list for numbers, each shown as text."""
 
     def __init__(self, numbers: dict[str, float], value: float) -> None:
@@ -31,7 +31,7 @@ class ValueComboBox(QComboBox):
         self.setCurrentIndex(self.findData(value))
 
     def value(self) -> float:
-        """Get value of selected item, or initial one if none is."""
+        """Get selected value, or initial one if none is selected."""
         return self._initial_value if self.currentIndex() == -1 else self.currentData()
 
 
@@ -65,7 +65,7 @@ class EngineGroup(SettingsGroup):
         self._strength: QCheckBox = QCheckBox(self.tr("Limit strength"))
         self._strength.setChecked(engine_settings.is_strength_limited)
 
-        self._elo: ValueComboBox = ValueComboBox(
+        self._elo: NumberComboBox = NumberComboBox(
             {
                 self.tr("Novice"): 1400,
                 self.tr("Junior"): 1600,
@@ -147,7 +147,7 @@ class TimeControlGroup(SettingsGroup):
     def __init__(self, clock_settings: ClockSettings) -> None:
         super().__init__()
 
-        self._time: ValueComboBox = ValueComboBox(
+        self._time: NumberComboBox = NumberComboBox(
             {
                 self.tr("1 minute"): 60.0,
                 self.tr("3 minutes"): 180.0,
@@ -162,7 +162,7 @@ class TimeControlGroup(SettingsGroup):
         )
         self._time.currentIndexChanged.connect(self.edited)
 
-        self._increment: ValueComboBox = ValueComboBox(
+        self._increment: NumberComboBox = NumberComboBox(
             {
                 self.tr("0 seconds"): 0.0,
                 self.tr("6 seconds"): 6.0,

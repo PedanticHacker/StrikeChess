@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, QThreadPool, Signal, Slot
 
 @dataclass(frozen=True)
 class EngineTask:
-    """Position for engine to work on and game it belongs to."""
+    """Task for engine to analyze position or calculate move."""
 
     game_identity: object
     position: Position
@@ -16,7 +16,7 @@ class EngineTask:
 
     @classmethod
     def from_game(cls, game: CurrentGame, limit: Limit | None = None) -> Self:
-        """Create task from current position of `game` and `limit`."""
+        """Create task for current position of `game` within `limit`."""
         return cls(game.identity, game.position.copy(), limit)
 
 

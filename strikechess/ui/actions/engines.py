@@ -15,14 +15,14 @@ class LoadEngineAction(Action):
         engine: LoadedEngine,
         engine_loader: EngineLoader,
         position_analyzer: PositionAnalyzer,
-        file_manager: FileManager,
+        file_dialog: FileDialog,
         message_dialog: MessageDialog,
     ) -> None:
         super().__init__(create_svg_icon("load-engine"), "Ctrl+L")
 
         self._engine: LoadedEngine = engine
         self._engine_loader: EngineLoader = engine_loader
-        self._file_manager: FileManager = file_manager
+        self._file_dialog: FileDialog = file_dialog
         self._message_dialog: MessageDialog = message_dialog
         self._position_analyzer: PositionAnalyzer = position_analyzer
 
@@ -32,7 +32,7 @@ class LoadEngineAction(Action):
     def execute(self) -> None:
         """Show file manager to select and load engine."""
         file_filter: str = self.tr("UCI engine (*.exe)") if platform.system() == "Windows" else ""
-        file_path: str | None = self._file_manager.select_to_open(
+        file_path: str | None = self._file_dialog.select_to_open(
             self.tr("Load Engine"),
             file_filter,
         )

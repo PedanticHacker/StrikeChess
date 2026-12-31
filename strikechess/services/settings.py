@@ -95,22 +95,22 @@ class SettingsManager(QObject):
 
     @property
     def clock(self) -> ClockSettings:
-        """Current time control settings."""
+        """Current settings for time control."""
         return self._settings.clock
 
     @property
     def engine(self) -> EngineSettings:
-        """Current settings of engine."""
+        """Current settings for engine."""
         return self._settings.engine
 
     @property
     def human(self) -> HumanSettings:
-        """Current settings of human."""
+        """Current settings for human."""
         return self._settings.human
 
     @property
     def ui(self) -> UiSettings:
-        """Current language and theme settings."""
+        """Current settings for language and theme."""
         return self._settings.ui
 
     def update(self, **sections: Any) -> None:

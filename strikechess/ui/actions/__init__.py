@@ -1,3 +1,3 @@
-__all__: list[str] = ["ActionCollection"]
+__all__: list[str] = ["ActionProvider"]
 
-from strikechess.ui.actions.collection import ActionCollection
+from strikechess.ui.actions.provider import ActionProvider

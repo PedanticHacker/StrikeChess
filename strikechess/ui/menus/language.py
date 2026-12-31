@@ -59,7 +59,7 @@ class LanguageAction(Action):
 
 
 class LanguageMenu(QMenu):
-    """Menu for available languages, applied language at top."""
+    """Menu for available languages, with applied one at top."""
 
     def __init__(
         self,
